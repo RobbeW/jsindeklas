@@ -8,4 +8,7 @@
 // ANDERS print je exact:
 // In beweging.
 
+// Laat deze invoervariabelen en hun namen staan; de controle past hun waarden aan.
+var snelheid = 0;
+
 // Schrijf hieronder je code.

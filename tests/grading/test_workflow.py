@@ -117,7 +117,7 @@ class WorkflowTests(unittest.TestCase):
         hashes = {path.name: sha256_file(path) for path in version.iterdir()}
         card = PdfReader(version / "feedbackkaart.pdf")
         text = "".join(page.extract_text() for page in card.pages)
-        self.assertIn("Nagekeken door je leerkracht", text)
+        self.assertNotRegex(text, r'(?i)nagekeken\s+door')
         self.assertIn("31,5 / 45", text)
         self.assertIn("Stemrecht", text)
         self.assertEqual(Path(self.run_ok("release", self.submission, "--revision", "4")), version)

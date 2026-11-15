@@ -1,6 +1,62 @@
 [
   {
-    "label": "Automatische controle",
-    "stdout": "Geen toegang."
+    "label": "Gegeven situatie",
+    "variables": {
+      "lengte": 132,
+      "begeleider": false
+    },
+    "stdout": "Geen toegang.",
+    "explanation": "Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 132, begeleider = true",
+    "variables": {
+      "lengte": 132,
+      "begeleider": true
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 139, begeleider = false",
+    "variables": {
+      "lengte": 139,
+      "begeleider": false
+    },
+    "stdout": "Geen toegang.",
+    "explanation": "Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 140, begeleider = false",
+    "variables": {
+      "lengte": 140,
+      "begeleider": false
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 140, begeleider = true",
+    "variables": {
+      "lengte": 140,
+      "begeleider": true
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 141, begeleider = false",
+    "variables": {
+      "lengte": 141,
+      "begeleider": false
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
   }
 ]

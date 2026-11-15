@@ -10,6 +10,11 @@ from urllib.parse import urlsplit
 TIMED_CONFIG = json.loads(Path(__file__).with_name('timed-prompts.json').read_text(encoding='utf-8'))
 TIMED_BINDING = {'assessment_id': 'toets_3', 'variant': 'regular',
                  'revision': 'toets-3-2026-01-09-v1', 'adapter_version': 'timed-jspdf-v1'}
+TIMED_CONFIGS = {
+    TIMED_BINDING['revision']: TIMED_CONFIG,
+    'toets-3-2026-01-09-v2': json.loads(Path(__file__).with_name('timed-prompts-v2.json').read_text(encoding='utf-8')),
+}
+TIMED_BINDINGS = {revision: {**TIMED_BINDING, 'revision': revision} for revision in TIMED_CONFIGS}
 
 
 def _normal(text):
@@ -34,8 +39,10 @@ def has_timed_footer(pages):
 
 def inspect_timed(pages):
     """Inspect positioned native text; never return evidence for an uncertain route."""
+    binding = TIMED_BINDING
+    context = {'export_format': 'legacy', 'syntax_feedback_level': 'unknown', 'provenance': 'browser-recorded'}
     def result(disposition, reason, sections=None):
-        return {'disposition': disposition, 'reasons': [reason], 'sections': sections or []}
+        return {'disposition': disposition, 'reasons': [reason], 'sections': sections or [], 'binding': binding, 'assessment_context': context}
 
     if not pages:
         return result('unsupported', 'cover_or_contents')
@@ -50,11 +57,25 @@ def inspect_timed(pages):
         return result('triage', 'timed_footer_multiple')
     footer_i = footers[0]
     footer_lines = flat[footer_i + 1:]
+    formats = [l['text'][len('Exportformaat:'):].strip() for _, l in footer_lines if l['text'].startswith('Exportformaat:')]
+    levels = [l['text'][len('Syntaxhulp:'):].strip() for _, l in footer_lines if l['text'].startswith('Syntaxhulp:')]
+    if len(formats) > 1 or len(levels) > 1 or (not formats and levels):
+        return result('triage', 'export_metadata_invalid')
+    if formats:
+        if not formats[0]:
+            return result('triage', 'export_metadata_invalid')
+        if formats[0] != 'timed-jspdf-v2':
+            return result('unsupported', 'export_format')
+        if len(levels) != 1 or levels[0] not in ('full', 'hint', 'minimal', 'unknown'):
+            return result('triage', 'export_metadata_invalid')
+        context.update(export_format=formats[0], syntax_feedback_level=levels[0])
     versions = [l['text'][len('Versie:'):].strip() for _, l in footer_lines if l['text'].startswith('Versie:')]
     if len(versions) != 1:
         return result('triage', 'revision_missing_or_multiple')
-    if versions[0] != TIMED_BINDING['revision']:
+    if versions[0] not in TIMED_CONFIGS:
         return result('unsupported', 'timed_revision')
+    binding = TIMED_BINDINGS[versions[0]]
+    config = TIMED_CONFIGS[versions[0]]
     url_starts = [i for i, (_, line) in enumerate(footer_lines) if line['text'].startswith('Pagina-URL:')]
     browser_starts = [i for i, (_, line) in enumerate(footer_lines) if line['text'].startswith('Browser:')]
     if len(url_starts) != 1 or len(browser_starts) != 1 or url_starts[0] >= browser_starts[0]:
@@ -75,22 +96,23 @@ def inspect_timed(pages):
     if [(n, total) for _, n, total in heads] != [(i, 9) for i in range(1, 10)]:
         return result('triage', 'section_order_or_missing')
     toc_labels = [i for i, l in enumerate(cover) if l['text'] == 'Inhoud:' and _native(l, 13)]
-    if len(toc_labels) != 1 or not any(l['text'] == TIMED_CONFIG['title'] for l in cover[:toc_labels[0]]):
+    if len(toc_labels) != 1 or not any(l['text'] == config['title'] for l in cover[:toc_labels[0]]):
         return result('triage', 'cover_title_or_contents')
     toc = _normal(' '.join(l['text'] for l in cover[toc_labels[0] + 1:]))
-    if toc != _normal(' '.join(q['title'] for q in TIMED_CONFIG['questions'])):
+    if toc != _normal(' '.join(q['title'] for q in config['questions'])):
         return result('triage', 'contents_titles_or_order')
     if heads[0][0] <= 0 or flat[heads[0][0]][0] == 1 or footer_i <= heads[-1][0]:
         return result('triage', 'section_or_footer_position')
     sections, exercises = [], []
     labels = {'Opdracht:': 'prompt', 'Code:': 'code', 'Code van de laatste uitvoering:': 'earlier_code',
               'Console-uitvoer:': 'console', 'Console-uitvoer van eerdere code:': 'console',
+              'Platformfeedback:': 'platform_feedback', 'Platformfeedback van eerdere code:': 'platform_feedback',
               'Canvas:': 'canvas', 'Canvas van eerdere code:': 'canvas',
               'Beoordeling & feedback leerkracht:': 'review'}
     for i, (start, _, _) in enumerate(heads):
         end = heads[i+1][0] if i < 8 else footer_i
         lines = flat[start:end]
-        q = TIMED_CONFIG['questions'][i]
+        q = config['questions'][i]
         sections.append({'question_id': q['id'], 'start_page': lines[0][0],
                          'end_page': flat[end - 1][0]})
         if len(lines) < 2 or lines[1][1]['text'] != q['title']:
@@ -104,11 +126,14 @@ def inspect_timed(pages):
                 headings[key] = j
         if not all(k in headings for k in ('code', 'console', 'review')):
             return result('triage', 'required_heading_missing', sections)
-        order = [headings[k] for k in ('prompt', 'code', 'earlier_code', 'console', 'canvas', 'review') if k in headings]
+        if (context['export_format'] == 'timed-jspdf-v2') != ('platform_feedback' in headings):
+            return result('triage', 'platform_heading_missing_or_unexpected', sections)
+        order = [headings[k] for k in ('prompt', 'code', 'earlier_code', 'console', 'platform_feedback', 'canvas', 'review') if k in headings]
         if order != sorted(order):
             return result('triage', 'heading_order', sections)
         stale = lines[headings['console']][1]['text'] == 'Console-uitvoer van eerdere code:'
-        if stale != ('earlier_code' in headings) or ('canvas' in headings and
+        if stale != ('earlier_code' in headings) or ('platform_feedback' in headings and
+           (lines[headings['platform_feedback']][1]['text'] == 'Platformfeedback van eerdere code:') != stale) or ('canvas' in headings and
            (lines[headings['canvas']][1]['text'] == 'Canvas van eerdere code:') != stale):
             return result('triage', 'earlier_output_conflict', sections)
         code_start = headings['code'] + 1
@@ -122,6 +147,17 @@ def inspect_timed(pages):
                 break
             if not expected.startswith(candidate):
                 break
+        # v2 supplies input declarations as well as comments. Unedited scaffold
+        # alone is not learner work; preserve changed scaffold for teacher review.
+        if 'starter' in q:
+            expected_starter = _normal(q['starter'])
+            for j in range(code_start, code_end):
+                candidate = _normal('\n'.join(line['text'] for _, line in lines[code_start:j+1]))
+                if candidate == expected_starter:
+                    starter_end = j + 1
+                    break
+                if not expected_starter.startswith(candidate):
+                    break
         if 'prompt' in headings:
             actual = _normal(' '.join(line['text'] for _, line in lines[headings['prompt']+1:headings['code']]))
             if actual != expected:
@@ -132,4 +168,4 @@ def inspect_timed(pages):
                           'answer_start': starter_end if starter_end is not None else code_start,
                           'stale_output': stale})
     return {'disposition': 'accepted', 'reasons': ['matched_timed_revision'], 'sections': sections,
-            'footer': flat[footer_i], 'exercises': exercises}
+            'footer': flat[footer_i], 'exercises': exercises, 'binding': binding, 'assessment_context': context}

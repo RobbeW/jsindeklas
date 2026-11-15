@@ -14,4 +14,8 @@
 // of
 // Geen toegang.
 
+// Laat deze invoervariabelen en hun namen staan; de controle past hun waarden aan.
+var lengte = 132;
+var begeleider = false;
+
 // Schrijf hieronder je code.

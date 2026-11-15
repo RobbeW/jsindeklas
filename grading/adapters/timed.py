@@ -66,9 +66,17 @@ def _exercise_evidence(qid, exercise, pages, geometry_safe):
         code_state = 'ambiguous'
     code_state = code_state or ('present' if code else 'proven_blank')
 
-    console_end = heads.get('canvas', heads['review'])
+    console_end = heads.get('platform_feedback', heads.get('canvas', heads['review']))
     console = [(number, line) for number, line in lines[heads['console'] + 1:console_end]
                if line['text'].strip() and line['text'].strip() != '(geen uitvoer)']
+    platform = []
+    if 'platform_feedback' in heads:
+        platform_end = heads.get('canvas', heads['review'])
+        platform = [(number, line) for number, line in lines[heads['platform_feedback'] + 1:platform_end]
+                    if line['text'].strip() and line['text'].strip() != '(geen platformfeedback)']
+    elif console and (console[0][1]['text'].startswith('Syntaxfout:') or
+                      console[0][1]['text'] == 'Je code is nog niet uitgevoerd; de testcases zijn nog niet gestart.'):
+        platform, console = console, []
     if stale_output:
         console_state = 'unavailable'
         console_reason = 'console belongs to earlier code; consult the original'
@@ -83,7 +91,8 @@ def _exercise_evidence(qid, exercise, pages, geometry_safe):
             code_state = 'ambiguous'
 
     def item(kind, state, reason, text=(), regions=()):
-        return {'evidence_id': f'{qid}:{kind}', 'question_id': qid, 'kind': kind,
+        return {'origin': 'platform' if kind == 'platform_feedback' else 'learner',
+                'evidence_id': f'{qid}:{kind}', 'question_id': qid, 'kind': kind,
                 'state': state, 'method': 'pdfplumber-positioned-text',
                 'quote': '\n'.join(line['text'] for _, line in text) if state == 'present' else '',
                 'regions': _normalized(regions, pages), 'reason': reason}
@@ -101,19 +110,27 @@ def _exercise_evidence(qid, exercise, pages, geometry_safe):
                   ('embedded image requires original inspection' if canvas_images else 'canvas image not located'),
                   regions=canvas_images)
     canvas['method'] = 'pdfplumber-image-region'
-    return [
+    output = [
         item('code', code_state, code_reason, code, [line['region'] for _, line in code] or answer_area),
         item('console', console_state, console_reason, console,
              [line['region'] for _, line in console] if not stale_output else []),
         canvas,
+        item('platform_feedback', (_quality(platform) or 'present') if platform else 'unavailable',
+             'platform guidance; not learner evidence' + ('; belongs to earlier code' if stale_output else ''),
+             platform, [line['region'] for _, line in platform]),
     ]
+    if 'platform_feedback' not in heads:
+        # Historical console streams have no reliable provenance boundary.
+        output[1]['origin'] = 'unknown'
+    return output
 
 
 def extract_timed(data, registration):
     with pdfplumber.open(BytesIO(data)) as pdf:
         pages = positioned_pages(pdf)
         layout = inspect_timed(pages)
-        if layout['disposition'] != 'accepted' or layout['sections'] != registration.get('sections'):
+        if (layout['disposition'] != 'accepted' or layout['sections'] != registration.get('sections')
+                or layout['binding'] != registration.get('binding')):
             raise ValueError('registration route mismatch')
         geometry_safe = all(not page.rotation and page.cropbox == page.mediabox for _, page in pages)
         evidence = []
@@ -126,5 +143,5 @@ def extract_timed(data, registration):
             top = max(0, heading['region']['box'][1] - 2) if number == footer_page else 0
             verification.append({'page': number, 'box': [0, top, page.width, page.height]})
         return {'submission_id': registration['submission_id'], 'source_sha256': registration['sha256'],
-                'evidence': evidence, 'verification_regions': _normalized(verification, pages),
+                'evidence': evidence, 'assessment_context': layout['assessment_context'], 'verification_regions': _normalized(verification, pages),
                 'verification_safe': geometry_safe}

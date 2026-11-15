@@ -1,6 +1,38 @@
 [
   {
-    "label": "Automatische controle",
-    "stdout": "Korting toegepast."
+    "label": "Gegeven situatie",
+    "variables": {
+      "bedrag": 64
+    },
+    "stdout": "Korting toegepast.",
+    "explanation": "Vanaf 60 euro geldt korting; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 59",
+    "variables": {
+      "bedrag": 59
+    },
+    "stdout": "",
+    "explanation": "Vanaf 60 euro geldt korting; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 60",
+    "variables": {
+      "bedrag": 60
+    },
+    "stdout": "Korting toegepast.",
+    "explanation": "Vanaf 60 euro geldt korting; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 61",
+    "variables": {
+      "bedrag": 61
+    },
+    "stdout": "Korting toegepast.",
+    "explanation": "Vanaf 60 euro geldt korting; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
   }
 ]

@@ -21,7 +21,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 from pypdf import PdfReader
 
-from grading.intake.timed import TIMED_BINDING, TIMED_CONFIG, has_timed_footer, inspect_timed
+from grading.intake.timed import TIMED_BINDING, TIMED_CONFIG, TIMED_BINDINGS, TIMED_CONFIGS, has_timed_footer, inspect_timed
 
 CONFIG = json.loads(Path(__file__).with_name('prompts.json').read_text(encoding='utf-8'))
 BINDING = {'assessment_id': 'toets_3', 'variant': 'regular', 'revision': 'legacy-toets-4-741bede', 'adapter_version': 'bundled-jspdf-v1'}
@@ -34,13 +34,18 @@ def _fingerprint(binding, config):
 
 FINGERPRINT = _fingerprint(BINDING, CONFIG)
 TIMED_FINGERPRINT = _fingerprint(TIMED_BINDING, TIMED_CONFIG)
+TIMED_FINGERPRINTS = {revision: _fingerprint(TIMED_BINDINGS[revision], config)
+                      for revision, config in TIMED_CONFIGS.items()}
 
 
 def route_config(binding, fingerprint):
     if binding == BINDING and fingerprint == FINGERPRINT:
         return CONFIG
-    if binding == TIMED_BINDING and fingerprint == TIMED_FINGERPRINT:
-        return TIMED_CONFIG
+    if isinstance(binding, dict):
+        revision = binding.get('revision')
+        if (revision in TIMED_CONFIGS and binding == TIMED_BINDINGS[revision]
+                and fingerprint == TIMED_FINGERPRINTS[revision]):
+            return TIMED_CONFIGS[revision]
     return None
 
 
@@ -131,8 +136,9 @@ def _route_source(data, page_text):
             pages = positioned_pages(pdf)
             if has_timed_footer(pages):
                 layout = inspect_timed(pages)
+                binding = layout['binding']
                 return (layout['disposition'], layout['reasons'], layout['sections'],
-                        TIMED_BINDING, TIMED_FINGERPRINT)
+                        binding, TIMED_FINGERPRINTS[binding['revision']])
     return (*_route(page_text), BINDING, FINGERPRINT)
 
 

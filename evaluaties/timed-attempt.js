@@ -6,9 +6,12 @@
     return typeof value === "string" && /^[A-Za-z0-9_-]+$/.test(value);
   }
 
+  function validLevel(value) { return ["full", "hint", "minimal"].includes(value); }
+
   function validConfig(config) {
     return config && validIdentifier(config.id) && validIdentifier(config.contentRevision) &&
       (config.kind === "test" || config.kind === "exam") &&
+      (!Object.prototype.hasOwnProperty.call(config, "syntaxFeedbackLevel") || validLevel(config.syntaxFeedbackLevel)) &&
       Number.isInteger(config.durationMinutes) && config.durationMinutes > 0 &&
       config.durationMinutes <= (config.kind === "exam" ? 100 : 45);
   }
@@ -37,6 +40,7 @@
         !Number.isFinite(state.startedAt) || !Number.isFinite(state.deadline) || state.deadline <= state.startedAt) {
       return false;
     }
+    if (Object.prototype.hasOwnProperty.call(state, "syntaxFeedbackLevel") && !validLevel(state.syntaxFeedbackLevel)) return false;
     if (state.final === null) return isRecord(state.drafts) && isRecord(state.runs);
     return isRecord(state.final) && Number.isFinite(state.final.finishedAt) &&
       (state.final.reason === "manual" || state.final.reason === "expiry") &&

@@ -1,6 +1,38 @@
 [
   {
-    "label": "Automatische controle",
-    "stdout": "Nieuw bedrag: 57.6"
+    "label": "Gegeven situatie",
+    "variables": {
+      "bedrag": 64
+    },
+    "stdout": "Nieuw bedrag: 57.6",
+    "explanation": "Vanaf 60 euro daalt het bedrag met 10%; anders stijgt het met 5%.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 59",
+    "variables": {
+      "bedrag": 59
+    },
+    "stdout": "Nieuw bedrag: 61.95",
+    "explanation": "Vanaf 60 euro daalt het bedrag met 10%; anders stijgt het met 5%.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 60",
+    "variables": {
+      "bedrag": 60
+    },
+    "stdout": "Nieuw bedrag: 54",
+    "explanation": "Vanaf 60 euro daalt het bedrag met 10%; anders stijgt het met 5%.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 0",
+    "variables": {
+      "bedrag": 0
+    },
+    "stdout": "Nieuw bedrag: 0",
+    "explanation": "Vanaf 60 euro daalt het bedrag met 10%; anders stijgt het met 5%.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
   }
 ]

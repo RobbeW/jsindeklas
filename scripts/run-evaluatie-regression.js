@@ -45,7 +45,7 @@ function createStaticServer(rootDir) {
     const relPath = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html";
     const filePath = path.resolve(rootDir, relPath);
 
-    const allowedFiles = new Set(["platform.html", "workspace.css", "favicon.png", "rgbcolor.js", "library.js"]);
+    const allowedFiles = new Set(["index.html", "platform.html", "workspace.css", "favicon.png", "rgbcolor.js", "library.js", "student-code.js", "syntax-feedback.js", "scenario-code.js", "vendor/acorn/acorn.js"]);
     const allowed = allowedFiles.has(relPath) || /^evaluaties\/(?:[a-z0-9_]+\.html|launcher\.css|timed\.css|timed-attempt\.js|assessments\.json|content\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:json|js))$/.test(relPath) || /^content\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:json|js)$/.test(relPath);
     if (!allowed || !filePath.startsWith(rootDir + path.sep)) {
       res.writeHead(403);
@@ -142,10 +142,14 @@ async function launchBrowser() {
 }
 
 async function configurePage(page, baseUrl) {
-  await installCodeMirrorStub(page);
+  if (!process.env.JSIK_CODEMIRROR_JS_PATH) await installCodeMirrorStub(page);
   await page.route("**/*", async route => {
     const url = route.request().url();
     if (url.startsWith(baseUrl + "/")) return route.continue();
+    const editorAsset = /\/codemirror\.min\.js(?:\?|$)/.test(url) ? process.env.JSIK_CODEMIRROR_JS_PATH
+      : /\/codemirror\.min\.css(?:\?|$)/.test(url) ? process.env.JSIK_CODEMIRROR_CSS_PATH
+      : /\/mode\/javascript\/javascript\.min\.js(?:\?|$)/.test(url) ? process.env.JSIK_CODEMIRROR_MODE_PATH : null;
+    if (editorAsset) return route.fulfill({ path: editorAsset, contentType: url.includes('.css') ? 'text/css' : 'text/javascript' });
     if (/jspdf[^/]*\.umd(?:\.min)?\.js(?:\?|$)/i.test(url)) {
       if (process.env.JSIK_JSPDF_PATH) return route.fulfill({ path: process.env.JSIK_JSPDF_PATH, contentType: "text/javascript" });
       return route.fulfill({ contentType: "text/javascript", body: "window.jspdf = { jsPDF: function jsPDF() {} };" });
@@ -750,8 +754,8 @@ async function inspectAssessment(page, baseUrl, assessment) {
   if (snapshot.menuTabDisplay !== "none") {
     issues.push(`menu tab display is ${snapshot.menuTabDisplay}`);
   }
-  if (snapshot.revealDetails !== false) {
-    issues.push("revealDetails should be false in toetsmodus");
+  if (snapshot.revealDetails !== !!assessment.revealExpectedOnFail) {
+    issues.push("revealDetails differs from the assessment disclosure setting");
   }
   if (snapshot.success !== false || snapshot.failedCount < 1) {
     issues.push("failing smoke testcase did not fail as expected");
@@ -759,7 +763,7 @@ async function inspectAssessment(page, baseUrl, assessment) {
   if (snapshot.modalDisplay === "none") {
     issues.push("evaluation modal did not open");
   }
-  if (snapshot.modalText.includes("Verwachte uitvoer") || snapshot.modalText.includes("Jouw uitvoer") || snapshot.modalText.includes("Invoer")) {
+  if (!assessment.revealExpectedOnFail && (snapshot.modalText.includes("Verwachte uitvoer") || snapshot.modalText.includes("Jouw uitvoer") || snapshot.modalText.includes("Invoer"))) {
     issues.push("modal leaked detailed testcase fields");
   }
 
@@ -837,7 +841,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+module.exports = { createStaticServer, configurePage, startAssessment, launchBrowser };
+
+if (require.main === module) main().catch((error) => {
   console.error(error && error.stack ? error.stack : error);
   process.exit(1);
 });

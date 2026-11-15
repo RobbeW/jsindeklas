@@ -4,6 +4,7 @@
 
 const fs = require("fs");
 const path = require("path");
+const scenario = require("../scenario-code.js");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const CHAPTERS_DIR = path.join(ROOT_DIR, "content", "chapters");
@@ -104,6 +105,25 @@ function validateTestsFile(filePath, stats, errors) {
     }
 
     validateEval(errors, filePath, testcase, testcaseIndex);
+
+    const context = `testcase ${labelFor(testcase, testcaseIndex)}`;
+    for (const field of ["label", "explanation", "hint"]) {
+      if (testcase[field] !== undefined && (typeof testcase[field] !== "string" || !testcase[field].trim())) {
+        errors.push(`${relative(filePath)} ${context}: ${field} moet niet-lege tekst zijn.`);
+      }
+    }
+    if (testcase.variables !== undefined) {
+      try {
+        const starter = fs.readFileSync(path.join(path.dirname(filePath), "starter.js"), "utf8");
+        scenario.bindings(starter, testcase.variables);
+      } catch (error) {
+        errors.push(`${relative(filePath)} ${context}: ${error.message}`);
+      }
+    }
+    if (testcase.codeChecks !== undefined && (!Array.isArray(testcase.codeChecks) || testcase.codeChecks.some(check =>
+      !check || check.type !== "strictEquality" || typeof check.variable !== "string" ||
+      !scenario.primitive(check.value) || typeof check.message !== "string" || !check.message.trim()
+    ))) errors.push(`${relative(filePath)} ${context}: ongeldige codeChecks.`);
 
     if (!Array.isArray(testcase.replacements)) {
       return;

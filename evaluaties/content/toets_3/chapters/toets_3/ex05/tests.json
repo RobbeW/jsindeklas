@@ -1,6 +1,56 @@
 [
   {
-    "label": "Automatische controle",
-    "stdout": "Batterij laag."
+    "label": "Gegeven situatie",
+    "variables": {
+      "batterij": 9
+    },
+    "stdout": "Batterij laag.",
+    "explanation": "Tot en met 5 is de batterij leeg; tot en met 20 laag; daarboven ok.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario batterij = 0",
+    "variables": {
+      "batterij": 0
+    },
+    "stdout": "Batterij leeg.",
+    "explanation": "Tot en met 5 is de batterij leeg; tot en met 20 laag; daarboven ok.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario batterij = 5",
+    "variables": {
+      "batterij": 5
+    },
+    "stdout": "Batterij leeg.",
+    "explanation": "Tot en met 5 is de batterij leeg; tot en met 20 laag; daarboven ok.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario batterij = 6",
+    "variables": {
+      "batterij": 6
+    },
+    "stdout": "Batterij laag.",
+    "explanation": "Tot en met 5 is de batterij leeg; tot en met 20 laag; daarboven ok.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario batterij = 20",
+    "variables": {
+      "batterij": 20
+    },
+    "stdout": "Batterij laag.",
+    "explanation": "Tot en met 5 is de batterij leeg; tot en met 20 laag; daarboven ok.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario batterij = 21",
+    "variables": {
+      "batterij": 21
+    },
+    "stdout": "Batterij ok.",
+    "explanation": "Tot en met 5 is de batterij leeg; tot en met 20 laag; daarboven ok.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
   }
 ]

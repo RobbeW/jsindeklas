@@ -6,7 +6,7 @@ import unittest
 from pypdf import PdfReader
 from grading.common import read_json, sha256_file, write_json
 from grading.reports import REPORT_FILES, _feedback_card, render_reports
-from grading.review_store import load_review
+from grading.review_store import load_review, _fingerprint
 from grading.workflow import review_context
 from tests.grading.demo import create_demo
 from tests.grading.test_workflow import cli, demo_feedback
@@ -43,7 +43,7 @@ class ReportTests(unittest.TestCase):
         for path in paths:
             preview_text = ''.join(page.extract_text() for page in PdfReader(path).pages)
             self.assertNotIn('Voorlopig – na te kijken', preview_text)
-            self.assertNotIn('Nagekeken door je leerkracht', preview_text)
+            self.assertNotRegex(preview_text, r'(?i)nagekeken\s+door')
         text = ''.join(p.extract_text() for p in PdfReader(paths[0]).pages)
         self.assertIn('45', text); self.assertIn('open', text.lower())
         draft = PdfReader(paths[1])
@@ -68,7 +68,9 @@ class ReportTests(unittest.TestCase):
         paths = self.output('final', self.state(), True)
         card = PdfReader(paths[1])
         self.assertEqual(len(card.pages), 2)
-        self.assertIn('Nagekeken door je leerkracht', card.pages[0].extract_text())
+        for path in paths:
+            text = '\n'.join(page.extract_text() or '' for page in PdfReader(path).pages)
+            self.assertNotRegex(text, r'(?i)nagekeken\s+door')
         detail = card.pages[1].extract_text()
         self.assertIn('Je punten per vraag', detail)
         self.assertIn('5. Batterijstatus · Functioneel', detail)
@@ -80,13 +82,46 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn('TECHNISCH-ALLEEN-DEMO', ''.join(p.extract_text() or '' for p in copy_pdf.pages))
         self.assertEqual(sha256_file(self.source), self.digest)
 
+    def test_context_line_and_full_correction_in_minimal_mode(self):
+        state = self.state()['score']
+        feedback = demo_feedback()
+        context = {'export_format': 'timed-jspdf-v2', 'syntax_feedback_level': 'minimal',
+                   'provenance': 'browser-recorded'}
+        path = self.root / 'context.pdf'
+        _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'], context)
+        text = ' '.join(page.extract_text() for page in PdfReader(path).pages)
+        self.assertIn('syntaxhulp minimaal', text)
+        self.assertIn('geregistreerd door de browser', text)
+        self.assertIn(feedback['priorities'][0]['correction'], text)
+        context['syntax_feedback_level'] = 'unknown'
+        context['export_format'] = 'legacy'
+        _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'], context)
+        self.assertIn('syntaxhulp onbekend', PdfReader(path).pages[0].extract_text())
+        self.assertIn('niet geregistreerd', PdfReader(path).pages[0].extract_text())
+        context['syntax_feedback_level'] = 'onveilig'
+        with self.assertRaisesRegex(ValueError, 'assessment context'):
+            _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'], context)
+
+    def test_points_and_card_show_unknown_legacy_context(self):
+        baseline = copy.deepcopy(self.context['baseline'])
+        baseline['assessment_context'] = {'export_format': 'legacy', 'syntax_feedback_level': 'unknown',
+                                          'provenance': 'browser-recorded'}
+        state = self.state()
+        state['baseline_sha256'] = _fingerprint(baseline)
+        folder = self.root / 'context-reports'; folder.mkdir()
+        paths = render_reports(folder, self.source, self.learner, baseline, state)
+        for path in paths[:2]:
+            text = ' '.join(page.extract_text() for page in PdfReader(path).pages)
+            self.assertIn('syntaxhulp onbekend', text)
+            self.assertIn('niet geregistreerd', text)
+
     def test_clean_card_needs_no_detail_page(self):
         criteria = self.state()['score']['criteria']
         for criterion in criteria:
             criterion['effective_points'] = criterion['effective_max']
         path = self.root / 'clean.pdf'
         _feedback_card(path, self.learner, {'strength': None, 'priorities': []}, criteria,
-                       {'earned': 45, 'loss': 0, 'pending': 0, 'maximum': 45}, 'Nagekeken door je leerkracht')
+                       {'earned': 45, 'loss': 0, 'pending': 0, 'maximum': 45})
         card = PdfReader(path)
         self.assertEqual(len(card.pages), 1)
         self.assertIn('Je behaalde alle punten.', card.pages[0].extract_text())
@@ -100,7 +135,7 @@ class ReportTests(unittest.TestCase):
         by_id['toets_3-ex03.functioneel']['effective_points'] = None
         path = self.root / 'mixed.pdf'
         _feedback_card(path, self.learner, {'strength': None, 'priorities': []}, criteria,
-                       {'earned': 43, 'loss': 1, 'pending': 1, 'maximum': 45}, '')
+                       {'earned': 43, 'loss': 1, 'pending': 1, 'maximum': 45})
         card = PdfReader(path)
         self.assertIn('7–8 / 9', card.pages[0].extract_text())
         detail = card.pages[1].extract_text()
@@ -117,7 +152,7 @@ class ReportTests(unittest.TestCase):
         )
         path = self.root / 'long.pdf'
         learner = {'name': 'Zoë van den Oever '*24, 'class_name': 'TEST'}
-        _feedback_card(path, learner, feedback, state['criteria'], state['totals'], '')
+        _feedback_card(path, learner, feedback, state['criteria'], state['totals'])
         card = PdfReader(path)
         text = ' '.join(page.extract_text() for page in card.pages)
         self.assertLess(len(card.pages), 8)

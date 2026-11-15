@@ -15,7 +15,7 @@ import re
 import pdfplumber
 from pypdf import PdfReader
 
-from grading.intake import TIMED_BINDING, _route, route_config
+from grading.intake import TIMED_BINDINGS, _route, route_config
 from grading.pdf_text import positioned_pages
 
 
@@ -33,7 +33,7 @@ def extract(pdf_path, registration):
     digest = sha256(data).hexdigest()
     if digest != registration.get('sha256'):
         raise ValueError('source hash mismatch')
-    if binding == TIMED_BINDING:
+    if binding in TIMED_BINDINGS.values():
         from grading.adapters.timed import extract_timed
 
         return extract_timed(data, registration)

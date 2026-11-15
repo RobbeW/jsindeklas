@@ -7,4 +7,7 @@
 // - batterij <= 20  : Batterij laag.
 // - anders          : Batterij ok.
 
+// Laat deze invoervariabelen en hun namen staan; de controle past hun waarden aan.
+var batterij = 9;
+
 // Schrijf hieronder je code.

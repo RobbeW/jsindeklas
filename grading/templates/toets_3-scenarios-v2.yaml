@@ -1,0 +1,261 @@
+# OPENBAAR CONCEPT — eerst privé beoordelen en D02 kalibreren.
+schema_version: '1.0'
+rubric_id: toets-3-scenarios-v2-public-draft
+assessment_id: toets_3
+variant: regular
+revision: toets-3-2026-01-09-v2
+prompt_source_blob: 9ae88ed8bb5395289b9b8655d5d715ef6b2d8ab681e383be9c81521bb6a8fffd
+status: draft
+teacher_calibration_gate: D02
+total_max: 45
+question_max: 5
+score_step: 0.5
+caps: []
+criteria:
+  functioneel:
+    max: 1
+    levels:
+    - 0
+    - 1
+  leesbaar:
+    max: 1
+    levels:
+    - 0
+    - 0.5
+    - 1
+  programmeerconcept:
+    max: 2
+    levels:
+    - 0
+    - 1
+    - 2
+  wiskundeconcept:
+    max: 1
+    levels:
+    - 0
+    - 0.5
+    - 1
+questions:
+  toets_3-ex01:
+    functioneel: Selecteert bij bedrag vanaf 60 de melding en blijft daaronder stil, ook op de grens.
+    programmeerankers:
+    - Voegt een voorwaardelijke selectie op bedrag toe.
+    - Plaatst de melding onder de juiste voorwaarde en laat het andere geval stil.
+    wiskundeconcept: 60 hoort bij korting; bedragen onder 60 niet.
+    probes:
+    - variables:
+        bedrag: 64
+      stdout: Korting toegepast.
+    - variables:
+        bedrag: 59
+      stdout: ''
+    - variables:
+        bedrag: 60
+      stdout: Korting toegepast.
+    - variables:
+        bedrag: 61
+      stdout: Korting toegepast.
+  toets_3-ex02:
+    functioneel: Selecteert bij alle scenario’s en grenswaarden precies de passende verzendmelding.
+    programmeerankers:
+    - Voegt een selectie met alternatieven voor het bedrag toe.
+    - Verbindt de twee alternatieven exclusief met hun passende melding.
+    wiskundeconcept: 50 hoort bij gratis verzending; bedragen onder 50 niet.
+    probes:
+    - variables:
+        bedrag: 46
+      stdout: Verzendkosten betalen.
+    - variables:
+        bedrag: 49
+      stdout: Verzendkosten betalen.
+    - variables:
+        bedrag: 50
+      stdout: Gratis verzending.
+    - variables:
+        bedrag: 51
+      stdout: Gratis verzending.
+  toets_3-ex03:
+    functioneel: Past het bedrag per geselecteerde tak aan en print daarna het gewijzigde resultaat, inclusief grensgevallen.
+    programmeerankers:
+    - Voegt een selectie toe die in beide takken het bedrag bijwerkt.
+    - Print na de selectie het bijgewerkte resultaat met het gevraagde label.
+    wiskundeconcept: 'Vanaf 60: 10% eraf (90% over); onder 60: 5% erbij (105%).'
+    probes:
+    - variables:
+        bedrag: 64
+      stdout: 'Nieuw bedrag: 57.6'
+    - variables:
+        bedrag: 59
+      stdout: 'Nieuw bedrag: 61.95'
+    - variables:
+        bedrag: 60
+      stdout: 'Nieuw bedrag: 54'
+    - variables:
+        bedrag: 0
+      stdout: 'Nieuw bedrag: 0'
+  toets_3-ex04:
+    functioneel: Selecteert bij alle scenario’s en grenzen precies één juiste weermelding.
+    programmeerankers:
+    - Bouwt een selectie voor de geordende temperatuurcategorieën.
+    - Koppelt elke categorie exclusief aan één passende uitvoer.
+    wiskundeconcept: Onder 18 is koud; vanaf 18 tot onder 25 aangenaam; vanaf 25 warm.
+    probes:
+    - variables:
+        temp: 28
+      stdout: Warm.
+    - variables:
+        temp: 17
+      stdout: Koud.
+    - variables:
+        temp: 18
+      stdout: Aangenaam.
+    - variables:
+        temp: 24
+      stdout: Aangenaam.
+    - variables:
+        temp: 25
+      stdout: Warm.
+  toets_3-ex05:
+    functioneel: Selecteert bij alle scenario’s en grenzen precies één juiste batterijmelding.
+    programmeerankers:
+    - Bouwt een selectie voor de geordende batterijcategorieën.
+    - Koppelt elke categorie exclusief aan één passende uitvoer.
+    wiskundeconcept: Tot en met 5 leeg; boven 5 tot en met 20 laag; boven 20 ok.
+    probes:
+    - variables:
+        batterij: 9
+      stdout: Batterij laag.
+    - variables:
+        batterij: 0
+      stdout: Batterij leeg.
+    - variables:
+        batterij: 5
+      stdout: Batterij leeg.
+    - variables:
+        batterij: 6
+      stdout: Batterij laag.
+    - variables:
+        batterij: 20
+      stdout: Batterij laag.
+    - variables:
+        batterij: 21
+      stdout: Batterij ok.
+  toets_3-ex06:
+    functioneel: Controleert expliciet met === op 0 en selecteert voor nul en niet-nul de juiste melding.
+    programmeerankers:
+    - Voegt de expliciete vergelijking met === 0 toe.
+    - Selecteert en print de passende melding voor beide uitkomsten.
+    wiskundeconcept: Exact 0 is stilstand; elke andere snelheid valt in de andere categorie.
+    probes:
+    - variables:
+        snelheid: 0
+      stdout: Stilstand.
+    - variables:
+        snelheid: 1
+      stdout: In beweging.
+    - variables:
+        snelheid: -1
+      stdout: In beweging.
+    - variables:
+        snelheid: '0'
+      stdout: In beweging.
+  toets_3-ex07:
+    functioneel: Selecteert voor alle bekende en onbekende postcodes precies het bijbehorende label.
+    programmeerankers:
+    - Voegt routes voor de bekende postcodes en een onbekende postcode toe.
+    - Verbindt de routes exclusief met hun passende postcode- en plaatslabels.
+    wiskundeconcept: 9000, 9080 en 9940 zijn onderscheiden waarden; alle andere zijn onbekend.
+    probes:
+    - variables:
+        postcode: '9000'
+      stdout: Postcode 9000 is voor Gent (stad).
+    - variables:
+        postcode: '9080'
+      stdout: Postcode 9080 is voor Lochristi.
+    - variables:
+        postcode: '9940'
+      stdout: Postcode 9940 is voor Evergem.
+    - variables:
+        postcode: '1000'
+      stdout: Onbekende postcode.
+  toets_3-ex08:
+    functioneel: Combineert lengte en begeleider voor beide toegestane routes en weigering, ook op de grens, met
+      één juiste uitvoer.
+    programmeerankers:
+    - Combineert de voorwaarden voor lengte en begeleiding in een selectie.
+    - Onderscheidt beide toegestane routes en de weigering met één passende uitvoer.
+    wiskundeconcept: Vanaf 140 cm is toegang toegestaan; daaronder alleen met begeleider.
+    probes:
+    - variables:
+        lengte: 132
+        begeleider: false
+      stdout: Geen toegang.
+    - variables:
+        lengte: 132
+        begeleider: true
+      stdout: Toegang toegestaan.
+    - variables:
+        lengte: 139
+        begeleider: false
+      stdout: Geen toegang.
+    - variables:
+        lengte: 140
+        begeleider: false
+      stdout: Toegang toegestaan.
+    - variables:
+        lengte: 140
+        begeleider: true
+      stdout: Toegang toegestaan.
+    - variables:
+        lengte: 141
+        begeleider: false
+      stdout: Toegang toegestaan.
+  toets_3-ex09:
+    functioneel: Berekent het percentage uit punten en max, selecteert één juiste letter bij alle grenzen en print
+      die.
+    programmeerankers:
+    - Berekent een afgeleid percentage uit punten en max.
+    - Selecteert geordend één letter en print de bijbehorende beoordeling.
+    wiskundeconcept: Percentage is punten maal 100 gedeeld door max; A vanaf 85, B vanaf 70 tot onder 85, C vanaf
+      50 tot onder 70, anders D.
+    probes:
+    - variables:
+        punten: 37
+        max: 50
+      stdout: 'Beoordeling: B.'
+    - variables:
+        punten: 84
+        max: 100
+      stdout: 'Beoordeling: B.'
+    - variables:
+        punten: 85
+        max: 100
+      stdout: 'Beoordeling: A.'
+    - variables:
+        punten: 70
+        max: 100
+      stdout: 'Beoordeling: B.'
+    - variables:
+        punten: 69
+        max: 100
+      stdout: 'Beoordeling: C.'
+    - variables:
+        punten: 50
+        max: 100
+      stdout: 'Beoordeling: C.'
+    - variables:
+        punten: 49
+        max: 100
+      stdout: 'Beoordeling: D.'
+    - variables:
+        punten: 0
+        max: 50
+      stdout: 'Beoordeling: D.'
+    - variables:
+        punten: 50
+        max: 50
+      stdout: 'Beoordeling: A.'
+    - variables:
+        punten: 7
+        max: 10
+      stdout: 'Beoordeling: B.'

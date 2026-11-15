@@ -1,0 +1,15 @@
+const assert = require('assert');
+const scenario = require('../scenario-code.js');
+const source = '// bedrag = 12\nvar bedrag = 64, ander = 64;\nlet tekst = "64"; const actief = false;\nconsole.log("bedrag = 64");';
+const changed = scenario.replaceVariables(source, { bedrag: 59, tekst: 'nieuw', actief: true });
+assert.strictEqual(changed, '// bedrag = 12\nvar bedrag = 59, ander = 64;\nlet tekst = "nieuw"; const actief = true;\nconsole.log("bedrag = 64");');
+assert.throws(() => scenario.replaceVariables('var x = 1;', {}), /Geen scenario/);
+assert.throws(() => scenario.replaceVariables('var x;', { x: 1 }), /beginwaarde/);
+assert.throws(() => scenario.replaceVariables('if (true) { var x = 1; }', { x: 2 }), /hoogste niveau/);
+assert.throws(() => scenario.replaceVariables('var x = 1; var x = 2;', { x: 3 }), /precies één/);
+assert.strictEqual(scenario.replaceVariables('var __proto__ = 1;', JSON.parse('{"__proto__": 2}')), 'var __proto__ = 2;');
+const check = [{ type:'strictEquality', variable:'snelheid', value:0, message:'Gebruik ===' }];
+scenario.checkCode('if (snelheid === 0) {}', check);
+scenario.checkCode('if (0 === snelheid) {}', check);
+assert.throws(() => scenario.checkCode('// snelheid === 0\n"snelheid === 0"; if (snelheid == 0) {}', check), /Gebruik ===/);
+console.log('Scenario-code tests geslaagd.');

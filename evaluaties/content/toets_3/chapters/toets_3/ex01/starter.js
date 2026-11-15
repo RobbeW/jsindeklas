@@ -6,4 +6,7 @@
 // Korting toegepast.
 // Anders print je niets.
 
+// Laat deze invoervariabelen en hun namen staan; de controle past hun waarden aan.
+var bedrag = 64;
+
 // Schrijf hieronder je code.

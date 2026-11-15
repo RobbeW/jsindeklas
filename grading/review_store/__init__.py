@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from grading.evidence_policy import is_learner_evidence
 from grading.common import file_lock, read_json, write_json
 from grading.practice import PRACTICE
 from grading.proposals import FORMAT as BASELINE_FORMAT
@@ -79,7 +80,7 @@ def _validate_feedback(feedback, snapshot, baseline):
     if strength is not None:
         if (not isinstance(strength, dict) or set(strength) != {'text', 'evidence_id'}
                 or not _text(strength['text']) or strength['evidence_id'] not in evidence
-                or evidence[strength['evidence_id']].get('state') != 'present'):
+                or not is_learner_evidence(evidence[strength['evidence_id']])):
             raise ValueError('strength requires verified evidence')
     criteria = {item['criterion_id']: item for item in snapshot['score']['criteria']}
     if not isinstance(priorities, list) or len(priorities) > 3:

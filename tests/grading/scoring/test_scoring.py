@@ -6,6 +6,7 @@ import yaml
 from grading.intake import BINDING, CONFIG, FINGERPRINT
 from grading.rubrics import load_rubric
 from grading.scoring import score
+from grading.review_store import _validate_feedback
 
 
 def fixture():
@@ -43,6 +44,22 @@ class ScoringTests(unittest.TestCase):
         self.assertEqual(len(result['criteria']), 36)
         for marks in ([mark('functioneel', .5)], [mark('functioneel', 1), mark('functioneel', 1)], [mark('z', 1)], [dict(mark('functioneel', 1), evidence_ids=['missing'])]):
             with self.assertRaises(ValueError): score(rubric, evidence, marks)
+    def test_platform_context_cannot_support_marks_or_strengths(self):
+        rubric = self.load(fixture())
+        code = {'evidence_id': self.qid + ':code', 'question_id': self.qid, 'kind': 'code', 'state': 'present'}
+        hint = {'evidence_id': self.qid + ':platform_feedback', 'question_id': self.qid,
+                'kind': 'platform_feedback', 'origin': 'platform', 'state': 'present'}
+        mark = {'criterion_id': self.qid + '.programmeerconcept', 'points': 1,
+                'evidence_ids': [code['evidence_id'], hint['evidence_id']], 'rationale': 'synthetic'}
+        with self.assertRaisesRegex(ValueError, 'learner evidence'):
+            score(rubric, [code, hint], [mark])
+        mark['evidence_ids'] = [code['evidence_id']]
+        result = score(rubric, [code, hint], [mark])
+        self.assertEqual(result['totals']['earned'], 1)
+        with self.assertRaisesRegex(ValueError, 'strength requires verified evidence'):
+            _validate_feedback({'strength': {'text': 'hint', 'evidence_id': hint['evidence_id']}, 'priorities': []},
+                               {'score': result}, {'evidence': [code, hint]})
+
     def test_blank_and_unknown(self):
         rubric = self.load(fixture())
         evidence = [{'evidence_id': self.qid + ':code', 'question_id': self.qid, 'kind': 'code', 'state': 'proven_blank'}]

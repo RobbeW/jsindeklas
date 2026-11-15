@@ -4,6 +4,9 @@
 
 const fs = require("fs");
 const path = require("path");
+const scenario = require("../scenario-code.js");
+const { createHash } = require("crypto");
+const syntaxFeedback = require("../syntax-feedback.js");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
 const EVAL_DIR = path.join(ROOT_DIR, "evaluaties");
@@ -84,6 +87,7 @@ function main() {
   const seenLabels = new Set();
 
   assessments.forEach((assessment) => {
+    syntaxFeedback.resolveLevel(assessment);
     expect(assessment.id, "Elk assessment moet een id hebben.");
     expect(assessment.kind === "test" || assessment.kind === "exam", `${assessment.id} heeft een ongeldig kind.`);
     expect(Number.isInteger(assessment.durationMinutes) && assessment.durationMinutes > 0 && assessment.durationMinutes <= (assessment.kind === "exam" ? 100 : 45), `${assessment.id} heeft een ongeldige durationMinutes.`);
@@ -149,17 +153,55 @@ function main() {
       const exerciseJson = readJson(exerciseJsonPath);
       const tests = readJson(testsPath);
       expect(exerciseJson.evaluationMode === "testcases", `${assessment.id} oefening ${index + 1} moet testcases gebruiken.`);
-      expect(Array.isArray(tests) && tests.length === 1, `${assessment.id} oefening ${index + 1} moet exact een testcase hebben.`);
+      expect(Array.isArray(tests) && tests.length > 0, `${assessment.id} oefening ${index + 1} moet minstens een testcase hebben.`);
       expect(
         typeof tests[0].stdout === "string" || (tests[0].eval && typeof tests[0].eval === "object"),
         `${assessment.id} oefening ${index + 1} testcase mist stdout/eval`
       );
       tests.forEach((testcase, testcaseIndex) => {
         const context = `${assessment.id} oefening ${index + 1} testcase ${testcaseIndex + 1}`;
+        expect(typeof testcase.stdout === "string" || (testcase.eval && typeof testcase.eval === "object") || testcase.canvas, `${context} mist een verwachting.`);
+        if (testcase.variables !== undefined) {
+          expect(testcase.variables && typeof testcase.variables === "object" && !Array.isArray(testcase.variables) && Object.keys(testcase.variables).length > 0, `${context} heeft ongeldige variabelen.`);
+          for (const value of Object.values(testcase.variables)) expect(scenario.primitive(value), `${context} heeft een ongeldige variabelewaarde.`);
+          const starter = fs.readFileSync(starterPath, "utf8");
+          const declarations = scenario.bindings(starter, testcase.variables);
+          if (testcaseIndex === 0) for (const [name, node] of Object.entries(declarations)) {
+            const initial = require("../student-code.js").parse(`(${starter.slice(node.start, node.end)})`).body[0].expression;
+            let value = initial.type === "Literal" ? initial.value : initial.type === "UnaryExpression" && initial.operator === "-" && initial.argument.type === "Literal" ? -initial.argument.value : undefined;
+            expect(value === testcase.variables[name], `${context} beginwaarde van ${name} wijkt af.`);
+          }
+        }
+        for (const field of ["label", "explanation", "hint"]) if (testcase[field] !== undefined) expect(typeof testcase[field] === "string" && testcase[field].trim(), `${context} heeft ongeldige ${field}.`);
+        if (testcase.codeChecks !== undefined) {
+          expect(Array.isArray(testcase.codeChecks), `${context} heeft ongeldige codeChecks.`);
+          testcase.codeChecks.forEach(check => expect(check && check.type === "strictEquality" && typeof check.variable === "string" && scenario.primitive(check.value) && typeof check.message === "string" && check.message.trim(), `${context} heeft een ongeldige codecontrole.`));
+        }
         validateReplacementRegex(testcase, context);
         validateEvalRegex(testcase, context);
       });
     });
+    if (assessment.id === "toets_3" && assessment.contentRevision === "toets-3-2026-01-09-v2") {
+      const pinned = readJson(path.join(ROOT_DIR, "grading/intake/timed-prompts-v2.json"));
+      const sources = exerciseEntries.map(entry => {
+        const metaPath = path.join(path.dirname(chapterPath), entry.path);
+        const meta = readJson(metaPath);
+        const starter = fs.readFileSync(path.join(path.dirname(metaPath), meta.starterPath), "utf8");
+        return { id: meta.id, starter, title: meta.title };
+      });
+      const hash = createHash("sha256").update(JSON.stringify(sources)).digest("hex");
+      expect(pinned.source_blob === hash, "De v2-promptvingerafdruk wijkt af van de startcode.");
+      expect(pinned.questions.length === sources.length, "De v2-promptbinding mist oefeningen.");
+      sources.forEach((source, index) => {
+        const question = pinned.questions[index];
+        const lines = [];
+        for (const line of source.starter.split(/\r?\n/)) {
+          if (line.trim() && !line.trim().startsWith("//")) break;
+          lines.push(line);
+        }
+        expect(question.id === source.id && question.title === source.title && question.starter === source.starter && question.prompt === lines.join("\n").trim(), `De v2-promptbinding van ${source.id} wijkt af.`);
+      });
+    }
   });
 
   console.log(`Validatie geslaagd voor ${assessments.length} evaluaties.`);

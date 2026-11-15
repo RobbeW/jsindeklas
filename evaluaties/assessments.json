@@ -48,13 +48,13 @@
       "exerciseCount": 9,
       "testMode": true,
       "testLabel": "toets-3-2026-01-09",
-      "revealExpectedOnFail": false,
+      "revealExpectedOnFail": true,
       "enableMenu": false,
       "assignmentTextMode": "comment",
       "contentCache": "no-store",
       "kind": "test",
       "durationMinutes": 45,
-      "contentRevision": "toets-3-2026-01-09-v1"
+      "contentRevision": "toets-3-2026-01-09-v2"
     },
     {
       "id": "toets_3_inhaal",

@@ -1,4 +1,5 @@
 """Teacher-entered scoring; submitted code is treated solely as inert evidence."""
+from grading.evidence_policy import is_learner_evidence
 from grading.intake import CONFIG
 from grading.rubrics import _number
 
@@ -45,6 +46,10 @@ def score(rubric, evidence, marks, source_attested=False):
         reason = None
         if any(i not in evid or evid[i].get('question_id') != qid for i in ids):
             raise ValueError('mark requires relevant evidence')
+        if points is not None and any(not is_learner_evidence(evid[i]) and not
+                                      (evid[i].get('kind') == 'code' and evid[i].get('state') == 'proven_blank'
+                                       and evid[i].get('origin') not in ('platform', 'unknown')) for i in ids):
+            raise ValueError('numeric mark requires learner evidence')
         if points is None:
             if state == 'proven_blank' and not source_attested:
                 reason = 'blank_requires_attestation'

@@ -10,4 +10,8 @@
 // - anders           : letter = "D"
 
 // Voorbeelduitkomst voor de console: Beoordeling: B.
+// Laat deze invoervariabelen en hun namen staan; de controle past hun waarden aan.
+var punten = 37;
+var max = 50;
+
 // Schrijf hieronder je code.

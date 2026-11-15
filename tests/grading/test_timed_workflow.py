@@ -1,6 +1,7 @@
 """Regression for timed exports and their separately bound scoring workflow."""
 import math
 import unittest
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -11,13 +12,15 @@ from reportlab.pdfgen import canvas
 from grading.adapters import extract
 from grading.common import sha256_file, write_json
 from grading.intake import TIMED_BINDING, TIMED_CONFIG
+from grading.intake.timed import TIMED_BINDINGS, TIMED_CONFIGS
 from grading.rubrics import load_rubric
 from grading.workflow import intake
 from tests.grading.demo import ANSWERS, create_demo, demo_rubric
 from tests.grading.test_workflow import cli, demo_feedback
 
 
-def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=False):
+def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=False, config=TIMED_CONFIG,
+                    answers=ANSWERS, use_starters=False, export_metadata=(), platform_sections=False):
     pdf = canvas.Canvas(str(path), pagesize=A4, invariant=True)
     y = 804
 
@@ -36,12 +39,12 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
         y = 804
 
     heading('JavaScript in de Klas - Gebundelde export', 18)
-    for text in ('Naam: Demo Leerling', 'Klas: TEST', TIMED_CONFIG['title']):
+    for text in ('Naam: Demo Leerling', 'Klas: TEST', config['title']):
         line(text)
     heading('Inhoud:')
-    for question in TIMED_CONFIG['questions']:
+    for question in config['questions']:
         line(question['title'])
-    for number, (question, answer) in enumerate(zip(TIMED_CONFIG['questions'], ANSWERS), 1):
+    for number, (question, answer) in enumerate(zip(config['questions'], answers), 1):
         page()
         heading(f'Oefening {number} / 9', 18)
         line(question['title'])
@@ -53,12 +56,12 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
             for text in prompt.splitlines():
                 line(text.removeprefix('// ').removeprefix('//'))
         heading('Code:')
-        if number != 1:
-            for text in prompt.splitlines():
+        if number != 1 or use_starters:
+            for text in (question['starter'] if use_starters else prompt).splitlines():
                 line(text, 'Courier', 10)
         for text in answer[0].splitlines():
             line(text, 'Courier', 10)
-        if number == 2:
+        if number == 2 and not use_starters:
             page()
             line('// vervolg op de volgende pagina', 'Courier', 10)
         if number == 1:
@@ -68,7 +71,10 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
             line('oude versie', 'Courier', 10)
         else:
             heading('Console-uitvoer:')
-            line('Code:' if number == 3 else answer[1], 'Courier', 10)
+            line('Code:' if number == 3 and not use_starters and not platform_sections else answer[1], 'Courier', 10)
+        if platform_sections:
+            heading('Platformfeedback van eerdere code:' if number == 1 and not use_starters else 'Platformfeedback:')
+            line('Syntaxfout: aanwijzing' if number == 2 else '(geen platformfeedback)', 'Courier', 10)
         heading('Beoordeling & feedback leerkracht:')
     page()
     heading('Door de browser geregistreerd:')
@@ -76,6 +82,8 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
                  'Start (UTC): 2026-01-01T12:00:00Z', 'Einde (UTC): 2026-01-01T12:10:00Z',
                  'Pagina-URL: https://example.invalid/een/lange/map/', 'platform.html',
                  'Browser: ALLEEN-VOOR-SYNTHETISCHE-TEST'):
+        line(text)
+    for text in export_metadata:
         line(text)
     pdf.save()
 
@@ -91,6 +99,53 @@ class TimedWorkflowTests(unittest.TestCase):
         status, output, error = cli(self.workspace, *args)
         self.assertEqual(status, 0, error)
         return output
+
+    def test_typed_platform_feedback_and_metadata(self):
+        answers = deepcopy(ANSWERS)
+        answers[2] = (answers[2][0], 'Syntaxfout: leerlingtekst')
+        write_timed_pdf(self.source, answers=answers, platform_sections=True,
+                        export_metadata=('Exportformaat: timed-jspdf-v2', 'Syntaxhulp: hint'))
+        registration, = intake(self.workspace)
+        self.assertEqual(registration['disposition'], 'accepted', registration['reasons'])
+        result = extract(self.source, registration)
+        self.assertEqual(result['assessment_context']['syntax_feedback_level'], 'hint')
+        evidence = {e['evidence_id']: e for e in result['evidence']}
+        self.assertEqual(evidence['toets_3-ex03:console']['quote'], 'Syntaxfout: leerlingtekst')
+        self.assertEqual(evidence['toets_3-ex02:platform_feedback']['origin'], 'platform')
+        self.assertIn('aanwijzing', evidence['toets_3-ex02:platform_feedback']['quote'])
+
+    def test_metadata_and_platform_structure_are_strict(self):
+        for metadata, sections, disposition in [
+            (('Exportformaat: timed-jspdf-v2',), True, 'triage'),
+            (('Exportformaat: timed-jspdf-v2', 'Syntaxhulp: invalid'), True, 'triage'),
+            (('Exportformaat: timed-jspdf-v2', 'Syntaxhulp: full', 'Syntaxhulp: hint'), True, 'triage'),
+            (('Exportformaat: future',), True, 'unsupported'),
+            (('Exportformaat: timed-jspdf-v2', 'Syntaxhulp: full'), False, 'triage'),
+        ]:
+            with self.subTest(metadata=metadata):
+                write_timed_pdf(self.source, export_metadata=metadata, platform_sections=sections)
+                registration, = intake(self.workspace)
+                self.assertEqual(registration['disposition'], disposition, registration['reasons'])
+
+    def test_reexport_can_explicitly_report_unrecorded_historical_help(self):
+        write_timed_pdf(self.source, platform_sections=True,
+                        export_metadata=('Exportformaat: timed-jspdf-v2', 'Syntaxhulp: unknown'))
+        registration, = intake(self.workspace)
+        self.assertEqual(registration['disposition'], 'accepted', registration['reasons'])
+        result = extract(self.source, registration)
+        self.assertEqual(result['assessment_context']['syntax_feedback_level'], 'unknown')
+
+    def test_legacy_syntax_diagnostic_is_platform_context(self):
+        answers = deepcopy(ANSWERS)
+        answers[7] = ('', 'Syntaxfout: ontbrekende haak')
+        write_timed_pdf(self.source, answers=answers)
+        registration, = intake(self.workspace)
+        result = extract(self.source, registration)
+        evidence = {e['evidence_id']: e for e in result['evidence']}
+        self.assertEqual(evidence['toets_3-ex08:code']['state'], 'proven_blank')
+        self.assertEqual(evidence['toets_3-ex08:console']['state'], 'unavailable')
+        self.assertEqual(evidence['toets_3-ex08:platform_feedback']['state'], 'present')
+        self.assertEqual(result['assessment_context']['export_format'], 'legacy')
 
     def test_current_revision_extracts_final_code_and_releases_feedback(self):
         write_timed_pdf(self.source)
@@ -146,3 +201,41 @@ class TimedWorkflowTests(unittest.TestCase):
         changed, = intake(self.workspace)
         self.assertEqual(changed['disposition'], 'triage')
         self.assertIn('starter_missing_or_mismatch', changed['reasons'])
+
+    def test_scenario_revision_has_its_own_binding_and_prompt_fingerprint(self):
+        revision = 'toets-3-2026-01-09-v2'
+        write_timed_pdf(self.source, revision=revision, config=TIMED_CONFIGS[revision])
+        registration, = intake(self.workspace)
+        self.assertEqual(registration['disposition'], 'accepted', registration['reasons'])
+        self.assertEqual(registration['binding'], TIMED_BINDINGS[revision])
+        evidence = extract(self.source, registration)
+        self.assertTrue(evidence['verification_safe'])
+        self.assertEqual(evidence['evidence'][0]['quote'], ANSWERS[0][0])
+        with self.assertRaisesRegex(ValueError, 'rubric binding mismatch'):
+            load_rubric(self.workspace / 'rubrics/demo.yaml', registration)
+        write_timed_pdf(self.source, revision=revision, config=TIMED_CONFIG)
+        mismatched, = intake(self.workspace)
+        self.assertEqual(mismatched['disposition'], 'triage')
+
+    def test_scenario_scaffold_alone_is_not_learner_code(self):
+        revision = 'toets-3-2026-01-09-v2'
+        write_timed_pdf(self.source, revision=revision, config=TIMED_CONFIGS[revision],
+                        use_starters=True, answers=[('', '(geen uitvoer)')] * 9)
+        registration, = intake(self.workspace)
+        self.assertEqual(registration['disposition'], 'accepted', registration['reasons'])
+        evidence = extract(self.source, registration)
+        self.assertEqual([item['state'] for item in evidence['evidence'] if item['kind'] == 'code'],
+                         ['proven_blank'] * 9)
+
+    def test_commented_input_declaration_remains_learner_evidence(self):
+        revision = 'toets-3-2026-01-09-v2'
+        config = deepcopy(TIMED_CONFIGS[revision])
+        config['questions'][0]['starter'] = config['questions'][0]['starter'].replace(
+            'var bedrag = 64;', '// var bedrag = 64;')
+        write_timed_pdf(self.source, revision=revision, config=config,
+                        use_starters=True, answers=[('', '(geen uitvoer)')] * 9)
+        registration, = intake(self.workspace)
+        self.assertEqual(registration['disposition'], 'accepted', registration['reasons'])
+        evidence = extract(self.source, registration)
+        self.assertEqual(evidence['evidence'][0]['state'], 'present')
+        self.assertIn('// var bedrag = 64;', evidence['evidence'][0]['quote'])

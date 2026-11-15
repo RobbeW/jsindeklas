@@ -47,6 +47,26 @@ class BaselineTests(unittest.TestCase):
             candidate = dict(marks[0], **change)
             with self.assertRaises(ValueError): register_baseline(self.path, binding, rubric, extracted, [candidate])
 
+    def test_context_is_validated_retained_and_does_not_change_scores(self):
+        results = []
+        for level in ('full', 'hint', 'minimal', 'unknown'):
+            binding, rubric, extracted, marks = inputs()
+            extracted['assessment_context'] = {'export_format': 'legacy' if level == 'unknown' else 'timed-jspdf-v2',
+                                               'syntax_feedback_level': level,
+                                               'provenance': 'browser-recorded'}
+            baseline = register_baseline(self.path.with_name(level + '.json'), binding, rubric, extracted, marks)
+            self.assertEqual(baseline['assessment_context'], extracted['assessment_context'])
+            results.append(baseline['score'])
+        self.assertTrue(all(result == results[0] for result in results))
+        binding, rubric, extracted, marks = inputs()
+        self.assertNotIn('assessment_context', register_baseline(self.path, binding, rubric, extracted, marks))
+        for context in ({}, {'export_format': 'legacy', 'syntax_feedback_level': 'full', 'provenance': 'injected'},
+                        {'export_format': 'legacy', 'syntax_feedback_level': '<script>', 'provenance': 'browser-recorded'},
+                        {'export_format': 'legacy', 'syntax_feedback_level': 'unknown', 'provenance': 'browser-recorded', 'extra': 'x'}):
+            extracted['assessment_context'] = context
+            with self.assertRaisesRegex(ValueError, 'assessment context'):
+                register_baseline(self.path.with_name('invalid.json'), binding, rubric, extracted, marks)
+
     def test_binding_and_source_conflicts(self):
         args = inputs()
         for index, key in [(0, 'revision'), (0, 'config_fingerprint'), (0, 'rubric_sha256'), (2, 'source_sha256'), (2, 'submission_id')]:

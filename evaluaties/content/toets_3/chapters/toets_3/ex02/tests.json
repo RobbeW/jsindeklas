@@ -1,6 +1,38 @@
 [
   {
-    "label": "Automatische controle",
-    "stdout": "Verzendkosten betalen."
+    "label": "Gegeven situatie",
+    "variables": {
+      "bedrag": 46
+    },
+    "stdout": "Verzendkosten betalen.",
+    "explanation": "Vanaf 50 euro is verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 49",
+    "variables": {
+      "bedrag": 49
+    },
+    "stdout": "Verzendkosten betalen.",
+    "explanation": "Vanaf 50 euro is verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 50",
+    "variables": {
+      "bedrag": 50
+    },
+    "stdout": "Gratis verzending.",
+    "explanation": "Vanaf 50 euro is verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 51",
+    "variables": {
+      "bedrag": 51
+    },
+    "stdout": "Gratis verzending.",
+    "explanation": "Vanaf 50 euro is verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
   }
 ]

@@ -1,15 +1,48 @@
 # Lokaal nakijken · JavaScript in de Klas
 
-Deze workflow ondersteunt twee gebundelde pdf-versies van **Toets Hoofdstuk 3: De Selectie**. Elke versie heeft een eigen correctiesleutel met een maximum van **45 punten**. De leerkracht beoordeelt de zichtbare antwoorden en bevestigt de punten. De workflow voert geen ingezonden JavaScript uit.
+Deze workflow ondersteunt drie gebundelde pdf-versies van **Toets Hoofdstuk 3: De Selectie**. Elke versie heeft een eigen correctiesleutel met een maximum van **45 punten**. De leerkracht beoordeelt de zichtbare antwoorden en bevestigt de punten. De workflow voert geen ingezonden JavaScript uit.
 
 | PDF-versie | Revisie voor de correctiesleutel |
 | --- | --- |
 | Historische `toets_4.html`, vóór het uitvoervoorbeeld bij oefening 9 | `legacy-toets-4-741bede` |
-| Huidige getimede toets, met het uitvoervoorbeeld bij oefening 9 | `toets-3-2026-01-09-v1` |
+| Eerdere getimede toets, met het uitvoervoorbeeld bij oefening 9 | `toets-3-2026-01-09-v1` |
+| Getimede toets met vaste invoervariabelen en meerdere scenario's | `toets-3-2026-01-09-v2` |
 
 Gebruik voor de getimede versie een eigen correctiesleutel in de privémap `rubrics/`. Zet `revision` op `toets-3-2026-01-09-v1` en neem `prompt_source_blob` over uit `intake/timed-prompts.json` binnen de map `grading/`. Controleer de criteria voor het uitvoervoorbeeld bij oefening 9 en kalibreer de nieuwe sleutel volgens D02. Geef de bestandsnaam van de gekalibreerde sleutel mee vóór elke nakijkopdracht, bijvoorbeeld `python -m grading --rubric toets_3-getimed-v1.yaml prepare "$SUBMISSION"`. De historische sleutel blijft de standaardkeuze. Andere toetsen en examens hebben een eigen route en gekalibreerde sleutel nodig.
 
+Voor de scenario-versie is er een [openbaar concept](templates/toets_3-scenarios-v2.yaml) en een [beoordelings- en feedbackbeleid](../docs/grading-feedback-policy.md). De leerkracht beoordeelt en kopieert het concept naar de eigen privémap `rubrics/` en rondt D02 af vóór echt nakijken; het concept is niet gekalibreerd.
+
+Voor de scenario-versie gebruik je `revision: toets-3-2026-01-09-v2` en de
+`source_blob` uit `intake/timed-prompts-v2.json`. Ook deze sleutel moet afzonderlijk
+gekalibreerd zijn; een sleutel voor v1 wordt niet stilzwijgend hergebruikt. De
+v2-vingerafdruk is de SHA-256 van de gesorteerde JSON-objecten met `id`, `title`
+en de volledige `starter` per oefening (UTF-8, JSON zonder extra spaties).
+De oorspronkelijke promptbestanden en bindingen blijven behouden.
+
 De getimede pdf gebruikt de laatste code als antwoordbewijs, ook als die versie nooit werd uitgevoerd. Uitvoer en canvas van eerdere code zijn als zodanig gelabeld en blijven raadpleegbaar in het origineel. De browsergegevens onderaan dienen als context voor de intake en worden uit de leerlingkopie verwijderd. Controleer de indiening met het schoolplatform en het originele bestand.
+
+## Herkomst van uitvoer en hulpniveau
+
+Nieuwe getimede exports gebruiken `Exportformaat: timed-jspdf-v2`. De sectie
+`Console-uitvoer` bevat alleen tekst die de leerlingcode zelf printte.
+`Platformfeedback` bevat syntaxhints, runtimefouten en eventueel duidelijk
+gelabelde oudere uitvoerlogs die niet meer betrouwbaar te splitsen zijn.
+Deze platformtekst kan geen leerlingpunten of sterke punten onderbouwen.
+Uitvoer van eerdere code blijft afzonderlijk aangeduid en onderbouwt niet de
+laatste code. De gewone codeweergave blijft het primaire bewijs.
+
+De technische voetregel registreert `Syntaxhulp: full`, `hint` of `minimal`.
+Bij een herexport van een oude, afgeronde poging zonder vastgelegd hulpniveau
+staat er expliciet `unknown`. Oude PDF's zonder dit veld blijven ondersteund;
+de rapporten tonen dan dat het niveau niet geregistreerd is. Er wordt geen
+hulpniveau uit de huidige instellingen of het soort toets afgeleid.
+
+De puntenstaat en feedbackkaart tonen deze toetscontext. Het hulpniveau geeft
+geen automatische bonus of straf. De feedback na de toets blijft volledig:
+een concrete observatie in de leerlingcode en een uitvoerbare volgende stap,
+ook als tijdens het examen slechts een minimale herinnering werd getoond.
+Nieuwe rapporten gebruiken uitvoerversie `feedback-v5`; eerder vrijgegeven
+rapporten en beoordelingen worden niet overschreven of automatisch herberekend.
 
 ## Installatie
 
@@ -21,6 +54,24 @@ python3.12 -m venv .venv
 python -m pip install -r grading/requirements.txt
 python -m grading --help
 ```
+
+Alle synthetische gradingtests, inclusief tests in submappen:
+
+```sh
+python scripts/run-grading-tests.py
+```
+
+Voor de volledige proefketen met echte browserexports stel je `PLAYWRIGHT_PATH`
+en `JSIK_JSPDF_PATH` in naar Playwright en de bestaande jsPDF-bibliotheek:
+
+```sh
+node scripts/run-grading-export-regression.js
+python scripts/verify-grading-feedback.py .harness/runs/grading-feedback-2026-11-15
+```
+
+De proefketen gebruikt uitsluitend herkenbare, fictieve testbestanden. Haar
+tijdelijke kalibratie geldt alleen voor die wegwerpfixtures en vervangt geen
+D02-kalibratie door de leerkracht voor echte inzendingen.
 
 ## Inzendingen en dossiers
 

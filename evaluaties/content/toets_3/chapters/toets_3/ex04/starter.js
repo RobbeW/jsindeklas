@@ -7,4 +7,7 @@
 // - temp < 25 : Aangenaam.
 // - anders    : Warm.
 
+// Laat deze invoervariabelen en hun namen staan; de controle past hun waarden aan.
+var temp = 28;
+
 // Schrijf hieronder je code.

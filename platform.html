@@ -2068,9 +2068,14 @@ label, button, table, th, td,
           aria-controls="console-panel" aria-selected="true">Console-uitvoer</button>
         <button type="button" class="output-tab" id="canvas-tab" role="tab"
           aria-controls="canvas-panel" aria-selected="false" tabindex="-1">Canvas</button>
+        <button type="button" class="output-tab" id="feedback-tab" role="tab"
+          aria-controls="feedback-panel" aria-selected="false" tabindex="-1">Feedback</button>
       </div>
       <div id="console-panel" role="tabpanel" aria-labelledby="console-tab" tabindex="0">
         <div id="console-output" class="console-output"></div>
+      </div>
+      <div id="feedback-panel" role="tabpanel" aria-labelledby="feedback-tab" tabindex="0" hidden>
+        <p class="feedback-empty">Voer je code uit om feedback te bekijken.</p>
       </div>
       <div id="canvas-panel" role="tabpanel" aria-labelledby="canvas-tab" tabindex="0" hidden>
         <div class="canvas-header">
@@ -2235,7 +2240,7 @@ fillCircle(20);</code></pre>
     </div>
   </div>
 
-  <div id="eval-modal" class="modal">
+  <div id="eval-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="eval-modal-title" aria-describedby="eval-modal-summary">
     <div class="modal-box eval-modal-box">
       <div class="eval-modal-head">
         <div id="eval-modal-title" class="eval-modal-title">Evaluatie</div>
@@ -2259,6 +2264,10 @@ fillCircle(20);</code></pre>
   <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.14/mode/javascript/javascript.min.js"></script>
   <script src="rgbcolor.js"></script>
   <script src="library.js"></script>
+  <script src="vendor/acorn/acorn.js"></script>
+  <script src="student-code.js"></script>
+  <script src="scenario-code.js"></script>
+  <script src="syntax-feedback.js"></script>
   <script src="evaluaties/timed-attempt.js"></script>
 
   <script>
@@ -2716,6 +2725,8 @@ function _summarizeEvaluationResult(evalResult){
     return "";
   }
 
+  if (evalResult.mode === "syntax") return "Niet uitgevoerd: syntaxfout";
+
   if (Number.isFinite(evalResult.total) && Number.isFinite(evalResult.passedCount)) {
     const failedCount = Number.isFinite(evalResult.failedCount)
       ? evalResult.failedCount
@@ -2753,12 +2764,15 @@ function _trimEvalResultForStorage(evalResult){
 
   const syntaxDetails = evalResult.syntaxDetails && typeof evalResult.syntaxDetails === "object"
     ? {
+        level: String(evalResult.syntaxDetails.level || ""),
+        example: String(evalResult.syntaxDetails.example || ""),
         issueId: String(evalResult.syntaxDetails.issueId || ""),
         issueTitle: String(evalResult.syntaxDetails.issueTitle || ""),
         tip: String(evalResult.syntaxDetails.tip || ""),
         summary: String(evalResult.syntaxDetails.summary || ""),
         jsMessage: String(evalResult.syntaxDetails.jsMessage || ""),
         lineNumber: Number.isFinite(evalResult.syntaxDetails.lineNumber) ? evalResult.syntaxDetails.lineNumber : null,
+        columnNumber: Number.isFinite(evalResult.syntaxDetails.columnNumber) ? evalResult.syntaxDetails.columnNumber : null,
         codeLine: String(evalResult.syntaxDetails.codeLine || ""),
       }
     : null;
@@ -3533,7 +3547,7 @@ document.addEventListener("visibilitychange", () => {
       COURSE_CONTENT_ROOT = window.JSIK_CONTENT_ROOT = config.contentRoot;
       COURSE_FETCH_CACHE = window.JSIK_COURSE_FETCH_CACHE = "no-store";
       TEST_MODE = window.JSIK_TEST_MODE = true;
-      REVEAL_EXPECTED_ON_FAIL = window.JSIK_REVEAL_EXPECTED_ON_FAIL = false;
+      REVEAL_EXPECTED_ON_FAIL = window.JSIK_REVEAL_EXPECTED_ON_FAIL = config.revealExpectedOnFail === true;
       ASSIGNMENT_TEXT_MODE = window.JSIK_ASSIGNMENT_TEXT_MODE = config.assignmentTextMode;
       window.JSIK_ENABLE_MENU = Boolean(config.enableMenu);
       window.JSIK_TEST_LABEL = config.testLabel;
@@ -3652,6 +3666,12 @@ document.addEventListener("visibilitychange", () => {
           timedState = timedStore.state;
         }
         if (timedState) {
+          const previous = timedState;
+          timedState = { ...previous, syntaxFeedbackLevel: previous.syntaxFeedbackLevel ?? window.JSIKSyntaxFeedback.resolveLevel(timedAssessment) };
+          const sanitized = { ...timedState };
+          if (sanitized.runs) sanitized.runs = Object.fromEntries(Object.entries(sanitized.runs).map(([key, run]) => [key, sanitizeTimedRecord(run)]));
+          if (sanitized.final) sanitized.final = { ...sanitized.final, records: sanitized.final.records.map(record => sanitizeTimedRecord(record, sanitized.final.syntaxFeedbackLevel)) };
+          if (JSON.stringify(sanitized) !== JSON.stringify(previous)) saveTimedState(sanitized);
           beginTimedWorkspace();
           return;
         }
@@ -3695,6 +3715,7 @@ document.addEventListener("visibilitychange", () => {
           attemptId: crypto.randomUUID(),
           firstName, lastName, name: `${firstName} ${lastName}`, className, startedAt,
           deadline: startedAt + timedAssessment.durationMinutes * 60000,
+          syntaxFeedbackLevel: window.JSIKSyntaxFeedback.resolveLevel(timedAssessment),
           drafts: {}, runs: {}, final: null,
         };
         if (!timedStore.commit(attempt)) {
@@ -3775,12 +3796,13 @@ document.addEventListener("visibilitychange", () => {
         const run = timedState.runs[key];
         const code = draft ?? exercise.starterCode;
         const outputFromEarlierCode = Boolean(run && run.code !== code);
-        const status = outputFromEarlierCode ? "Bewerkt na laatste uitvoering" : run ? "Uitgevoerd" :
+        const checkedRun = run ? sanitizeTimedRecord(run) : null;
+        const status = outputFromEarlierCode ? "Bewerkt na laatste uitvoering" : checkedRun?.mode === "syntax" ? "Niet uitgevoerd: syntaxfout" : run ? "Uitgevoerd" :
           code !== exercise.starterCode ? "Bewerkt" : "Nog leeg";
         const starter = exercise.starterCode.trimEnd();
         const includePrompt = ASSIGNMENT_TEXT_MODE !== "empty" && !code.startsWith(starter);
         return {
-          ...run,
+          ...checkedRun,
           exerciseTitle: exercise.title,
           opdrachtText: includePrompt ? extractAssignmentTextFromStarterCode(exercise.starterCode, true) : "",
           code, status, outputFromEarlierCode,
@@ -3815,6 +3837,7 @@ document.addEventListener("visibilitychange", () => {
         dateKey: _dateKeyLocal(new Date(finishedAt)),
         title: timedAssessment.title,
         revision: timedAssessment.contentRevision,
+        syntaxFeedbackLevel: timedState.syntaxFeedbackLevel,
         pageUrl: `${location.origin}${location.pathname}`,
         userAgent: navigator.userAgent,
         records: timedExerciseRecords(),
@@ -3883,7 +3906,7 @@ document.addEventListener("visibilitychange", () => {
           return;
         }
         if (!timedDownloadUrl) {
-          const pdf = buildExerciseBatchPdf(attempt.name, attempt.className, attempt.final.records, attempt);
+          const pdf = buildExerciseBatchPdf(attempt.name, attempt.className, attempt.final.records.map(record => sanitizeTimedRecord(record, attempt.final.syntaxFeedbackLevel)), attempt);
           timedDownloadUrl = URL.createObjectURL(pdf.output("blob"));
         }
         const link = document.createElement("a");
@@ -4101,7 +4124,8 @@ document.addEventListener("visibilitychange", () => {
 
     function checkConsoleMisuse(source){
       const re = /console\s*\.\s*log\s*=/;
-      if (re.test(source)){
+      const analysis = window.JSIKCodeAnalysis && window.JSIKCodeAnalysis.syntaxCheck(source);
+      if (analysis ? (!analysis.ok && analysis.details.issueId === "console_assignment") : re.test(source)){
         throw new Error(
           "Je gebruikt '=' na console.log. " +
           "Schrijf bijvoorbeeld: console.log(\"Hallo\"); " +
@@ -4192,9 +4216,15 @@ document.addEventListener("visibilitychange", () => {
        ========================================================= */
 
     function translateError(message){
+      const original = String(message || "");
+      const translated = translateErrorExplanation(original);
+      return translated === original ? original : `${translated} (JavaScript: ${original})`;
+    }
+
+    function translateErrorExplanation(message){
       if (message.includes("Cannot read properties of")) return "Je gebruikt iets dat niet bestaat (undefined/null). Controleer je variabelen en objecten.";
       if (message.includes("Unexpected token")) return "Er staat een fout teken in je code. Controleer haakjes, komma's en accolades.";
-      if (message.includes("Identifier") && message.includes("has already been declared")) return "Je declareert een variabele dubbel. Gebruik 1 keer 'var' per naam.";
+      if (message.includes("Identifier") && message.includes("has already been declared")) return "Je declareert een variabele dubbel. Kies een andere naam of pas de waarde van je bestaande variabele aan.";
       if (message.includes("Unexpected identifier")) return "Onverwacht woord in de code. Mogelijk een typfout of een ontbrekende komma.";
       if (message.includes("is not defined")) return "Variabele is niet gekend. Heb je de variabele gedeclareerd met 'var'? Of een typfout?";
       if (message.includes("missing ) after argument list")) return "Je mist een haakje. Tel je ( en ) even na!";
@@ -4404,111 +4434,35 @@ document.addEventListener("visibilitychange", () => {
       return null;
     }
 
-    const _COMMON_JS_SYNTAX_ISSUES = [
-      {
-        id: "console_assignment",
-        title: "console.log wordt verkeerd gebruikt",
-        tip: "Gebruik console.log(\"tekst\"); en niet console.log = ...",
-      },
-      {
-        id: "missing_loop_braces",
-        title: "Lus zonder accolades",
-        tip: "Zet de inhoud van elke for- of while-lus tussen { en }.",
-      },
-      {
-        id: "missing_parenthesis",
-        title: "Haakjes zijn niet in evenwicht",
-        tip: "Controleer of elk ( een ) heeft en of je functieroepen correct afsluit.",
-      },
-      {
-        id: "unexpected_token",
-        title: "Onverwacht teken in de code",
-        tip: "Lees de regel opnieuw en controleer komma's, quotes, haakjes en accolades.",
-      },
-      {
-        id: "duplicate_identifier",
-        title: "Variabele dubbel gedeclareerd",
-        tip: "Gebruik dezelfde variabelenaam niet twee keer met var/let/const in dezelfde scope.",
-      },
-      {
-        id: "generic",
-        title: "Algemene JavaScript-fout",
-        tip: "Lees de regel rustig opnieuw en controleer syntax, variabelenamen en leestekens.",
-      }
-    ];
-
-    function _extractSyntaxLineNumber(error){
-      const stack = String((error && error.stack) || "");
-      const match = stack.match(/<anonymous>:(\d+):(\d+)/) || stack.match(/Function:(\d+):(\d+)/);
-      if (!match) {
-        return null;
-      }
-      const lineNumber = Number.parseInt(match[1], 10);
-      return Number.isFinite(lineNumber) ? lineNumber : null;
-    }
-
-    function _getCodeLine(code, lineNumber){
-      if (!Number.isFinite(lineNumber) || lineNumber < 1) {
-        return "";
-      }
-      return String(String(code || "").replace(/\r\n/g, "\n").split("\n")[lineNumber - 1] || "");
-    }
-
-    function _classifyJavascriptSyntaxIssue(message, lineText){
-      const combined = `${String(message || "").toLowerCase()} ${String(lineText || "").toLowerCase()}`;
-      if (combined.includes("console.log")) {
-        return _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "console_assignment");
-      }
-      if (combined.includes("lus zonder accolades")) {
-        return _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "missing_loop_braces");
-      }
-      if (combined.includes("missing )") || combined.includes("unexpected end of input")) {
-        return _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "missing_parenthesis");
-      }
-      if (combined.includes("has already been declared")) {
-        return _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "duplicate_identifier");
-      }
-      if (combined.includes("unexpected token") || combined.includes("invalid or unexpected token")) {
-        return _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "unexpected_token");
-      }
-      return _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "generic");
-    }
-
     function buildJavascriptSyntaxDebuggerData(details, code){
-      const issue = _classifyJavascriptSyntaxIssue(details.message, details.lineText) || _COMMON_JS_SYNTAX_ISSUES.find(item => item.id === "generic");
-      const lineNumber = Number.isFinite(details && details.lineNumber) ? details.lineNumber : null;
-      const codeLine = _getCodeLine(code, lineNumber).trim();
-      const jsMessage = String((details && details.message) || "").trim();
-
-      const consoleLines = [
-        `Syntaxfout: ${issue.title}.`,
-      ];
-
-      if (lineNumber) {
-        consoleLines.push(`Regel: ${lineNumber}.`);
-      }
-      consoleLines.push(`Tip: ${issue.tip}`);
-      if (jsMessage.length > 0) {
-        consoleLines.push(`JavaScript meldt: ${jsMessage}`);
-      }
-      if (codeLine.length > 0) {
-        consoleLines.push(`Controleer deze regel: ${codeLine}`);
-      }
-
-      return {
-        issueId: String(issue.id || "generic"),
-        issueTitle: String(issue.title || "Algemene JavaScript-fout"),
-        tip: String(issue.tip || ""),
-        summary: "Los de syntaxfout hieronder op; daarna starten de testcases.",
-        jsMessage,
-        lineNumber,
-        codeLine,
-        consoleMessage: consoleLines.join("\n"),
-      };
+      const level = TIMED_REQUESTED
+        ? (timedState?.syntaxFeedbackLevel || window.JSIKSyntaxFeedback.resolveLevel(timedAssessment))
+        : window.JSIKSyntaxFeedback.resolveLevel();
+      return window.JSIKSyntaxFeedback.present(details, code, level);
     }
 
     function buildJavascriptSyntaxDebuggerMessage(details, code){
       return buildJavascriptSyntaxDebuggerData(details, code).consoleMessage;
+    }
+
+    // Recheck only code known to have been run; historical records may contain full diagnostics.
+    function sanitizeTimedRecord(record, savedLevel){
+      if (!record || !(record.savedAt || record.pogingen > 0 || record.mode === "syntax" || record.evalResult?.mode === "syntax")) return record;
+      const code = record.outputFromEarlierCode ? record.runCode : record.code;
+      if (typeof code !== "string") return record;
+      const check = runJavascriptPrecheck(code);
+      if (check.ok) return record;
+      const level = savedLevel || timedState?.syntaxFeedbackLevel || window.JSIKSyntaxFeedback.resolveLevel(timedAssessment);
+      const details = window.JSIKSyntaxFeedback.present(check.details || {}, code, level);
+      const safe = { ...record, studentOutput: "", platformFeedback: details.consoleMessage, console: details.consoleMessage, evalSummary: "Niet uitgevoerd: syntaxfout", mode: "syntax", syntaxDetails: details };
+      if (record.evalInfo !== undefined) safe.evalInfo = "Syntaxfout";
+      if (record.status && !record.outputFromEarlierCode) safe.status = "Niet uitgevoerd: syntaxfout";
+      if (record.evalResult) safe.evalResult = {
+        applicable: true, success: false, mode: "syntax", total: 0, passedCount: 0, failedCount: 0,
+        caseResults: [], firstFailCase: null, info: "Syntaxfout", errorMessage: details.summary,
+        syntaxDetails: details, styleWarnings: [],
+      };
+      return safe;
     }
 
     function _stripLineCommentsForStyle(line, blockState){
@@ -4646,37 +4600,22 @@ document.addEventListener("visibilitychange", () => {
     }
 
     function runJavascriptPrecheck(code){
+      if (window.JSIKCodeAnalysis) {
+        const result = window.JSIKCodeAnalysis.syntaxCheck(code);
+        if (!result.ok) return result;
+      } else {
+        try {
+          new Function('"use strict"; return (async function(){\n' + String(code || "") + '\n})();');
+        } catch (error) {
+          if (error instanceof SyntaxError) return { ok:false, details:{ message:String(error.message), lineNumber:null, columnNumber:null, lineText:"" } };
+        }
+      }
       try {
         checkConsoleMisuse(code);
         applyLoopGuard(String(code || ""), { maxIters:200000, maxMs:2000 });
-      } catch (error) {
-        return {
-          ok:false,
-          details:{
-            message:String(error && error.message ? error.message : error),
-            lineNumber:null,
-            lineText:"",
-          }
-        };
-      }
-
-      try {
-        new Function(String(code || ""));
         return { ok:true, details:null };
       } catch (error) {
-        if (!(error instanceof SyntaxError)) {
-          return { ok:true, details:null };
-        }
-
-        const lineNumber = _extractSyntaxLineNumber(error);
-        return {
-          ok:false,
-          details:{
-            message:String(error && error.message ? error.message : error),
-            lineNumber,
-            lineText:_getCodeLine(code, lineNumber),
-          }
-        };
+        return { ok:false, details:{ message:String(error && error.message ? error.message : error), lineNumber:null, columnNumber:null, lineText:"" } };
       }
     }
 
@@ -5490,6 +5429,9 @@ document.addEventListener("visibilitychange", () => {
         label: String(options.label || ""),
         passed: !!options.passed,
         stdin: String(options.stdin || ""),
+        variables: options.variables || null,
+        explanation: String(options.explanation || ""),
+        hint: String(options.hint || ""),
         expected: String(options.expected || ""),
         actual: String(options.actual || ""),
         runtimeError: String(options.runtimeError || ""),
@@ -5567,7 +5509,8 @@ document.addEventListener("visibilitychange", () => {
     function _buildCodeForTestcase(code, testcase){
       const beforeCode = String((testcase && testcase.beforeCode) || "");
       const afterCode = String((testcase && testcase.afterCode) || "");
-      const sourceCode = _applyTestcaseReplacements(code, testcase);
+      let sourceCode = _applyTestcaseReplacements(code, testcase);
+      if (testcase && testcase.variables) sourceCode = JSIKScenarioCode.replaceVariables(sourceCode, testcase.variables);
       return [beforeCode, sourceCode, afterCode]
         .filter(part => part.trim().length > 0)
         .join("\n");
@@ -5678,8 +5621,7 @@ document.addEventListener("visibilitychange", () => {
     async function _runHiddenTestcase(code, testcase, index){
       const testcaseLabel = String(testcase.label || `Testcase ${index + 1}`);
       const stdinValues = _normalizeTestInputs(testcase);
-      const stdinDisplay = stdinValues.join("\n");
-      const sourceToRun = _buildCodeForTestcase(code, testcase);
+      const stdinDisplay = [testcase.variables ? JSON.stringify(testcase.variables, null, 2) : "", stdinValues.join("\n")].filter(Boolean).join("\n");
       let actualOutput = "";
       let runtimeError = "";
       let canvasData = { trace:[], finalState:null, bounds:null };
@@ -5688,6 +5630,8 @@ document.addEventListener("visibilitychange", () => {
       if (window.clearCanvas) window.clearCanvas();
 
       try {
+        JSIKScenarioCode.checkCode(code, testcase.codeChecks);
+        const sourceToRun = _buildCodeForTestcase(code, testcase);
         await window.runStudentCode(sourceToRun, {
           ask: _createAutomatedAsk(testcase, testcaseLabel),
           mirrorToUi:false,
@@ -5719,7 +5663,9 @@ document.addEventListener("visibilitychange", () => {
             })()
           : { ok:true, info:"", expectedLabel:"", actualLabel: actualOutput };
 
-      const canvasEvaluation = runtimeError
+      const canvasEvaluation = !testcase.canvas
+        ? { ok:true, info:"", expectedLabel:"", actualLabel:"" }
+        : runtimeError
         ? { ok:false, info:"Runtime-fout tijdens deze testcase.", expectedLabel: _describeCanvasConfig(testcase.canvas || null), actualLabel: _summarizeCanvasActual(canvasData) }
         : _evaluateCanvasExpectation(canvasData, testcase.canvas || null);
 
@@ -5733,6 +5679,9 @@ document.addEventListener("visibilitychange", () => {
         label:testcaseLabel,
         passed:!runtimeError && outputEvaluation.ok && canvasEvaluation.ok,
         stdin:stdinDisplay,
+        variables:testcase.variables,
+        explanation:testcase.explanation,
+        hint:testcase.hint,
         expected:_combineCaseDetails(outputEvaluation.expectedLabel, canvasEvaluation.expectedLabel),
         actual:_combineCaseDetails(outputEvaluation.actualLabel, canvasEvaluation.actualLabel),
         runtimeError,
@@ -5831,7 +5780,7 @@ document.addEventListener("visibilitychange", () => {
 
       const title = document.createElement("div");
       title.className = "eval-case-title";
-      title.textContent = caseResult.label
+      title.textContent = revealDetails && caseResult.label
         ? `Testcase ${caseResult.index + 1} - ${caseResult.label}`
         : `Testcase ${caseResult.index + 1}`;
 
@@ -5853,19 +5802,24 @@ document.addEventListener("visibilitychange", () => {
       const grid = document.createElement("div");
       grid.className = "eval-case-grid";
 
+      if (revealDetails && caseResult.explanation) grid.appendChild(createStructuredEvaluationKv("Scenario / regel", caseResult.explanation));
       if (revealDetails) {
-        grid.appendChild(createStructuredEvaluationKv("Invoer", caseResult.stdin));
+        const inputs = caseResult.variables && Object.keys(caseResult.variables).length
+          ? Object.entries(caseResult.variables).map(([name, value]) => `${name} = ${JSON.stringify(value)}`).join("\n")
+          : caseResult.stdin;
+        grid.appendChild(createStructuredEvaluationKv("Geteste invoer", inputs));
         grid.appendChild(createStructuredEvaluationKv("Verwachte uitvoer", caseResult.expected));
         grid.appendChild(createStructuredEvaluationKv("Jouw uitvoer", caseResult.actual));
-      } else {
-        grid.appendChild(createStructuredEvaluationKv("Status", caseResult.info || (caseResult.passed ? "Geslaagd" : "Niet geslaagd")));
       }
-
       if (caseResult.runtimeError) {
-        grid.appendChild(createStructuredEvaluationKv("Runtime-fout", caseResult.runtimeError));
-      } else if (caseResult.info) {
-        grid.appendChild(createStructuredEvaluationKv("Opmerking", caseResult.info));
+        grid.appendChild(createStructuredEvaluationKv("Runtime-fout", revealDetails ? caseResult.runtimeError : "De code stopte door een runtime-fout."));
+      } else if (!caseResult.passed) {
+        const reason = revealDetails && caseResult.info
+          ? caseResult.info.replace(/\b[Rr]egel (\d+)/g, "Uitvoerregel $1")
+          : "De uitvoer voldoet niet aan de controle.";
+        grid.appendChild(createStructuredEvaluationKv("Reden", reason));
       }
+      if (revealDetails && caseResult.hint) grid.appendChild(createStructuredEvaluationKv("Tip", caseResult.hint));
 
       details.appendChild(grid);
       card.appendChild(details);
@@ -5899,12 +5853,16 @@ document.addEventListener("visibilitychange", () => {
         grid.appendChild(createStructuredEvaluationKv("Regel", String(syntaxDetails.lineNumber)));
       }
 
+      if (Number.isFinite(syntaxDetails && syntaxDetails.columnNumber)) {
+        grid.appendChild(createStructuredEvaluationKv("Kolom", String(syntaxDetails.columnNumber)));
+      }
+
       if (syntaxDetails && syntaxDetails.tip) {
         grid.appendChild(createStructuredEvaluationKv("Tip", syntaxDetails.tip));
       }
 
-      if (syntaxDetails && syntaxDetails.jsMessage) {
-        grid.appendChild(createStructuredEvaluationKv("JavaScript meldt", syntaxDetails.jsMessage));
+      if (syntaxDetails && syntaxDetails.example) {
+        grid.appendChild(createStructuredEvaluationKv("Voorbeeld", syntaxDetails.example));
       }
 
       if (syntaxDetails && syntaxDetails.codeLine) {
@@ -5912,6 +5870,14 @@ document.addEventListener("visibilitychange", () => {
       }
 
       card.appendChild(grid);
+      if (syntaxDetails && syntaxDetails.level === "full" && syntaxDetails.jsMessage) {
+        const technical = document.createElement("details");
+        const label = document.createElement("summary");
+        label.textContent = "Technische details";
+        technical.appendChild(label);
+        technical.appendChild(createStructuredEvaluationKv("JavaScript meldt", syntaxDetails.jsMessage));
+        card.appendChild(technical);
+      }
       return card;
     }
 
@@ -5982,7 +5948,7 @@ document.addEventListener("visibilitychange", () => {
       return card;
     }
 
-    function createStructuredEvaluationAccordion(caseResults){
+    function createStructuredEvaluationAccordion(caseResults, remaining = false){
       if (!Array.isArray(caseResults) || caseResults.length === 0) {
         return null;
       }
@@ -5994,7 +5960,7 @@ document.addEventListener("visibilitychange", () => {
       wrap.className = "eval-all-cases";
 
       const summary = document.createElement("summary");
-      summary.textContent = `Toon alle testcases (${caseResults.length}) - ${passed} geslaagd, ${failed} mislukt`;
+      summary.textContent = `Toon ${remaining ? "overige" : "alle"} testcases (${caseResults.length}) - ${passed} geslaagd, ${failed} mislukt`;
       wrap.appendChild(summary);
 
       const content = document.createElement("div");
@@ -6089,13 +6055,19 @@ document.addEventListener("visibilitychange", () => {
           cases.appendChild(createStyleWarningEvaluationNode(styleWarnings));
         }
 
-        const allCases = !isSyntaxMode ? createStructuredEvaluationAccordion(evalResult.caseResults || []) : null;
+        const allCases = !isSyntaxMode ? createStructuredEvaluationAccordion((evalResult.caseResults || []).filter(item => evalResult.success || !firstFailCase || item.index !== firstFailCase.index), !evalResult.success && !!firstFailCase) : null;
         if (allCases) {
           cases.appendChild(allCases);
         }
 
+        const returnFocus = document.getElementById("run-code");
         function cleanup(action){
           modal.style.display = "none";
+          selectOutputTab(document.getElementById("feedback-tab"));
+          if (action === "close" && returnFocus) {
+            if (!returnFocus.disabled) returnFocus.focus();
+            else setTimeout(() => { if (!returnFocus.disabled) returnFocus.focus(); }, 0);
+          }
           primary.removeEventListener("click", onPrimary);
           secondary.removeEventListener("click", onSecondary);
           closeBtn.removeEventListener("click", onClose);
@@ -6118,7 +6090,18 @@ document.addEventListener("visibilitychange", () => {
 
         function onKeyDown(event){
           if (event.key === "Escape") {
+            event.preventDefault();
             cleanup("close");
+          } else if (event.key === "Tab") {
+            const focusable = [...modal.querySelectorAll('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])')]
+              .filter(node => node.getClientRects().length && !node.disabled);
+            if (!focusable.length) return;
+            const first = focusable[0], last = focusable[focusable.length - 1];
+            if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+              event.preventDefault(); last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+              event.preventDefault(); first.focus();
+            }
           }
         }
 
@@ -6138,16 +6121,52 @@ document.addEventListener("visibilitychange", () => {
         };
 
         modal.style.display = "flex";
-        if (hasTimedNext) secondary.focus();
+        modal.querySelector(".eval-modal-box").scrollTop = 0;
+        (hasTimedNext ? secondary : primary).focus({ preventScroll: true });
       });
     }
 
-    async function handleStructuredEvaluationFeedback(evalResult){
+    const retainedFeedback = new Map();
+    function feedbackExerciseKey(){ return `${currentChapterIdx}:${currentExerciseIdx}`; }
+    function renderRetainedFeedback(){
+      const panel = document.getElementById("feedback-panel");
+      const saved = retainedFeedback.get(feedbackExerciseKey());
+      panel.replaceChildren();
+      if (!saved) {
+        const empty = document.createElement("p");
+        empty.className = "feedback-empty";
+        empty.textContent = "Voer je code uit om feedback te bekijken.";
+        panel.appendChild(empty);
+        return;
+      }
+      const heading = document.createElement("h2");
+      heading.textContent = saved.result.success ? "Geslaagd" : "Feedback op je uitvoering";
+      panel.appendChild(heading);
+      if (editor && editor.getValue() !== saved.code) {
+        const stale = document.createElement("p");
+        stale.className = "feedback-stale";
+        stale.textContent = "Je code is gewijzigd sinds deze uitvoering. Voer opnieuw uit voor actuele feedback.";
+        panel.appendChild(stale);
+      }
+      const result = saved.result;
+      if (result.mode === "syntax") panel.appendChild(createSyntaxEvaluationNode(result.syntaxDetails));
+      else {
+        if (result.errorMessage && !(result.caseResults || []).length) {
+          const message = document.createElement("p"); message.textContent = result.errorMessage; panel.appendChild(message);
+        }
+        (result.caseResults || []).forEach(item => panel.appendChild(createStructuredEvaluationCaseNode(item)));
+        if (result.success && result.styleWarnings && result.styleWarnings.length) panel.appendChild(createStyleWarningEvaluationNode(result.styleWarnings));
+      }
+    }
+
+    async function handleStructuredEvaluationFeedback(evalResult, evaluatedCode){
       if (!evalResult || !evalResult.applicable) {
         showToast("Code uitgevoerd.", true);
         return;
       }
 
+      retainedFeedback.set(feedbackExerciseKey(), { result: evalResult, code: evaluatedCode });
+      renderRetainedFeedback();
       const exercise = chapters[currentChapterIdx]?.exercises?.[currentExerciseIdx];
       const action = await openStructuredEvaluationModal(evalResult, exercise && exercise.title ? exercise.title : "");
 
@@ -6202,6 +6221,7 @@ document.addEventListener("visibilitychange", () => {
     
     function loadExercise(){
       exerciseVisit += 1;
+      renderRetainedFeedback();
       clearCanvasOutputCue();
       clearActiveTour();
       resetTourIntro();
@@ -6236,6 +6256,7 @@ document.addEventListener("visibilitychange", () => {
       }
       const savedCode = TIMED_REQUESTED ? timedState?.drafts?.[timedExerciseKey()] : practiceStorage.get(key);
       loadEditorCode(savedCode ?? exercise.starterCode ?? "");
+      renderRetainedFeedback();
 
       clearConsole();
       capturedOutput = "";
@@ -6433,7 +6454,8 @@ document.addEventListener("visibilitychange", () => {
 
       pdf.setTextColor(0,0,0); setBodyFont();
       let statusText = "Niet uitgevoerd";
-      if (evalStatus === "success") statusText = "Oefening correct";
+      if (currentEvalResult?.mode === "syntax") statusText = "Niet uitgevoerd: syntaxfout";
+      else if (evalStatus === "success") statusText = "Oefening correct";
       else if (evalStatus === "fail") statusText = "Uitgevoerd, maar niet correct";
       pdf.text(statusText, margin, y); y += 18;
       if (currentEvalResult) {
@@ -6700,8 +6722,14 @@ if (includeDetailedEval && currentEvalResult && currentEvalResult.firstFailCase)
         if (r.outputFromEarlierCode) {
           y = addMultiline("Code van de laatste uitvoering:", r.runCode, y, true);
         }
+        const typedOutput = typeof r.studentOutput === "string" && typeof r.platformFeedback === "string";
+        const legacyLog = r.console ? `Oud uitvoerlogboek: leerlinguitvoer en platformmeldingen zijn niet apart opgeslagen.\n${r.console}` : "";
         y = addMultiline(r.outputFromEarlierCode ? "Console-uitvoer van eerdere code:" : "Console-uitvoer:",
-          r.console || "(geen uitvoer)", y, true);
+          final ? (typedOutput ? r.studentOutput : "") || "(geen uitvoer)" : r.console || "(geen uitvoer)", y, true);
+        if (final) {
+          y = addMultiline(r.outputFromEarlierCode ? "Platformfeedback van eerdere code:" : "Platformfeedback:",
+            (typedOutput ? r.platformFeedback : legacyLog) || "(geen platformfeedback)", y, true);
+        }
 const includeExpected =
   ((!TEST_MODE) || REVEAL_EXPECTED_ON_FAIL) &&
   (r.expectedOutput && String(r.expectedOutput).length > 0);
@@ -6734,7 +6762,10 @@ if (includeExpected){
           }
         }
 
-y = ensureRoom(y, 250);
+const criteria = final
+  ? ["Functioneel", "Leesbaar", "Programmeerconcept", "Wiskundeconcept"]
+  : ["Functioneel", "Leesbaar", "Programmeerconcept", "Wiskundeconcept", "Creativiteit"];
+y = ensureRoom(y, 18 + 28 + criteria.length * 44 + 20);
 
 pdf.setTextColor(82,0,255); setLabelFont();
 pdf.text("Beoordeling & feedback leerkracht:", margin, y); y += 18;
@@ -6751,7 +6782,7 @@ const col2 = col1 + scoreColWidth;
 
 pdf.setDrawColor(82,0,255);
 pdf.setLineWidth(0.8);
-pdf.rect(startX, y, tableWidth, headerH + 5 * rowH, "S");
+pdf.rect(startX, y, tableWidth, headerH + criteria.length * rowH, "S");
 
 pdf.setFillColor(82,0,255);
 pdf.rect(startX, y, tableWidth, headerH, "F");
@@ -6764,12 +6795,11 @@ pdf.text("Score", col1 + 12, y + 19);
 pdf.text("Feedback", col2 + 12, y + 19);
 
 pdf.setDrawColor(82,0,255);
-pdf.line(col1, y, col1, y + headerH + 5 * rowH);
-pdf.line(col2, y, col2, y + headerH + 5 * rowH);
+pdf.line(col1, y, col1, y + headerH + criteria.length * rowH);
+pdf.line(col2, y, col2, y + headerH + criteria.length * rowH);
 
 pdf.setFont("helvetica", "normal");
 pdf.setFontSize(12);
-const criteria = ["Functioneel", "Leesbaar", "Programmeerconcept", "Wiskundeconcept", "Creativiteit"];
 for (let i=0;i<criteria.length;i++){
   const rowY = y + headerH + i * rowH;
   pdf.line(startX, rowY, startX + tableWidth, rowY);
@@ -6778,7 +6808,7 @@ for (let i=0;i<criteria.length;i++){
   pdf.text(criteria[i], startX + 8, rowY + 26);
 }
 
-y += headerH + 5 * rowH + 20;
+y += headerH + criteria.length * rowH + 20;
         // Verification
         if (!final) {
           y = ensureRoom(y, 80);
@@ -6797,6 +6827,8 @@ y += headerH + 5 * rowH + 20;
             `Afgerond: ${final.reason === "expiry" ? "Tijd verstreken" : "Zelf ingediend"}`,
             `Start (UTC): ${new Date(attempt.startedAt).toISOString()}`,
             `Einde (UTC): ${new Date(final.finishedAt).toISOString()}`,
+            `Exportformaat: timed-jspdf-v2`,
+            `Syntaxhulp: ${["full", "hint", "minimal"].includes(final.syntaxFeedbackLevel) ? final.syntaxFeedbackLevel : "unknown"}`,
             `Pagina-URL: ${final.pageUrl}`,
             `Browser: ${final.userAgent}`,
           ].join("\n");
@@ -6862,12 +6894,14 @@ y += headerH + 5 * rowH + 20;
         let evaluation;
         let canvasDataUrl = "";
         let consoleText;
+        let studentOutput = "";
+        let platformFeedback = "";
         const precheck = runJavascriptPrecheck(code);
         if (!precheck.ok) {
           const syntaxDetails = buildJavascriptSyntaxDebuggerData(precheck.details || {}, code);
-          consoleDiv.textContent = consoleText = syntaxDetails.consoleMessage;
+          consoleDiv.textContent = consoleText = platformFeedback = syntaxDetails.consoleMessage;
           evaluation = _rememberEvaluationResult({
-            applicable: _isExerciseEvaluable(exercise), success: false, mode: "syntax",
+            applicable: true, success: false, mode: "syntax",
             total: 0, passedCount: 0, failedCount: 0, caseResults: [], firstFailCase: null,
             info: `Syntaxfout: ${syntaxDetails.issueTitle}`, errorMessage: syntaxDetails.summary, syntaxDetails,
           });
@@ -6877,8 +6911,10 @@ y += headerH + 5 * rowH + 20;
             await runVisibleStudentCode(code);
           } catch (error) {
             runtimeError = translateError(error?.message || String(error));
-            appendToConsole(`Fout: ${runtimeError}`);
+            platformFeedback = `Fout: ${runtimeError}`;
+            appendToConsole(platformFeedback);
           }
+          studentOutput = capturedOutput;
           if (!timedCanEdit()) { updateTimedClock(); return; }
           consoleText = consoleDiv.textContent;
           canvasDataUrl = _canvasToJpegDataUrl(document.getElementById("turtlecanvas"), .65, 420, "#fff");
@@ -6886,7 +6922,8 @@ y += headerH + 5 * rowH + 20;
         }
         if (!timedCanEdit()) { updateTimedClock(); return; }
         const run = {
-          code, console: consoleText, canvasDataUrl, pogingen,
+          code, console: consoleText, studentOutput, platformFeedback, canvasDataUrl, pogingen,
+          mode: evaluation?.mode, syntaxDetails: evaluation?.syntaxDetails,
           evalStatus: evaluation?.applicable ? (evaluation.success ? "success" : "fail") : "run",
           evalSummary: _summarizeEvaluationResult(evaluation),
           savedAt: new Date().toISOString(),
@@ -6906,7 +6943,7 @@ y += headerH + 5 * rowH + 20;
           updateMetricsUI();
         }
       }
-      if (feedback && timedCanEdit()) await handleStructuredEvaluationFeedback(feedback);
+      if (feedback && timedCanEdit()) await handleStructuredEvaluationFeedback(feedback, code);
       if (timedCanEdit()) pulseCanvasOutput();
     }
 
@@ -6939,7 +6976,7 @@ y += headerH + 5 * rowH + 20;
           capturedOutput = "";
 
           const evalResult = _rememberEvaluationResult({
-            applicable:_isExerciseEvaluable(exercise),
+            applicable:true,
             success:false,
             mode:"syntax",
             total:0,
@@ -6957,7 +6994,7 @@ y += headerH + 5 * rowH + 20;
             saveCompletedExerciseSnapshot("fail", evalResult);
             if (!practiceStorage.hasPending()) showSavedToast();
             renderExerciseProgress();
-            await handleStructuredEvaluationFeedback(evalResult);
+            await handleStructuredEvaluationFeedback(evalResult, code);
           } else {
             showToast("Syntaxfout gevonden. Verbeter je code en probeer opnieuw.", false);
           }
@@ -6983,10 +7020,15 @@ y += headerH + 5 * rowH + 20;
           saveCompletedExerciseSnapshot(status, evalResult);
           if (!practiceStorage.hasPending()) showSavedToast();
           renderExerciseProgress();
-          await handleStructuredEvaluationFeedback(evalResult);
+          await handleStructuredEvaluationFeedback(evalResult, code);
         } else {
           practiceStorage.remove(evalKey);
           renderExerciseProgress();
+          retainedFeedback.set(feedbackExerciseKey(), {
+            result: { ...evalResult, errorMessage: runtimeError || "Je code is uitgevoerd. Deze oefening heeft geen automatische testcases." },
+            code,
+          });
+          renderRetainedFeedback();
           if (runtimeError) {
             showToast("Uitvoering mislukte. Bekijk de foutmelding.", false);
           } else {
@@ -7256,6 +7298,7 @@ y += headerH + 5 * rowH + 20;
 
       editor.on("change", function(){
         if (loadingExercise) return;
+        renderRetainedFeedback();
         if (TIMED_REQUESTED) {
           saveTimedDraft();
           return;

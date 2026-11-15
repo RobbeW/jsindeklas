@@ -20,6 +20,19 @@ def _json_copy(value):
         raise ValueError('inputs must be JSON-compatible') from exc
 
 
+def validate_assessment_context(context):
+    """Validate browser metadata before retaining or displaying it."""
+    if (not isinstance(context, dict)
+            or set(context) != {'export_format', 'syntax_feedback_level', 'provenance'}
+            or context['export_format'] not in ('timed-jspdf-v2', 'legacy')
+            or context['syntax_feedback_level'] not in ('full', 'hint', 'minimal', 'unknown')
+            or context['provenance'] != 'browser-recorded'):
+        raise ValueError('invalid assessment context')
+    if context['export_format'] == 'legacy' and context['syntax_feedback_level'] != 'unknown':
+        raise ValueError('inconsistent assessment context')
+    return context
+
+
 def register_baseline(path, binding, rubric, extracted, marks=None):
     """Create a baseline once; repeat only with precisely matching inputs."""
     binding, rubric, extracted, marks = _json_copy([binding, rubric, extracted, [] if marks is None else marks])
@@ -39,6 +52,8 @@ def register_baseline(path, binding, rubric, extracted, marks=None):
     if (not isinstance(extracted.get('evidence'), list) or not isinstance(extracted.get('verification_regions'), list)
             or not isinstance(extracted.get('verification_safe'), bool) or not isinstance(marks, list)):
         raise ValueError('invalid extraction or marks')
+    if 'assessment_context' in extracted:
+        validate_assessment_context(extracted['assessment_context'])
     for mark in marks:
         if isinstance(mark, dict) and mark.get('points') is not None:
             if not isinstance(mark.get('rationale'), str) or not mark['rationale'].strip() or not mark.get('evidence_ids'):
@@ -48,6 +63,8 @@ def register_baseline(path, binding, rubric, extracted, marks=None):
     baseline = {'format': FORMAT, 'binding': binding, 'evidence': extracted['evidence'],
                 'verification_regions': extracted['verification_regions'], 'verification_safe': extracted['verification_safe'],
                 'raw_marks': marks, 'score': score(rubric, extracted['evidence'], marks), 'input_sha256': digest}
+    if 'assessment_context' in extracted:
+        baseline['assessment_context'] = extracted['assessment_context']
     path = Path(path)
     with file_lock(path.with_name(path.name + '.lock')):
         if path.exists():

@@ -22,9 +22,11 @@ from reportlab.lib.utils import ImageReader
 from grading.review_store import current_approval, _fingerprint, _validate_feedback
 from grading.practice import PRACTICE
 from grading.intake import CONFIG
+from grading.evidence_policy import is_learner_evidence
+from grading.proposals import validate_assessment_context
 
 REPORT_FILES = ('puntenoverzicht.pdf', 'feedbackkaart.pdf', 'toets-met-feedback.pdf')
-REPORT_LAYOUT = 'feedback-v3'
+REPORT_LAYOUT = 'feedback-v5'
 PURPLE = colors.HexColor('#5200FF')
 INK = colors.HexColor('#160033')
 MUTED = colors.HexColor('#625B70')
@@ -57,8 +59,7 @@ def _styles():
     return styles
 
 
-def _header(c, doc, card_status=None):
-    is_card = card_status is not None
+def _header(c, doc, is_card=False):
     margin = (15 if is_card else 18)*mm
     c.setFillColor(PURPLE)
     band = (4.5 if is_card else 8)*mm
@@ -78,19 +79,16 @@ def _header(c, doc, card_status=None):
         c.line(margin, 15*mm, A4[0]-margin, 15*mm)
         c.setFont('ReportVera', 7)
         c.drawString(margin, 10.5*mm, '© 2026 Robbe Wulgaert · AI in de Klas · robbewulgaert.be')
-        if card_status:
-            c.drawRightString(A4[0]-margin-9*mm, 10.5*mm, card_status)
     c.drawRightString(A4[0]-margin, (10.5 if is_card else 12)*mm, str(doc.page))
 
 
-def _document(path, story, card_status=None):
-    is_card = card_status is not None
+def _document(path, story, is_card=False):
     margin = (15 if is_card else 18)*mm
     template = SimpleDocTemplate(str(path) if isinstance(path, Path) else path, pagesize=A4,
                                  leftMargin=margin, rightMargin=margin, topMargin=34*mm if is_card else 31*mm,
                                  bottomMargin=19*mm, title='Feedback op je toets' if is_card else 'JavaScript in de Klas')
     def page_header(canvas, doc):
-        _header(canvas, doc, card_status)
+        _header(canvas, doc, is_card=is_card)
     template.build(story, onFirstPage=page_header, onLaterPages=page_header)
 
 
@@ -161,7 +159,17 @@ def _card_table(values, widths, styles, total_row=False):
     return table
 
 
-def _feedback_card(path, learner, feedback, criteria, total, status):
+def _context_line(context):
+    if context is None:
+        return 'Toetscontext: syntaxhulp onbekend (niet geregistreerd).'
+    validate_assessment_context(context)
+    if context['syntax_feedback_level'] == 'unknown':
+        return 'Toetscontext: syntaxhulp onbekend (niet geregistreerd).'
+    labels = {'full': 'volledig', 'hint': 'hint', 'minimal': 'minimaal', 'unknown': 'onbekend'}
+    return f"Toetscontext: syntaxhulp {labels[context['syntax_feedback_level']]} (geregistreerd door de browser)."
+
+
+def _feedback_card(path, learner, feedback, criteria, total, assessment_context=None):
     styles = _styles()
     body, small = styles['BrandBody'], styles['BrandSmall']
     styles.add(ParagraphStyle(name='CardTitle', parent=styles['BrandTitle'], alignment=0,
@@ -181,10 +189,9 @@ def _feedback_card(path, learner, feedback, criteria, total, status):
     by_id = {c['criterion_id']: c for c in criteria}
     earned, loss, pending, maximum = (total[k] for k in ('earned', 'loss', 'pending', 'maximum'))
     result = _range(earned, pending, maximum)
-    score_note = status
-    if pending:
-        score_note = '\n'.join(filter(None, (status, f"{_num(pending)} punten nog na te kijken")))
-    story = [_p('Feedback op je toets', title), identity, Spacer(1, 14),
+    score_note = f"{_num(pending)} punten nog na te kijken" if pending else ''
+    story = [_p('Feedback op je toets', title), identity,
+             _p(_context_line(assessment_context), styles['CardMuted']), Spacer(1, 8),
              _panel([[_p(result, styles['CardScore']), _p(score_note, panel_text)]],
                     [width*.54, width*.46]), Spacer(1, 3),
              _p('Je score per criterium', heading), _criterion_summary(criteria, width, styles['CardTableBody'])]
@@ -256,7 +263,7 @@ def _feedback_card(path, learner, feedback, criteria, total, status):
         else:
             equation += f" / {_num(maximum)}."
         story.extend([Spacer(1, 14), _p(equation, styles['BrandHeading'])])
-    _document(path, story, card_status=status)
+    _document(path, story, is_card=True)
 
 
 def _region(region, pages):
@@ -297,13 +304,13 @@ def render_reports(folder, source_pdf, learner, baseline, snapshot, final=False)
     maximum = sum(c['effective_max'] for c in criteria)
     if total != {'earned': earned, 'loss': maximum-earned-pending, 'pending': pending, 'maximum': maximum, 'range': [earned, earned+pending]}:
         raise ValueError('score does not reconcile')
+    context = baseline.get('assessment_context')
+    context_line = _context_line(context)
     s = _styles(); body = s['BrandBody']; small = s['BrandSmall']
-    status = 'Nagekeken door je leerkracht' if final else ''
-    intro = [_p(status, s['BrandHeading'])] if status else []
-    intro.append(_p(f"{learner['name']} · {learner['class_name']}", body))
+    intro = [_p(f"{learner['name']} · {learner['class_name']}", body)]
     number = lambda n: _num(n)
     result = _range(earned, pending, maximum)
-    story = [_p('Puntenoverzicht', s['BrandTitle']), *intro, _p(f'Totaal: {result}', s['BrandHeading']),
+    story = [_p('Puntenoverzicht', s['BrandTitle']), *intro, _p(context_line, small), _p(f'Totaal: {result}', s['BrandHeading']),
              _p(f"Bevestigd puntenverlies: {number(total['loss'])} · Nog open: {number(pending)} punten", body),
              _p('Je score per criterium', s['BrandHeading']), _criterion_summary(criteria, 170*mm, small),
              _p('Je punten per oefening', s['BrandHeading'])]
@@ -320,7 +327,7 @@ def render_reports(folder, source_pdf, learner, baseline, snapshot, final=False)
     story.append(_table(rows, [76*mm, 35*mm, 30*mm, 29*mm]))
     _document(folder / REPORT_FILES[0], story)
     feedback = snapshot['feedback']
-    _feedback_card(folder / REPORT_FILES[1], learner, feedback, criteria, total, status)
+    _feedback_card(folder / REPORT_FILES[1], learner, feedback, criteria, total, context)
     evidence = {e['evidence_id']: e for e in baseline['evidence']}
     by_id = {c['criterion_id']: c for c in criteria}
     markers, appendix = [], []
@@ -328,7 +335,7 @@ def render_reports(folder, source_pdf, learner, baseline, snapshot, final=False)
         found = False
         for eid in by_id[item['criterion_id']]['evidence_ids']:
             e = evidence.get(eid, {})
-            if e.get('state') != 'present': continue
+            if not is_learner_evidence(e): continue
             for region in e.get('regions', []):
                 try: page, box = _region(region, len(source))
                 except ValueError: continue

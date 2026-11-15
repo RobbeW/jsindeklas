@@ -1,6 +1,70 @@
 [
   {
-    "label": "Automatische controle",
-    "stdout": "Stilstand."
+    "label": "Gegeven situatie",
+    "variables": {
+      "snelheid": 0
+    },
+    "stdout": "Stilstand.",
+    "explanation": "Alleen de numerieke waarde 0 betekent stilstand.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "snelheid",
+        "value": 0,
+        "message": "Controleer snelheid met === en 0."
+      }
+    ]
+  },
+  {
+    "label": "Scenario snelheid = 1",
+    "variables": {
+      "snelheid": 1
+    },
+    "stdout": "In beweging.",
+    "explanation": "Alleen de numerieke waarde 0 betekent stilstand.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "snelheid",
+        "value": 0,
+        "message": "Controleer snelheid met === en 0."
+      }
+    ]
+  },
+  {
+    "label": "Scenario snelheid = -1",
+    "variables": {
+      "snelheid": -1
+    },
+    "stdout": "In beweging.",
+    "explanation": "Alleen de numerieke waarde 0 betekent stilstand.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "snelheid",
+        "value": 0,
+        "message": "Controleer snelheid met === en 0."
+      }
+    ]
+  },
+  {
+    "label": "Scenario snelheid = \"0\"",
+    "variables": {
+      "snelheid": "0"
+    },
+    "stdout": "In beweging.",
+    "explanation": "Alleen de numerieke waarde 0 betekent stilstand.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "snelheid",
+        "value": 0,
+        "message": "Controleer snelheid met === en 0."
+      }
+    ]
   }
 ]
