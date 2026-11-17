@@ -2025,10 +2025,30 @@ label, button, table, th, td,
   <dialog id="timed-complete" class="timed-dialog timed-complete" aria-labelledby="timed-complete-title">
     <div class="timed-card">
       <h1 id="timed-complete-title" tabindex="-1">Tijd is om</h1>
+      <p id="timed-saved-note">Jouw oefeningen zijn opgeslagen.</p>
       <p id="timed-download-status" role="status"></p>
       <p id="timed-interrupted" hidden>Een uitvoering was nog bezig toen de tijd verstreek. Je laatste code staat in de PDF.</p>
       <p>Upload je PDF in het schoolplatform met je schoolaccount. Controleer samen met je leerkracht of het bestand is ontvangen vóór je vertrekt.</p>
-      <button type="button" id="timed-download" class="timed-button timed-button-primary">Download PDF</button>
+      <div class="timed-actions">
+        <button type="button" id="timed-download" class="timed-button timed-button-primary">Download PDF</button>
+        <button type="button" id="timed-reset" class="timed-button">Evaluatie opnieuw afleggen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="timed-reset-dialog" class="timed-dialog" aria-labelledby="timed-reset-title">
+    <div class="timed-card">
+      <h2 id="timed-reset-title">Ben je zeker?</h2>
+      <p>Al je opgeslagen code en resultaten van deze evaluatie worden gewist. Dit kan je niet ongedaan maken. Download eerst je PDF als je die nog nodig hebt.</p>
+      <form id="timed-reset-form" class="timed-form">
+        <label for="timed-reset-input">Typ <strong>JA!</strong> om te bevestigen</label>
+        <input id="timed-reset-input" name="confirm" type="text" maxlength="10" autocomplete="off" spellcheck="false">
+        <p id="timed-reset-message" role="status"></p>
+        <div class="timed-actions">
+          <button type="button" id="timed-reset-cancel" class="timed-button">Annuleren</button>
+          <button type="submit" id="timed-confirm-reset" class="timed-button timed-button-primary" disabled>Evaluatie wissen</button>
+        </div>
+      </form>
     </div>
   </dialog>
 
@@ -3733,6 +3753,15 @@ document.addEventListener("visibilitychange", () => {
       };
       document.getElementById("timed-confirm-submit").onclick = () => finalizeTimedAssessment("manual");
       document.getElementById("timed-download").onclick = () => downloadTimedPdf(true);
+      document.getElementById("timed-reset").onclick = openTimedReset;
+      document.getElementById("timed-reset-cancel").onclick = () => {
+        document.getElementById("timed-reset-dialog").close();
+        document.getElementById("timed-reset").focus();
+      };
+      document.getElementById("timed-reset-input").oninput = event => {
+        document.getElementById("timed-confirm-reset").disabled = event.target.value.trim() !== "JA!";
+      };
+      document.getElementById("timed-reset-form").onsubmit = resetTimedAttempt;
       document.getElementById("timed-restart").onclick = () => {
         if (timedCanEdit() && !timedRunInFlight) document.getElementById("timed-restart-dialog").showModal();
       };
@@ -3859,12 +3888,44 @@ document.addEventListener("visibilitychange", () => {
       const title = document.getElementById("timed-complete-title");
       title.textContent = timedState.final.reason === "expiry" ? "Tijd is om" : "Evaluatie afgerond";
       document.getElementById("timed-interrupted").hidden = !timedState.final.records.some(record => record.interrupted);
+      document.getElementById("timed-saved-note").hidden = timedSaveFailed;
       complete.showModal();
       title.focus();
       if (autoDownload) downloadTimedPdf(false);
       else document.getElementById("timed-download-status").textContent = timedSaveFailed
         ? "Je werk staat vast in dit tabblad. Download je PDF vóór je dit venster sluit."
-        : "Je werk staat vast. Je kan je PDF downloaden.";
+        : "";
+    }
+
+    function openTimedReset(){
+      if (!timedState?.final) return;
+      const dialog = document.getElementById("timed-reset-dialog");
+      const input = document.getElementById("timed-reset-input");
+      input.value = "";
+      document.getElementById("timed-confirm-reset").disabled = true;
+      document.getElementById("timed-reset-message").textContent = "";
+      dialog.showModal();
+      input.focus();
+    }
+
+    function resetTimedAttempt(event){
+      event.preventDefault();
+      const message = document.getElementById("timed-reset-message");
+      if (!timedState?.final) return;
+      if (document.getElementById("timed-reset-input").value.trim() !== "JA!") {
+        message.textContent = "Typ JA! om je evaluatie te wissen.";
+        return;
+      }
+      if (!timedStore?.clear()) {
+        message.textContent = "Wissen is niet gelukt. Vraag hulp aan je leerkracht.";
+        return;
+      }
+      timedState = null;
+      timedSaveFailed = false;
+      if (timedDownloadUrl) URL.revokeObjectURL(timedDownloadUrl);
+      timedDownloadUrl = "";
+      timedStore.release();
+      window.location.reload();
     }
 
     function timedPdfFilename(attempt){
@@ -3897,6 +3958,7 @@ document.addEventListener("visibilitychange", () => {
       const attempt = timedState;
       if (!attempt?.final || button.disabled) return;
       if (timedSaveFailed) saveTimedState(attempt);
+      document.getElementById("timed-saved-note").hidden = timedSaveFailed;
       button.disabled = true;
       try {
         if (!timedPdfReady()) {
