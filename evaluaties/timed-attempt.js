@@ -110,6 +110,15 @@
           return true;
         } catch (_) { return false; }
       },
+      clear() {
+        if (!active) return false;
+        try {
+          localStorage.removeItem(key);
+          if (localStorage.getItem(key) !== null) return false;
+          state = null;
+          return true;
+        } catch (_) { return false; }
+      },
       release,
     };
   }
