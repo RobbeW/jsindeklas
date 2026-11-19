@@ -8,7 +8,7 @@ Deze workflow ondersteunt drie gebundelde pdf-versies van **Toets Hoofdstuk 3: D
 | Eerdere getimede toets, met het uitvoervoorbeeld bij oefening 9 | `toets-3-2026-01-09-v1` |
 | Getimede toets met vaste invoervariabelen en meerdere scenario's | `toets-3-2026-01-09-v2` |
 
-Gebruik voor de getimede versie een eigen correctiesleutel in de privémap `rubrics/`. Zet `revision` op `toets-3-2026-01-09-v1` en neem `prompt_source_blob` over uit `intake/timed-prompts.json` binnen de map `grading/`. Controleer de criteria voor het uitvoervoorbeeld bij oefening 9 en kalibreer de nieuwe sleutel volgens D02. Geef de bestandsnaam van de gekalibreerde sleutel mee vóór elke nakijkopdracht, bijvoorbeeld `python -m grading --rubric toets_3-getimed-v1.yaml prepare "$SUBMISSION"`. De historische sleutel blijft de standaardkeuze. Andere toetsen en examens hebben een eigen route en gekalibreerde sleutel nodig.
+Gebruik voor de getimede versie een eigen correctiesleutel in de privémap `rubrics/`. Zet `revision` op `toets-3-2026-01-09-v1` en neem `prompt_source_blob` over uit `intake/timed-prompts.json` binnen de map `grading/`. Controleer de criteria voor het uitvoervoorbeeld bij oefening 9 en kalibreer de nieuwe sleutel volgens D02. De workflow kiest de sleutel automatisch: de enige aanvaarde, niet-vervangen sleutel in `rubrics/` die bij de toetsversie past. Een inzending die al met een sleutel is nagekeken, houdt die sleutel. Bij twee kandidaten stopt de workflow en kies je zelf met `--rubric`, bijvoorbeeld `python -m grading --rubric toets_3-getimed-v1.yaml prepare "$SUBMISSION"`. Een nieuwe sleutel vervangt een oudere met `"supersedes": "<bestandsnaam>"` in zijn kalibratiebestand. Andere toetsen en examens hebben een eigen route en gekalibreerde sleutel nodig.
 
 Voor de scenario-versie is er een [openbaar concept](templates/toets_3-scenarios-v2.yaml) en een [beoordelings- en feedbackbeleid](../docs/grading-feedback-policy.md). De leerkracht beoordeelt en kopieert het concept naar de eigen privémap `rubrics/` en rondt D02 af vóór echt nakijken; het concept is niet gekalibreerd.
 
@@ -41,17 +41,16 @@ De puntenstaat en feedbackkaart tonen deze toetscontext. Het hulpniveau geeft
 geen automatische bonus of straf. De feedback na de toets blijft volledig:
 een concrete observatie in de leerlingcode en een uitvoerbare volgende stap,
 ook als tijdens het examen slechts een minimale herinnering werd getoond.
-Nieuwe rapporten gebruiken uitvoerversie `feedback-v5`; eerder vrijgegeven
+Nieuwe rapporten gebruiken uitvoerversie `feedback-v6`; eerder vrijgegeven
 rapporten en beoordelingen worden niet overschreven of automatisch herberekend.
 
 ## Installatie
 
-Gebruik Python 3.12 op macOS of Linux. Installeer de afhankelijkheden vóór je met privégegevens werkt. De opdrachten na de installatie werken lokaal en offline.
+Gebruik Python 3.11 of nieuwer op macOS of Linux; de CLI stopt met een duidelijke melding bij een oudere versie of ontbrekende pakketten. Voor de scenariocontrole is Node.js 22 of nieuwer nodig. De opdrachten na de installatie werken lokaal en offline.
 
 ```sh
-python3.12 -m venv .venv
+scripts/setup-grading.sh
 . .venv/bin/activate
-python -m pip install -r grading/requirements.txt
 python -m grading --help
 ```
 
@@ -187,3 +186,86 @@ for suite in intake evidence scoring proposals review_store reviewer reports rel
   python -m unittest discover -s "tests/grading/$suite" -v || break
 done
 ```
+
+## Hele klas in één keer
+
+Deze opdrachten doen hetzelfde als de afzonderlijke stappen hierboven, met dezelfde controles,
+maar houden zelf de revisienummers bij.
+
+```sh
+# 1. Zip van het schoolplatform: één klasmap met per leerling een map "Achternaam Voornaam"
+python -m grading import-lms "Toets.zip" --class KLAS --batch de-selectie-KLAS
+python -m grading intake
+# 2. Adviserende scenariocontrole (zie hieronder) en conceptbeoordeling
+python -m grading scenarios --class KLAS
+python -m grading draft-class --class KLAS --drafts grading/private/drafts/KLAS
+# 3. Nakijken door de leerkracht: lokale nakijkpagina of in één keer
+python -m grading review-page --class KLAS
+python -m grading apply-decisions beslissingen-KLAS.json --actor "$TEACHER"
+#    of, nadat je alles zelf hebt nagekeken:
+python -m grading finalise-class --class KLAS --actor "$TEACHER" --reason "Nagekeken" --attest
+# 4. Uitvoer voor de leerkracht
+python -m grading export-class --class KLAS     # alle feedbackkaarten in één pdf, met bladwijzers
+python -m grading class-report --class KLAS     # gemiddelden, veelvoorkomende werkpunten, scenario's
+python -m grading overview
+```
+
+`import-lms` neemt alleen leerlingen op wiens naam op het voorblad overeenkomt met de map
+van het schoolplatform; afwijkingen en mappen met meerdere pdf's worden gemeld en blijven
+buiten het manifest. Het manifest bewaart de naam en klas van het voorblad (`name`,
+`class_name`, voor de intakecontrole) en de schrijfwijze voor de rapporten (`display_name`,
+`display_class`). Een eigen schrijfwijze met accenten blijft behouden; alleen een naam in
+kleine letters krijgt de hoofdletters van de klaslijst.
+
+**Conceptmap.** `draft-class` leest `drafts/<KLAS>/<submission_id>/marks.json` (zelfde
+JSON-lijst als bij `marks`, eventueel met `error_ids` uit de foutenlijst) en optioneel
+`feedback.json`. Alleen inzendingen zonder eerdere beslissingen worden ingevuld; de actor is
+standaard `Claude (conceptvoorstel)` en niets wordt als nagekeken gemarkeerd.
+
+**Nakijkpagina.** `review-page` schrijft `reports/teacher/nakijkpagina-<KLAS>.html`: een
+zelfstandige pagina zonder netwerktoegang met per leerling een link naar de originele pdf,
+de code, het scenario-advies en de voorgestelde punten. Je past punten aan, vinkt de
+bronverklaring en de goedkeuring aan en downloadt de beslissingen. `apply-decisions`
+legt ze vast onder jouw naam en geeft goedgekeurde leerlingen vrij. Een leerling waarvan de
+beoordeling intussen veranderde, wordt overgeslagen. Open de pagina alleen lokaal.
+
+## Scenariocontrole (adviserend)
+
+Beslissing leerkracht (19 november 2026): de workflow mag de scenario's uit de sleutel
+offline uitvoeren als advies voor het criterium Functioneel. `scenarios` voert de laatste
+leerlingcode uit in een afzonderlijk Node-proces met het permissiemodel van Node (geen
+netwerk, geen schrijfrechten, geen andere processen), in een lege omgeving zonder `eval`
+of `Function`, met 500 ms per scenario. De ontbrekende invoerregels uit de startcode worden
+aangevuld zoals op het platform. Het resultaat staat naast de beoordeling in
+`scenarios.json`, verschijnt in `show` en op de nakijkpagina, en verandert nooit zelf punten
+of leerlingrapporten. Het advies toont strikt, soepel en volgens de sleutel.
+
+## Soepelheid en foutenlijst in de sleutel
+
+Een sleutel kan optioneel vastleggen hoe nauwkeurig uitvoer moet overeenkomen, en welke
+veelvoorkomende fouten welk criterium verlagen:
+
+```yaml
+output_matching: {case: lenient, punctuation: lenient, whitespace: lenient, numeric_tolerance: 1.0e-9}
+error_catalog:
+  puntkomma-na-if: {criterion: programmeerconcept, description: ..., title: ..., observation: ..., correction: ...}
+```
+
+Functioneel volgt uit de scenario's; een fout uit de lijst verlaagt daarnaast hoogstens het
+ene criterium dat erbij staat. Een beoordeling kan `error_ids` meegeven; de workflow weigert
+een fout bij een ander criterium. De titels en teksten zijn meteen bruikbaar als werkpunt.
+Het [openbare v2-concept](templates/toets_3-scenarios-v2.yaml) bevat beide onderdelen. Een
+gewijzigde sleutel krijgt een eigen bestand en kalibratie; lopende beoordelingen houden hun
+sleutel.
+
+Een werkpunt mag ook over een lege oefening gaan zodra de leerkracht die als blanco (0)
+heeft gemarkeerd, ook vóór de bronverklaring. De feedbackkaart herhaalt "Oefening N:" niet
+als die al in de tekst staat.
+
+## Herstel na een strenger bewijsbeleid
+
+Sinds 15 november 2026 telt console-tekst die met `Syntaxfout:` of `Fout:` begint als
+platformfeedback. Oudere beoordelingen die zulke regels als bewijs aanhaalden, laden niet
+meer. `grading.review_store.repair_evidence` vervangt die verwijzingen door de eigen
+leerlingcode, zonder punten, redenen of controles te wijzigen. Dat is een nieuwe revisie,
+dus de leerkracht keurt opnieuw goed.

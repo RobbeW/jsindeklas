@@ -1,7 +1,7 @@
 """Teacher-entered scoring; submitted code is treated solely as inert evidence."""
 from grading.evidence_policy import is_learner_evidence
 from grading.intake import CONFIG
-from grading.rubrics import _number
+from grading.rubrics import _number, error_catalog
 
 
 def score(rubric, evidence, marks, source_attested=False):
@@ -27,6 +27,12 @@ def score(rubric, evidence, marks, source_attested=False):
         ids = mark.get('evidence_ids', [])
         if not isinstance(ids, list) or any(not isinstance(i, str) for i in ids) or len(ids) != len(set(ids)):
             raise ValueError('invalid evidence IDs')
+        errors = mark.get('error_ids', [])
+        catalog = error_catalog(rubric)
+        if (not isinstance(errors, list) or len(errors) != len(set(errors))
+                or any(e not in catalog or (catalog[e]['criterion'] != mark['criterion_id'].split('.', 1)[1]
+                                            and not mark['criterion_id'].endswith('.functioneel')) for e in errors)):
+            raise ValueError('error IDs must come from the error catalog and match the criterion')
         if not isinstance(mark.get('rationale', ''), str):
             raise ValueError('invalid rationale')
         if points is not None and not mark.get('rationale', '').strip():

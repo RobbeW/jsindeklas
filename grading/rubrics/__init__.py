@@ -62,5 +62,44 @@ def load_rubric(path, registration):
     for question in questions.values():
         if not isinstance(question, dict) or any(k not in question for k in ('functioneel', 'programmeerankers', 'wiskundeconcept', 'probes')) or not isinstance(question['programmeerankers'], list) or len(question['programmeerankers']) != 2:
             raise ValueError('invalid question specification')
+    # Validate optional sections without adding derived keys: the loaded mapping is fingerprinted.
+    output_matching(rubric)
+    error_catalog(rubric)
     rubric['rubric_sha256'] = hashlib.sha256(data).hexdigest()
     return rubric
+
+
+MATCHING_DEFAULT = {'case': 'strict', 'punctuation': 'strict', 'whitespace': 'strict', 'numeric_tolerance': 0}
+
+
+def output_matching(rubric):
+    """Optional teacher decision on how exactly printed output must match a scenario."""
+    value = rubric.get('output_matching')
+    if value is None:
+        return dict(MATCHING_DEFAULT)
+    if not isinstance(value, dict) or set(value) - set(MATCHING_DEFAULT):
+        raise ValueError('invalid output_matching')
+    result = {**MATCHING_DEFAULT, **value}
+    if any(result[k] not in ('strict', 'lenient') for k in ('case', 'punctuation', 'whitespace')):
+        raise ValueError('output_matching uses strict or lenient')
+    if not _number(result['numeric_tolerance']) or not 0 <= result['numeric_tolerance'] < 1:
+        raise ValueError('invalid numeric_tolerance')
+    return result
+
+
+def error_catalog(rubric):
+    """Optional list of common errors; each error affects exactly one criterion (no double deduction)."""
+    value, criteria = rubric.get('error_catalog'), rubric['criteria']
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError('invalid error_catalog')
+    for key, item in value.items():
+        if (not isinstance(key, str) or not key or not isinstance(item, dict)
+                or item.get('criterion') not in criteria
+                or any(not isinstance(item.get(k), str) or not item[k].strip()
+                       for k in ('description', 'title', 'observation', 'correction'))):
+            raise ValueError(f'invalid error_catalog entry: {key}')
+        if 'max_deduction' in item and (not _number(item['max_deduction']) or item['max_deduction'] <= 0):
+            raise ValueError(f'invalid max_deduction: {key}')
+    return value

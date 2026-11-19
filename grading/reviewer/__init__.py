@@ -44,6 +44,11 @@ def _show(workspace, args):
               'beoordelingen': [m for m in state['marks'] if not question or m['criterion_id'].startswith(question + '.')],
               'nagekeken': state['checked_ids'], 'bronverklaring': state['source_attestation'],
               'feedback': state['feedback'], 'revisie': state['revision'], 'goedkeuring': state['approval']}
+    from grading.scenarios import load_for_submission
+    advisory = load_for_submission(workspace, args.submission)
+    if advisory:
+        items = advisory['questions']
+        result['scenario_advies'] = {k: v for k, v in items.items() if not question or k == question}
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

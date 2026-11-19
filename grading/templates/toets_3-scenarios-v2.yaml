@@ -11,6 +11,96 @@ total_max: 45
 question_max: 5
 score_step: 0.5
 caps: []
+# Hoe nauwkeurig moet geprinte uitvoer overeenkomen met een scenario?
+# lenient: hoofdletters, leestekens en extra spaties tellen niet; spelfouten wel.
+output_matching:
+  case: lenient
+  punctuation: lenient
+  whitespace: lenient
+  numeric_tolerance: 1.0e-09
+# Veelvoorkomende fouten. Functioneel volgt uit de scenario's; een fout uit deze lijst
+# verlaagt daarnaast hoogstens het ene criterium dat hier staat (geen dubbele aftrek).
+error_catalog:
+  puntkomma-na-if:
+    criterion: programmeerconcept
+    description: ;' direct na if (...), waardoor het blok niet meer bij de voorwaarde hoort.
+    title: Geen ; na if
+    observation: Je zet een ; direct na if (...). Daardoor stopt de if meteen en hoort het blok erna niet meer bij
+      de voorwaarde.
+    correction: Schrijf if (bedrag >= 60) { ... } zonder ; tussen ) en {.
+  vergelijking-omgekeerd-geschreven:
+    criterion: programmeerconcept
+    description: => of =< in plaats van >= of <=
+    title: Schrijf >= en <=
+    observation: Je schrijft => of =<. In JavaScript staat het = altijd achteraan.
+    correction: Schrijf 'groter dan of gelijk aan' als >= en 'kleiner dan of gelijk aan' als <=.
+  toekenning-in-voorwaarde:
+    criterion: programmeerconcept
+    description: = in een voorwaarde in plaats van ===
+    title: = of ===
+    observation: Je gebruikt = in de voorwaarde. = geeft een waarde aan de variabele, het vergelijkt niet.
+    correction: Vergelijk in een if met ===, bijvoorbeeld if (postcode === "9000").
+  else-met-voorwaarde:
+    criterion: programmeerconcept
+    description: else (...) of 'if else' in plaats van else if (...)
+    title: else if gebruiken
+    observation: Je schrijft else (...) of if else. else krijgt nooit een voorwaarde.
+    correction: Gebruik else if (voorwaarde) { ... } voor een extra keuze en eindig met else { ... }.
+  if-zonder-haakjes:
+    criterion: programmeerconcept
+    description: if zonder ( ) rond de voorwaarde of zonder voorwaarde
+    title: Haakjes en accolades
+    observation: Je schrijft de voorwaarde zonder ( ) of de opdrachten zonder { }.
+    correction: Schrijf altijd if (voorwaarde) { opdracht } en daarna else { opdracht }.
+  resultaat-niet-bewaard:
+    criterion: programmeerconcept
+    description: berekening zonder toekenning, bv. bedrag - 10% of bedrag * 0.9 zonder bedrag =
+    title: Bedrag echt aanpassen
+    observation: Je rekent een nieuw bedrag uit, maar je bewaart het niet in de variabele.
+    correction: 'Schrijf bedrag = bedrag * 0.9; en print daarna console.log("Nieuw bedrag: " + bedrag);'
+  verkeerde-variabele:
+    criterion: programmeerconcept
+    description: gebruikt een andere of onbestaande variabele dan de invoer
+    title: Juiste variabele
+    observation: Je gebruikt een andere variabele dan de gegeven invoer.
+    correction: Gebruik de gegeven variabele, bijvoorbeeld temp bij het weerbericht.
+  grens-niet-inbegrepen:
+    criterion: wiskundeconcept
+    description: '> waar >= hoort (of omgekeerd), waardoor de grenswaarde fout valt'
+    title: Precies op de grens
+    observation: Met > krijgt precies de grenswaarde (bv. 60) het verkeerde antwoord.
+    correction: Gebruik >= als de grens erbij hoort en test met 59 en 60.
+  procent-rekenen:
+    criterion: wiskundeconcept
+    description: rekent met een vast bedrag of verkeerd percentage in plaats van 10% en 5%
+    title: Rekenen met procent
+    observation: Je rekent niet met 10% en 5% van het bedrag.
+    correction: 10% eraf is bedrag * 0.9; 5% erbij is bedrag * 1.05.
+  percentage-niet-berekend:
+    criterion: wiskundeconcept
+    description: vergelijkt punten in plaats van (punten * 100) / max
+    title: Percentage berekenen
+    observation: Je vergelijkt niet met een berekend percentage.
+    correction: Maak var percentage = (punten * 100) / max; en vergelijk daarna percentage.
+  uitvoer-onvolledig:
+    criterion: functioneel
+    description: print enkel een getal of letter zonder de gevraagde tekst
+    title: Volledige uitvoer
+    observation: Je print alleen het getal of de letter, zonder de gevraagde tekst ervoor.
+    correction: 'Print de volledige zin, bijvoorbeeld console.log("Beoordeling: " + letter + ".");'
+  niet-ingesprongen:
+    criterion: leesbaar
+    description: regels binnen { } niet ingesprongen
+    title: Inspringen
+    observation: Je code binnen { } staat tegen de linkerkant. Zo zie je moeilijk welke regels bij welke tak horen.
+    correction: Spring de regels binnen { } in met twee spaties.
+  oefening-niet-gemaakt:
+    criterion: functioneel
+    description: lege antwoordzone (na bronverklaring blanco, 0)
+    title: Oefeningen afwerken
+    observation: Je liet één of meer oefeningen leeg. Daar kon je nog punten halen.
+    correction: Lees eerst alle opdrachten, begin met wat je zeker kunt en schrijf bij twijfel toch al de if met de
+      juiste voorwaarde.
 criteria:
   functioneel:
     max: 1

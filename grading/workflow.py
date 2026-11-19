@@ -12,7 +12,7 @@ from grading.intake import _resolve, scan
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_WORKSPACE = REPO / "grading" / "private"
 INVENTORY_FORMAT = "jsik-inventory-v1"
-DEFAULT_RUBRIC = "toets_3-legacy-741bede-v1.yaml"
+DEFAULT_RUBRIC = None  # None: kies automatisch de gekalibreerde sleutel bij de toetsversie
 
 
 def workspace_path(path):
@@ -38,7 +38,9 @@ def intake(workspace):
         result["format"] = INVENTORY_FORMAT
         for entry, row in zip(manifest["entries"], result["results"]):
             if row["disposition"] == "accepted":
-                row["learner"] = {"name": entry["name"], "class_name": entry["class_name"]}
+                # Reports use the roster spelling; the cover spelling is only an intake check.
+                row["learner"] = {"name": entry.get("display_name") or entry["name"],
+                                  "class_name": entry.get("display_class") or entry["class_id"]}
         write_json(path, result)
     return result["results"]
 
@@ -58,9 +60,45 @@ def accepted_submission(workspace, submission_id):
     return row, source
 
 
+def select_rubric(workspace, row):
+    """Return the one accepted, non-superseded private key that fits this registration."""
+    from grading.rubrics import load_rubric
+
+    folder = private_path(workspace, "rubrics")
+    candidates, superseded, reviewed = [], set(), []
+    for path in sorted(folder.glob("*.yaml")) if folder.is_dir() else []:
+        calibration_path = path.with_name(path.name + ".calibration.json")
+        if not calibration_path.is_file():
+            continue
+        try:
+            calibration = read_json(calibration_path)
+            rubric = load_rubric(path, row)
+        except (ValueError, OSError, KeyError, TypeError):
+            continue
+        if (calibration.get("status") == "accepted" and calibration.get("gate") == "D02"
+                and calibration.get("rubric_sha256") == rubric["rubric_sha256"]):
+            candidates.append(path.name)
+            # A submission keeps the key it was reviewed with, even after a newer key supersedes it.
+            if row.get("submission_id") and private_path(
+                    workspace, f"review/{row['submission_id']}/{rubric['rubric_sha256']}").is_dir():
+                reviewed.append(path.name)
+            if isinstance(calibration.get("supersedes"), str):
+                superseded.add(calibration["supersedes"])
+    if len(reviewed) == 1:
+        return reviewed[0]
+    current = [name for name in candidates if name not in superseded]
+    if len(current) != 1:
+        found = ", ".join(current) or "geen"
+        raise ValueError(f"Geen eenduidige gekalibreerde sleutel voor {row['binding']['revision']} "
+                         f"(gevonden: {found}). Kies er een met --rubric.")
+    return current[0]
+
+
 def scoring_context(workspace, submission_id, rubric_name=DEFAULT_RUBRIC):
     from grading.rubrics import load_rubric
 
+    if rubric_name is None:
+        rubric_name = select_rubric(workspace, accepted_submission(workspace, submission_id)[0])
     if Path(rubric_name).name != rubric_name or not rubric_name.endswith(".yaml"):
         raise ValueError("Geef een bestandsnaam uit de privémap rubrics op.")
     row, source = accepted_submission(workspace, submission_id)
@@ -209,7 +247,7 @@ def overview(workspace, rubric_name=DEFAULT_RUBRIC):
             snapshot = None
             if row["status"] == "accepted":
                 try:
-                    context = review_context(workspace, submission, rubric_name)
+                    context = review_context(workspace, submission, None)
                     snapshot = load_review(context["state_path"], context["baseline"], context["rubric"])
                 except (ValueError, OSError):
                     row["status"] = "dossier-te-controleren"

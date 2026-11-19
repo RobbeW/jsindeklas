@@ -68,6 +68,15 @@ def current_approval(snapshot):
     )
 
 
+def _has_deduction(criterion):
+    """A confirmed loss, or a teacher-marked blank (0) still waiting for the source attestation."""
+    if not criterion['evidence_ids']:
+        return False
+    if criterion['effective_points'] is None:
+        return criterion.get('pending_reason') == 'blank_requires_attestation' and criterion.get('raw_points') == 0
+    return criterion['effective_points'] < criterion['effective_max']
+
+
 def _text(value):
     return isinstance(value, str) and bool(value.strip())
 
@@ -94,7 +103,7 @@ def _validate_feedback(feedback, snapshot, baseline):
         if cid in seen or cid not in criteria or any(not _text(item[k]) for k in ('title', 'observation', 'correction')):
             raise ValueError('invalid priority')
         criterion = criteria[cid]
-        if criterion['effective_points'] is None or criterion['effective_points'] >= criterion['effective_max'] or not criterion['evidence_ids']:
+        if not _has_deduction(criterion):
             raise ValueError('priority requires verified deduction')
         if 'practice_id' in item:
             practice_id = item['practice_id']
@@ -139,7 +148,7 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
             kept = []
             for priority in state['feedback']['priorities']:
                 criterion = criteria[priority['criterion_id']]
-                if criterion['effective_points'] is None or criterion['effective_points'] >= criterion['effective_max'] or not criterion['evidence_ids']:
+                if not _has_deduction(criterion):
                     invalidated.append(priority['criterion_id'])
                 else:
                     kept.append(priority)
@@ -162,6 +171,54 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
                               'source_sha256': state['binding']['source_sha256'], 'rubric_sha256': state['binding']['rubric_sha256'], 'timestamp': timestamp}
                              if action == 'approve' else None)
         state['history'].append({'revision': state['revision'], 'actor': actor, 'reason': reason, 'action': action, 'payload': payload, 'timestamp': timestamp, 'invalidated_priorities': invalidated})
+        result = _snapshot(state, baseline, rubric)
+        write_json(path, state)
+        return result
+
+
+def repair_evidence(path, baseline, rubric, expected_revision, actor, reason):
+    """Drop citations that the current evidence policy no longer accepts as learner evidence.
+
+    Points, rationale and checks stay unchanged; each repaired mark keeps (or gains) its
+    own code evidence. The repair is a new revision and therefore clears any approval.
+    Returns the new snapshot, or None when nothing needed repair.
+    """
+    if type(expected_revision) is not int or not _text(actor) or not _text(reason):
+        raise ValueError('revision, actor and reason are required')
+    baseline, rubric = _copy([baseline, rubric])
+    path = Path(path)
+    with file_lock(path.with_name(path.name + '.lock')):
+        state = read_json(path)
+        expected = _initial(baseline, rubric)
+        if any(state.get(k) != expected[k] for k in ('format', 'baseline_sha256', 'rubric_fingerprint', 'binding')):
+            raise ValueError('baseline or rubric conflict')
+        if state['revision'] != expected_revision:
+            raise ValueError('stale revision')
+        evidence = {item['evidence_id']: item for item in baseline['evidence']}
+        code = {item['question_id']: item['evidence_id'] for item in baseline['evidence'] if item.get('kind') == 'code'}
+        removed = {}
+        for mark in state['marks']:
+            if mark.get('points') is None:
+                continue
+            ids = mark.get('evidence_ids', [])
+            bad = [i for i in ids if i in evidence and not is_learner_evidence(evidence[i])
+                   and not (evidence[i].get('kind') == 'code' and evidence[i].get('state') == 'proven_blank')]
+            if not bad:
+                continue
+            qid = mark['criterion_id'].rsplit('.', 1)[0]
+            kept = [i for i in ids if i not in bad]
+            if code.get(qid) and code[qid] not in kept:
+                kept.insert(0, code[qid])
+            mark['evidence_ids'] = kept
+            removed[mark['criterion_id']] = bad
+        if not removed:
+            return None
+        timestamp = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
+        state['revision'] += 1
+        state['approval'] = None
+        state['history'].append({'revision': state['revision'], 'actor': actor, 'reason': reason,
+                                 'action': 'repair-evidence', 'payload': {'removed': removed},
+                                 'timestamp': timestamp, 'invalidated_priorities': []})
         result = _snapshot(state, baseline, rubric)
         write_json(path, state)
         return result

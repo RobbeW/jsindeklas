@@ -139,7 +139,7 @@ class ReportTests(unittest.TestCase):
         card = PdfReader(path)
         self.assertIn('7–8 / 9', card.pages[0].extract_text())
         detail = card.pages[1].extract_text()
-        self.assertIn('Korting vanaf ... · Functioneel', detail)
+        self.assertIn('Korting vanaf 60 euro · Functioneel', detail)
         self.assertNotIn('Kassa: pas bedrag aan · Functioneel', detail)
         self.assertIn('45 - 1 puntenverlies = 44 maximaal.', detail)
         self.assertIn('43–44 / 45', detail)
@@ -168,3 +168,11 @@ class ReportTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.output('changed', self.state())
 
 if __name__ == '__main__': unittest.main()
+
+
+class DisplayHelperTests(unittest.TestCase):
+    def test_observation_prefix_and_title(self):
+        from grading.reports import QUESTION_TITLES, _observation
+        self.assertEqual(_observation('Oefening 7: Je gebruikt = in de voorwaarde.'), 'Je gebruikt = in de voorwaarde.')
+        self.assertEqual(_observation('Je gebruikt = in de voorwaarde.'), 'Je gebruikt = in de voorwaarde.')
+        self.assertNotIn('...', QUESTION_TITLES['toets_3-ex01'])

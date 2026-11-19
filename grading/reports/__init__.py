@@ -4,6 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from xml.sax.saxutils import escape
 import math
+import re
 
 import pypdfium2 as pdfium
 from PIL import ImageDraw
@@ -26,13 +27,21 @@ from grading.evidence_policy import is_learner_evidence
 from grading.proposals import validate_assessment_context
 
 REPORT_FILES = ('puntenoverzicht.pdf', 'feedbackkaart.pdf', 'toets-met-feedback.pdf')
-REPORT_LAYOUT = 'feedback-v5'
+REPORT_LAYOUT = 'feedback-v6'
 PURPLE = colors.HexColor('#5200FF')
 INK = colors.HexColor('#160033')
 MUTED = colors.HexColor('#625B70')
 PANEL = colors.HexColor('#F5F1FF')
 RULE = colors.HexColor('#E2DDEA')
-QUESTION_TITLES = {question['id']: question['title'] for question in CONFIG['questions']}
+# Display titles: the pinned prompt title of exercise 1 ends in a literal '...'.
+DISPLAY_TITLES = {'toets_3-ex01': '1. Korting vanaf 60 euro'}
+QUESTION_TITLES = {question['id']: DISPLAY_TITLES.get(question['id'], question['title']) for question in CONFIG['questions']}
+_EXERCISE_PREFIX = re.compile(r'^\s*Oefening\s+\d+\s*[:.]\s*', re.I)
+
+
+def _observation(text):
+    """The card already names the exercise; drop a repeated 'Oefening N:' prefix."""
+    return _EXERCISE_PREFIX.sub('', text, count=1) if isinstance(text, str) else text
 CRITERION_LABELS = {
     'functioneel': 'Functioneel', 'leesbaar': 'Leesbaar',
     'programmeerconcept': 'Programmeerconcept', 'wiskundeconcept': 'Wiskundeconcept',
@@ -205,7 +214,7 @@ def _feedback_card(path, learner, feedback, criteria, total, assessment_context=
     for number, item in enumerate(feedback['priorities'], 1):
         qid = by_id[item['criterion_id']]['question_id']
         exercise = _p(f"Oefening {QUESTION_TITLES[qid]}", styles['CardMuted'])
-        content = [_p(item['observation'], panel_text),
+        content = [_p(_observation(item['observation']), panel_text),
                    _p(f"Probeer dit: {item['correction']}", styles['CardPractice'])]
         if item.get('practice_id'):
             content.append(_p('Oefen verder: ' + PRACTICE[item['practice_id']]['label'], styles['CardPractice']))
@@ -384,7 +393,7 @@ def render_reports(folder, source_pdf, learner, baseline, snapshot, final=False)
     legend = BytesIO()
     legend_story = [_p('Feedback bij je toets', s['BrandTitle']), *intro, _p(f'Totaal: {result}', s['BrandHeading'])]
     for i, item in enumerate(feedback['priorities'], 1):
-        legend_story.extend([_p(f"{i}. {item['title']}", s['BrandHeading']), _p(item['observation'], body), _p(f"Probeer dit: {item['correction']}", body)])
+        legend_story.extend([_p(f"{i}. {item['title']}", s['BrandHeading']), _p(_observation(item['observation']), body), _p(f"Probeer dit: {item['correction']}", body)])
         if item.get('practice_id'):
             legend_story.append(_p('Oefen verder: ' + PRACTICE[item['practice_id']]['label'], body))
         if any(n == i for n, _ in appendix): legend_story.append(_p('De plaats op de toets is niet zeker aangeduid.', body))
