@@ -2027,6 +2027,13 @@ label, button, table, th, td,
       <h1 id="timed-complete-title" tabindex="-1">Tijd is om</h1>
       <p id="timed-saved-note">Jouw oefeningen zijn opgeslagen.</p>
       <p id="timed-download-status" role="status"></p>
+      <div id="timed-download-help" class="timed-download-help" hidden>
+        <p class="timed-download-help-label">Je bestand heet:</p>
+        <p id="timed-download-filename" class="timed-download-filename"></p>
+        <p class="timed-download-help-label">Waar vind je het?</p>
+        <p id="timed-download-where"></p>
+        <p class="timed-download-tip">Tip: typ je voornaam in het zoekvak van die map. Dan vind je het bestand meteen.</p>
+      </div>
       <p id="timed-interrupted" hidden>Een uitvoering was nog bezig toen de tijd verstreek. Je laatste code staat in de PDF.</p>
       <p>Upload je PDF in het schoolplatform met je schoolaccount. Controleer samen met je leerkracht of het bestand is ontvangen vóór je vertrekt.</p>
       <div class="timed-actions">
@@ -3561,6 +3568,19 @@ document.addEventListener("visibilitychange", () => {
 
     // Safe Exam Browser op macOS blokkeert blob:-downloads ("URL blocked").
     // Mac-gebruikers krijgen daarom een data:-download, Windows en de rest een blob:-download.
+    function timedDownloadWhere(){
+      const ua = navigator.userAgent || "";
+      if (isMacOS()) return "In de map Downloads. Open Finder en klik links op Downloads. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
+      if (/Windows/i.test(ua)) return "In de map Downloads. Druk op de Windows-toets + E en klik links op Downloads. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
+      return "In de map Downloads op deze computer. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
+    }
+
+    function showTimedDownloadHelp(filename){
+      document.getElementById("timed-download-filename").textContent = filename;
+      document.getElementById("timed-download-where").textContent = timedDownloadWhere();
+      document.getElementById("timed-download-help").hidden = false;
+    }
+
     function isMacOS(){
       return /Macintosh|Mac OS X/i.test(navigator.userAgent || "");
     }
@@ -4000,10 +4020,12 @@ document.addEventListener("visibilitychange", () => {
           if (!timedDownloadUrl) timedDownloadUrl = URL.createObjectURL(new Blob([timedDownloadBytes], { type: "application/pdf" }));
           link.href = timedDownloadUrl;
         }
-        link.download = timedPdfFilename(attempt);
+        const filename = timedPdfFilename(attempt);
+        link.download = filename;
         document.body.append(link);
         link.click();
         link.remove();
+        showTimedDownloadHelp(filename);
         status.textContent = timedSaveFailed
           ? "Je werk staat vast in dit tabblad. Controleer je downloads vóór je dit venster sluit."
           : "Je PDF is klaar. Controleer je downloads. Gebruik Download PDF als het bestand ontbreekt.";

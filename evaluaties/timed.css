@@ -115,6 +115,23 @@
 #timed-save-status { color: var(--timed-warning); }
 #timed-save-status:empty { display: none; }
 .timed-actions { display: flex; flex-wrap: wrap; gap: .65rem; }
+.timed-download-help {
+  margin-block: 0 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.timed-download-help[hidden] { display: none; }
+.timed-download-help p { margin: 0 0 .5rem; }
+.timed-download-help p:last-child { margin-block-end: 0; }
+.timed-download-help-label { font-weight: 700; }
+.timed-download-filename {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .95em;
+  overflow-wrap: anywhere;
+}
+.timed-download-tip { font-size: .95em; }
 .timed-form { display: grid; gap: .5rem; }
 .timed-form input {
   box-sizing: border-box;
