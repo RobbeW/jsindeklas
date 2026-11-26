@@ -3571,7 +3571,7 @@ document.addEventListener("visibilitychange", () => {
     function timedDownloadWhere(){
       const ua = navigator.userAgent || "";
       if (isMacOS()) return "In de map Downloads. Open Finder en klik links op Downloads. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
-      if (/Windows/i.test(ua)) return "In de map Downloads. Druk op de Windows-toets + E en klik links op Downloads. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
+      if (/Windows/i.test(ua)) return "Vraagt de computer waar je het bestand wil bewaren? Kies links Downloads en klik op Opslaan. Daarna vind je het in de map Downloads: druk op de Windows-toets + E en klik links op Downloads. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
       return "In de map Downloads op deze computer. In het schoolplatform kies je ook Downloads als je het bestand uploadt.";
     }
 
