@@ -3557,6 +3557,17 @@ document.addEventListener("visibilitychange", () => {
     let timedClockInterval = null;
     let timedLastWarning = null;
     let timedDownloadUrl = "";
+    let timedDownloadBytes = null;
+
+    // Safe Exam Browser op macOS blokkeert blob:-downloads ("URL blocked").
+    // Mac-gebruikers krijgen daarom een data:-download, Windows en de rest een blob:-download.
+    function isMacOS(){
+      return /Macintosh|Mac OS X/i.test(navigator.userAgent || "");
+    }
+
+    function timedDownloadMethod(){
+      return isMacOS() ? "data" : "blob";
+    }
 
     async function configureTimedAssessment(){
       const config = await window.JSIKTimedAttempt.loadConfig(window.JSIK_ACTIVE_ASSESSMENT_ID);
@@ -3924,6 +3935,7 @@ document.addEventListener("visibilitychange", () => {
       timedSaveFailed = false;
       if (timedDownloadUrl) URL.revokeObjectURL(timedDownloadUrl);
       timedDownloadUrl = "";
+      timedDownloadBytes = null;
       timedStore.release();
       window.location.reload();
     }
@@ -3952,9 +3964,19 @@ document.addEventListener("visibilitychange", () => {
       return `${[...names, className, date, assessment].join("_")}.pdf`;
     }
 
+    // Synchroon, zodat de klik in Safari/SEB als gebruikersactie blijft gelden.
+    function timedPdfDataUrl(bytes){
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return `data:application/octet-stream;base64,${btoa(binary)}`;
+    }
+
     async function downloadTimedPdf(userInitiated){
       const status = document.getElementById("timed-download-status");
       const button = document.getElementById("timed-download");
+      const method = timedDownloadMethod();
       const attempt = timedState;
       if (!attempt?.final || button.disabled) return;
       if (timedSaveFailed) saveTimedState(attempt);
@@ -3967,14 +3989,21 @@ document.addEventListener("visibilitychange", () => {
           status.textContent = "PDF-export is opnieuw beschikbaar. Klik op Download PDF.";
           return;
         }
-        if (!timedDownloadUrl) {
+        if (!timedDownloadBytes) {
           const pdf = buildExerciseBatchPdf(attempt.name, attempt.className, attempt.final.records.map(record => sanitizeTimedRecord(record, attempt.final.syntaxFeedbackLevel)), attempt);
-          timedDownloadUrl = URL.createObjectURL(pdf.output("blob"));
+          timedDownloadBytes = new Uint8Array(pdf.output("arraybuffer"));
         }
         const link = document.createElement("a");
-        link.href = timedDownloadUrl;
+        if (method === "data") {
+          link.href = timedPdfDataUrl(timedDownloadBytes);
+        } else {
+          if (!timedDownloadUrl) timedDownloadUrl = URL.createObjectURL(new Blob([timedDownloadBytes], { type: "application/pdf" }));
+          link.href = timedDownloadUrl;
+        }
         link.download = timedPdfFilename(attempt);
+        document.body.append(link);
         link.click();
+        link.remove();
         status.textContent = timedSaveFailed
           ? "Je werk staat vast in dit tabblad. Controleer je downloads vóór je dit venster sluit."
           : "Je PDF is klaar. Controleer je downloads. Gebruik Download PDF als het bestand ontbreekt.";
