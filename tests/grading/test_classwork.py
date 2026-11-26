@@ -46,12 +46,12 @@ class ClassworkTests(unittest.TestCase):
     def test_automatic_key_and_class_flow(self):
         row = read_json(self.workspace / "intake/inventory.json")["results"][0]
         self.assertEqual(select_rubric(self.workspace, row), "demo.yaml")
-        self.assertIn("concept en voorvertoning klaar", self.ok("draft-class", "--class", "demo-class", "--drafts", str(self.drafts)))
+        drafted = self.ok("draft-class", "--class", "demo-class", "--drafts", str(self.drafts))
+        self.assertIn("concept en voorvertoning klaar · blanco = 0", drafted)
+        self.assertNotIn("punten open", drafted)
         self.assertIn("overgeslagen", self.ok("draft-class", "--class", "demo-class", "--drafts", str(self.drafts)))
-        status, out, _ = cli(self.workspace, "finalise-class", "--class", "demo-class", "--actor", "Demo Leerkracht", "--reason", "Proef")
-        self.assertIn("bronverklaring ontbreekt", out)
         self.assertIn("vrijgegeven", self.ok("finalise-class", "--class", "demo-class", "--actor", "Demo Leerkracht",
-                                             "--reason", "Proef", "--attest"))
+                                             "--reason", "Proef"))
         context = review_context(self.workspace, self.submission, None)
         snapshot = load_review(context["state_path"], context["baseline"], context["rubric"])
         self.assertTrue(current_approval(snapshot))
@@ -63,6 +63,28 @@ class ClassworkTests(unittest.TestCase):
         reader = PdfReader(str(merged))
         self.assertEqual(len(reader.outline), 1)
         self.assertIn("Demo Leerling", reader.pages[0].extract_text())
+
+    def test_blanks_open_keeps_attestation_gate(self):
+        drafted = self.ok("draft-class", "--class", "demo-class", "--drafts", str(self.drafts), "--blanks-open")
+        self.assertIn("punten open", drafted)
+        self.assertNotIn("blanco = 0", drafted)
+        status, out, _ = cli(self.workspace, "finalise-class", "--class", "demo-class", "--actor", "Demo Leerkracht", "--reason", "Proef")
+        self.assertIn("bronverklaring ontbreekt", out)
+        self.assertIn("vrijgegeven", self.ok("finalise-class", "--class", "demo-class", "--actor", "Demo Leerkracht",
+                                             "--reason", "Proef", "--attest"))
+
+    def test_blank_only_pending_detection(self):
+        from grading.classwork import blank_only_pending
+
+        def snap(*criteria):
+            return {"score": {"criteria": list(criteria)}}
+        blank = {"effective_points": None, "pending_reason": "blank_requires_attestation", "raw_points": 0}
+        scored = {"effective_points": 1, "pending_reason": None, "raw_points": 1}
+        unmarked = {"effective_points": None, "pending_reason": "unmarked", "raw_points": None}
+        self.assertTrue(blank_only_pending(snap(blank, scored)))
+        self.assertFalse(blank_only_pending(snap(scored)))
+        self.assertFalse(blank_only_pending(snap(blank, unmarked)))
+        self.assertFalse(blank_only_pending(snap(dict(blank, raw_points=None))))
 
     def test_ambiguous_keys_require_explicit_choice(self):
         rubric = self.workspace / "rubrics" / "demo.yaml"
@@ -104,3 +126,27 @@ class ReviewPageTests(ClassworkTests):
         self.assertEqual(mark["points"], 1)
         self.assertIn("nakijkpagina", mark["rationale"])
         self.assertIn("overgeslagen", self.ok("apply-decisions", str(decisions), "--actor", "Demo Leerkracht"))
+
+
+class VarConventionTests(unittest.TestCase):
+    def test_let_const_rejected_in_feedback_and_catalog(self):
+        from grading.review_store import uses_let_or_const
+        from grading.rubrics import error_catalog
+        self.assertTrue(uses_let_or_const("Schrijf let percentage = punten;"))
+        self.assertTrue(uses_let_or_const("const x = 1"))
+        self.assertFalse(uses_let_or_const("Schrijf var percentage = (punten * 100) / max;"))
+        self.assertFalse(uses_let_or_const("Ik laat je code staan."))
+        item = {"criterion": "leesbaar", "description": "d", "title": "t", "observation": "o",
+                "correction": "Schrijf const x = 1;"}
+        with self.assertRaises(ValueError):
+            error_catalog({"criteria": {"leesbaar": {}}, "error_catalog": {"x": item}})
+
+
+class OutputMatchingTests(unittest.TestCase):
+    def test_tolerance_written_by_json(self):
+        import yaml
+        from grading.rubrics import output_matching
+        rubric = yaml.safe_load('output_matching: {"numeric_tolerance": 1e-09}')
+        self.assertEqual(output_matching(rubric)['numeric_tolerance'], 1e-09)
+        with self.assertRaises(ValueError):
+            output_matching({'output_matching': {'numeric_tolerance': 'veel'}})

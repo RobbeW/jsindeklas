@@ -34,14 +34,14 @@ laatste code. De gewone codeweergave blijft het primaire bewijs.
 De technische voetregel registreert `Syntaxhulp: full`, `hint` of `minimal`.
 Bij een herexport van een oude, afgeronde poging zonder vastgelegd hulpniveau
 staat er expliciet `unknown`. Oude PDF's zonder dit veld blijven ondersteund;
-de rapporten tonen dan dat het niveau niet geregistreerd is. Er wordt geen
+de puntenstaat toont dan dat het niveau niet geregistreerd is. Er wordt geen
 hulpniveau uit de huidige instellingen of het soort toets afgeleid.
 
-De puntenstaat en feedbackkaart tonen deze toetscontext. Het hulpniveau geeft
+De puntenstaat toont deze toetscontext. Het hulpniveau geeft
 geen automatische bonus of straf. De feedback na de toets blijft volledig:
 een concrete observatie in de leerlingcode en een uitvoerbare volgende stap,
 ook als tijdens het examen slechts een minimale herinnering werd getoond.
-Nieuwe rapporten gebruiken uitvoerversie `feedback-v6`; eerder vrijgegeven
+Nieuwe rapporten gebruiken uitvoerversie `feedback-v8`; eerder vrijgegeven
 rapporten en beoordelingen worden niet overschreven of automatisch herberekend.
 
 ## Installatie
@@ -61,7 +61,8 @@ python scripts/run-grading-tests.py
 ```
 
 Voor de volledige proefketen met echte browserexports stel je `PLAYWRIGHT_PATH`
-en `JSIK_JSPDF_PATH` in naar Playwright en de bestaande jsPDF-bibliotheek:
+en `JSIK_JSPDF_PATH` in naar Playwright en een jsPDF 2.5.1-bibliotheek (`jspdf.umd.min.js`).
+Met `JSIK_GRADING_EVIDENCE_DIR` kies je een eigen uitvoermap:
 
 ```sh
 node scripts/run-grading-export-regression.js
@@ -208,6 +209,8 @@ python -m grading finalise-class --class KLAS --actor "$TEACHER" --reason "Nagek
 python -m grading export-class --class KLAS     # alle feedbackkaarten in één pdf, met bladwijzers
 python -m grading class-report --class KLAS     # gemiddelden, veelvoorkomende werkpunten, scenario's
 python -m grading overview
+# 5. Feedbackpagina voor leerlingen (alle klassen samen)
+python -m grading dashboard --roster /pad/naar/klaslijsten
 ```
 
 `import-lms` neemt alleen leerlingen op wiens naam op het voorblad overeenkomt met de map
@@ -220,7 +223,11 @@ kleine letters krijgt de hoofdletters van de klaslijst.
 **Conceptmap.** `draft-class` leest `drafts/<KLAS>/<submission_id>/marks.json` (zelfde
 JSON-lijst als bij `marks`, eventueel met `error_ids` uit de foutenlijst) en optioneel
 `feedback.json`. Alleen inzendingen zonder eerdere beslissingen worden ingevuld; de actor is
-standaard `Claude (conceptvoorstel)` en niets wordt als nagekeken gemarkeerd.
+standaard `Claude (conceptvoorstel)` en niets wordt als nagekeken gemarkeerd. Blanco
+antwoordzones die op 0 staan, tellen meteen als 0 volgens de rubriek: `draft-class` legt
+daarvoor de bronverklaring vast op naam van de actor, zodat kaarten geen punten "nog na te
+kijken" tonen. Andere open criteria blijven open en staan in de uitvoer (`· N punten open`).
+Wil je blanco's toch eerst zelf bevestigen, gebruik dan `--blanks-open`.
 
 **Nakijkpagina.** `review-page` schrijft `reports/teacher/nakijkpagina-<KLAS>.html`: een
 zelfstandige pagina zonder netwerktoegang met per leerling een link naar de originele pdf,
@@ -228,6 +235,50 @@ de code, het scenario-advies en de voorgestelde punten. Je past punten aan, vink
 bronverklaring en de goedkeuring aan en downloadt de beslissingen. `apply-decisions`
 legt ze vast onder jouw naam en geeft goedgekeurde leerlingen vrij. Een leerling waarvan de
 beoordeling intussen veranderde, wordt overgeslagen. Open de pagina alleen lokaal.
+
+## Feedbackpagina voor leerlingen
+
+`dashboard` maakt één offline HTML-pagina, naar het voorbeeld van de Blockly-feedbackpagina.
+Ze heeft drie tabbladen:
+
+- **Klasoverzicht** (niet versleuteld): alleen gemiddelden in procent per klas, per oefening en
+  per aspect (Functioneel, Leesbaar, Programmeerconcept, Wiskundeconcept), de scoreverdeling en
+  een klassentabel. Geen namen, ID's, paden of redenen.
+- **Mijn feedback:** de leerling vult voornaam, achternaam en geboortedatum in en opent de eigen
+  kaart, versleuteld met AES-GCM (sleutel via PBKDF2-SHA256, 210.000 iteraties). De kaart toont
+  hetzelfde als `feedbackkaart.pdf`: score, sterkte, werkpunten met *Probeer dit* en *Oefen verder*,
+  punten per oefening en per aspect, en waar punten verloren gingen. Ze vergelijkt ook met het
+  klasgemiddelde per aspect en per oefening. Hoofdletters, accenten en extra spaties tellen niet;
+  bij een samengestelde voornaam volstaat ook de eerste.
+- **Puntentelling:** de vier aspecten (1-1-2-1) en het maximum per oefening.
+
+```sh
+python -m grading dashboard --roster /pad/naar/klaslijsten            # alle klassen
+python -m grading dashboard --roster klaslijst.csv --class 2STEAM2    # één klas (herhaalbaar)
+```
+
+- **Klaslijst:** de Smartschool-export *Profiel* (`.docx`), een map met zulke bestanden, of een CSV
+  (`;`, `,` of tab) met de kolommen `Klas`, `Voornaam`, `Achternaam` (of `Naam`) en `Geboortedatum`.
+  Dubbele exports tellen één keer. Klassen zonder beoordeling worden genegeerd. De koppeling gebruikt
+  de mapnaam van het schoolplatform, dan de rapportnaam en daarna de naam op het voorblad. De
+  klaslijst wordt nooit naar de uitvoer gekopieerd.
+- Alleen beoordelingen met een geldige goedkeuring komen op de pagina. Leerlingen uit de klaslijst
+  zonder goedgekeurde beoordeling krijgen de melding dat er nog geen kaart klaarstaat. Met
+  `--include-pending` en een eigen `--output` maak je een voorlopige controleversie. Die toont
+  bovenaan en op elke kaart *Voorlopig*. Deel ze niet.
+- Twee inzendingen van dezelfde leerling (eerste poging en herkansing) krijgen geen kaart en staan
+  als `conflicts` in het koppelverslag. Kies eerst zelf de juiste poging in het manifest.
+- Uitvoer: `reports/dashboard/feedback-dashboard.html`. Elke nieuwe build vervangt die en gebruikt
+  een nieuwe salt. Het privé-koppelverslag `reports/teacher/<pagina>-koppeling.json` toont niet
+  gekoppelde beoordelingen, dubbele pogingen en leerlingen zonder kaart. Controleer het vóór je
+  de pagina deelt.
+- De pagina doet geen netwerkverzoeken en heeft een strikte CSP. WebCrypto vraagt een veilige
+  context: open de pagina als bestand, via `https://` of via `localhost`.
+- Naam plus geboortedatum is een zwak geheim. Deel de pagina alleen binnen de klasomgeving
+  (bijvoorbeeld Smartschool), nooit publiek of op GitHub Pages.
+
+Tests: `python -m unittest tests.grading.dashboard.test_dashboard -v` (fictieve gegevens; de laatste
+test opent de kaart met de WebCrypto-code van de pagina zelf in Node).
 
 ## Scenariocontrole (adviserend)
 
@@ -257,6 +308,9 @@ een fout bij een ander criterium. De titels en teksten zijn meteen bruikbaar als
 Het [openbare v2-concept](templates/toets_3-scenarios-v2.yaml) bevat beide onderdelen. Een
 gewijzigde sleutel krijgt een eigen bestand en kalibratie; lopende beoordelingen houden hun
 sleutel.
+
+De klas declareert variabelen alleen met `var`. Feedback en foutenlijst die `let` of `const`
+voorstellen, worden geweigerd.
 
 Een werkpunt mag ook over een lege oefening gaan zodra de leerkracht die als blanco (0)
 heeft gemarkeerd, ook vóór de bronverklaring. De feedbackkaart herhaalt "Oefening N:" niet

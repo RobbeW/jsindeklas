@@ -121,8 +121,10 @@ def verify(output):
             assert criterion['toets_3-ex02.programmeerconcept']['effective_points'] == 2
             text = ' '.join(' '.join(p.extract_text() or '' for p in PdfReader(released / 'feedbackkaart.pdf').pages).split())
             assert 'var totaal = 0;' in text and 'snelheid === 0' in text
+            assert 'Toetscontext:' not in text
             labels = {'full': 'volledig', 'hint': 'hint', 'minimal': 'minimaal'}
-            assert 'syntaxhulp ' + labels[level] in text
+            points_text = ' '.join(p.extract_text() or '' for p in PdfReader(released / 'puntenoverzicht.pdf').pages)
+            assert 'syntaxhulp ' + labels[level] in points_text
             target = output / f'reports-{level}'
             target.mkdir(exist_ok=True)
             for name in ('puntenoverzicht.pdf', 'feedbackkaart.pdf', 'toets-met-feedback.pdf'):

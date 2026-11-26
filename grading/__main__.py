@@ -8,7 +8,7 @@ if sys.version_info < (3, 11):
     raise SystemExit("Gestopt · De nakijkworkflow vraagt Python 3.11 of nieuwer. "
                      "Voer scripts/setup-grading.sh uit en gebruik .venv/bin/python.")
 _missing = []
-for _module in ("pypdf", "pdfplumber", "yaml", "reportlab", "pypdfium2"):
+for _module in ("pypdf", "pdfplumber", "yaml", "reportlab", "pypdfium2", "cryptography"):
     try:
         __import__(_module)
     except ImportError:
@@ -38,6 +38,7 @@ def main(argv=None):
     draft.add_argument("--class", dest="class_id", required=True)
     draft.add_argument("--drafts", type=Path, required=True, help="map met <submission_id>/marks.json en feedback.json")
     draft.add_argument("--actor", default="Claude (conceptvoorstel)")
+    draft.add_argument("--blanks-open", action="store_true", help="laat blanco antwoordzones open tot de bronverklaring (standaard: meteen 0 volgens de rubriek)")
     final = commands.add_parser("finalise-class", help="bevestig, keur goed en geef een hele klas vrij")
     final.add_argument("--class", dest="class_id", required=True)
     final.add_argument("--actor", required=True)
@@ -57,6 +58,14 @@ def main(argv=None):
     scen = commands.add_parser("scenarios", help="voer de scenario's van de sleutel adviserend uit in een sandbox (alleen voor de leerkracht)")
     scen.add_argument("submission", nargs="?")
     scen.add_argument("--class", dest="class_id", help="alle aanvaarde inzendingen van deze klas")
+    dash = commands.add_parser("dashboard", help="offline feedbackpagina: klasoverzicht en per leerling een versleutelde feedbackkaart")
+    dash.add_argument("--roster", type=Path,
+                      help="klaslijst met geboortedatum: Smartschool-Profiel .docx, CSV of een map daarmee ")
+    dash.add_argument("--class", dest="class_ids", action="append", help="alleen deze klas (herhaalbaar; standaard alle klassen)")
+    dash.add_argument("--output", type=Path, help="HTML-bestand (standaard reports/dashboard/feedback-dashboard.html)")
+    dash.add_argument("--title", default="Toets Hoofdstuk 3 · De Selectie")
+    dash.add_argument("--include-pending", action="store_true",
+                      help="ook niet-goedgekeurde beoordelingen, als voorlopig gemarkeerd (alleen ter controle)")
     lms = commands.add_parser("import-lms", help="haal één klas uit een zip van het schoolplatform en vul het manifest aan")
     lms.add_argument("zip", type=Path)
     lms.add_argument("--class", dest="class_id", required=True, help="klasmap in de zip, bv. 2A")
@@ -87,7 +96,7 @@ def main(argv=None):
         if args.command in ("draft-class", "finalise-class"):
             from grading import classwork
             if args.command == "draft-class":
-                rows = classwork.draft_class(workspace, args.class_id, args.drafts, args.actor)
+                rows = classwork.draft_class(workspace, args.class_id, args.drafts, args.actor, not args.blanks_open)
             else:
                 rows = classwork.finalise_class(workspace, args.class_id, args.actor, args.reason, args.attest)
             for row, status in rows:
@@ -123,6 +132,21 @@ def main(argv=None):
         if args.command == "export-class":
             from grading.classwork import export_class
             print(export_class(workspace, args.class_id, args.out, not args.no_duplex))
+            return 0
+        if args.command == "dashboard":
+            from grading.dashboard import build
+            if not args.roster:
+                raise ValueError("Geef --roster op: de klaslijst met geboortedatum.")
+            result = build(workspace, args.roster, args.output, class_ids=args.class_ids, title=args.title,
+                           include_pending=args.include_pending)
+            print(f"Dashboard: {result['dashboard']} ({result['bytes'] // 1024} kB)")
+            print(f"{result['learnerCards']} feedbackkaarten"
+                  + (f", waarvan {result['provisionalCards']} voorlopig" if result['provisionalCards'] else "")
+                  + f" · {result['rosterWithoutReview']} leerlingen zonder kaart"
+                  + f" · {result['unmatchedReviews']} niet gekoppeld · {result['conflicts']} dubbel")
+            if result["skipped"]["nietGoedgekeurd"]:
+                print(f"{result['skipped']['nietGoedgekeurd']} beoordelingen nog niet goedgekeurd en weggelaten.")
+            print(f"Controleer vóór het delen: {result['matchReport']}")
             return 0
         if args.command == "import-lms":
             from grading.roster import import_lms

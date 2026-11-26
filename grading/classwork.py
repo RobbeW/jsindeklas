@@ -46,8 +46,22 @@ def _ensure_baseline(workspace, submission):
         workflow.prepare(workspace, submission, None)
 
 
-def draft_class(workspace, class_id, draft_dir, actor=DRAFT_ACTOR):
-    """Record draft marks/feedback for every submission that has a draft and no decisions yet."""
+def blank_only_pending(snapshot):
+    """True when every open criterion is a blank answer zone already marked 0."""
+    open_criteria = [c for c in snapshot['score']['criteria'] if c['effective_points'] is None]
+    return bool(open_criteria) and all(
+        c.get('pending_reason') == 'blank_requires_attestation' and c.get('raw_points') == 0
+        for c in open_criteria)
+
+
+def draft_class(workspace, class_id, draft_dir, actor=DRAFT_ACTOR, score_blanks=True):
+    """Record draft marks/feedback for every submission that has a draft and no decisions yet.
+
+    With ``score_blanks`` (default, on the teacher's instruction of 2026-11-20) a blank answer
+    zone marked 0 is scored 0 straight away under the rubric: the source attestation is
+    recorded for the drafting actor, so cards never show points "nog na te kijken" for blanks.
+    Any other open criterion stays open and is reported.
+    """
     draft_dir = Path(draft_dir)
     report = []
     for row in class_rows(workspace, class_id):
@@ -67,8 +81,17 @@ def draft_class(workspace, class_id, draft_dir, actor=DRAFT_ACTOR):
         if (folder / 'feedback.json').is_file():
             _mutate(workspace, submission, actor, 'Conceptfeedback; leerkracht kijkt na',
                     'feedback', read_json(folder / 'feedback.json'))
+        _, snapshot = _state(workspace, submission)
+        status = 'concept en voorvertoning klaar'
+        if score_blanks and not snapshot['source_attestation'] and blank_only_pending(snapshot):
+            snapshot = _mutate(workspace, submission, actor,
+                               'Blanco antwoordzones: 0 volgens de rubriek', 'attest', {})
+            status += ' · blanco = 0'
+        pending = snapshot['score']['totals']['pending']
+        if pending:
+            status += f' · {pending:g} punten open'
         workflow.preview(workspace, submission, None)
-        report.append((row, 'concept en voorvertoning klaar'))
+        report.append((row, status))
     return report
 
 

@@ -27,7 +27,7 @@ from grading.evidence_policy import is_learner_evidence
 from grading.proposals import validate_assessment_context
 
 REPORT_FILES = ('puntenoverzicht.pdf', 'feedbackkaart.pdf', 'toets-met-feedback.pdf')
-REPORT_LAYOUT = 'feedback-v6'
+REPORT_LAYOUT = 'feedback-v8'
 PURPLE = colors.HexColor('#5200FF')
 INK = colors.HexColor('#160033')
 MUTED = colors.HexColor('#625B70')
@@ -178,7 +178,7 @@ def _context_line(context):
     return f"Toetscontext: syntaxhulp {labels[context['syntax_feedback_level']]} (geregistreerd door de browser)."
 
 
-def _feedback_card(path, learner, feedback, criteria, total, assessment_context=None):
+def _feedback_card(path, learner, feedback, criteria, total):
     styles = _styles()
     body, small = styles['BrandBody'], styles['BrandSmall']
     styles.add(ParagraphStyle(name='CardTitle', parent=styles['BrandTitle'], alignment=0,
@@ -193,14 +193,14 @@ def _feedback_card(path, learner, feedback, criteria, total, assessment_context=
     styles.add(ParagraphStyle(name='CardTableHead', parent=styles['CardTableBody'],
                               fontName='ReportVeraBold', textColor=PURPLE))
     title, heading, panel_text = styles['CardTitle'], styles['CardHeading'], styles['CardPanelText']
+    heading_cap_height = pdfmetrics.getFont(heading.fontName).face.capHeight * heading.fontSize / 1000
     identity = _p(f"{learner['name']} · {learner['class_name']}", styles['CardMuted'])
     width = 175*mm
     by_id = {c['criterion_id']: c for c in criteria}
     earned, loss, pending, maximum = (total[k] for k in ('earned', 'loss', 'pending', 'maximum'))
     result = _range(earned, pending, maximum)
     score_note = f"{_num(pending)} punten nog na te kijken" if pending else ''
-    story = [_p('Feedback op je toets', title), identity,
-             _p(_context_line(assessment_context), styles['CardMuted']), Spacer(1, 8),
+    story = [_p('Feedback op je toets', title), identity, Spacer(1, 8),
              _panel([[_p(result, styles['CardScore']), _p(score_note, panel_text)]],
                     [width*.54, width*.46]), Spacer(1, 3),
              _p('Je score per criterium', heading), _criterion_summary(criteria, width, styles['CardTableBody'])]
@@ -218,13 +218,19 @@ def _feedback_card(path, learner, feedback, criteria, total, assessment_context=
                    _p(f"Probeer dit: {item['correction']}", styles['CardPractice'])]
         if item.get('practice_id'):
             content.append(_p('Oefen verder: ' + PRACTICE[item['practice_id']]['label'], styles['CardPractice']))
-        rows = [[_badge(number), [_p(item['title'], heading), exercise]]]
+        badge = _badge(number)
+        header_padding = 8
+        # Align the badge with the first line's cap height, even when the title wraps.
+        title_center = heading.fontSize - heading_cap_height / 2
+        rows = [[badge, [_p(item['title'], heading), exercise]]]
         rows.extend([paragraph, ''] for paragraph in content)
         spans = [('SPAN', (0, index), (1, index)) for index in range(1, len(rows))]
         panel = _panel(rows, [32, width-32], spans + [
             ('TOPPADDING', (0, 0), (-1, -1), 4),
             ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
-            ('TOPPADDING', (0, 0), (-1, 0), 8),
+            ('VALIGN', (0, 0), (-1, 0), 'TOP'),
+            ('TOPPADDING', (0, 0), (0, 0), header_padding + title_center - badge.height / 2),
+            ('TOPPADDING', (1, 0), (1, 0), header_padding),
             ('BOTTOMPADDING', (0, -1), (-1, -1), 8),
             ('RIGHTPADDING', (0, 0), (0, 0), 0),
             ('LEFTPADDING', (1, 0), (1, 0), 3),
@@ -336,7 +342,7 @@ def render_reports(folder, source_pdf, learner, baseline, snapshot, final=False)
     story.append(_table(rows, [76*mm, 35*mm, 30*mm, 29*mm]))
     _document(folder / REPORT_FILES[0], story)
     feedback = snapshot['feedback']
-    _feedback_card(folder / REPORT_FILES[1], learner, feedback, criteria, total, context)
+    _feedback_card(folder / REPORT_FILES[1], learner, feedback, criteria, total)
     evidence = {e['evidence_id']: e for e in baseline['evidence']}
     by_id = {c['criterion_id']: c for c in criteria}
     markers, appendix = [], []

@@ -1,5 +1,6 @@
 """Revisioned, local teacher review of an immutable scoring baseline."""
 import hashlib
+import re
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -11,6 +12,12 @@ from grading.proposals import FORMAT as BASELINE_FORMAT
 from grading.scoring import score
 
 FORMAT = 'jsik-review-v1'
+# Class convention: pupils declare variables with var only; feedback never suggests let/const.
+_LET_CONST = re.compile(r'\b(?:let|const)\s+[A-Za-z_$]')
+
+
+def uses_let_or_const(text):
+    return isinstance(text, str) and bool(_LET_CONST.search(text))
 
 
 def _copy(value):
@@ -91,6 +98,8 @@ def _validate_feedback(feedback, snapshot, baseline):
                 or not _text(strength['text']) or strength['evidence_id'] not in evidence
                 or not is_learner_evidence(evidence[strength['evidence_id']])):
             raise ValueError('strength requires verified evidence')
+        if uses_let_or_const(strength['text']):
+            raise ValueError('feedback uses var, not let/const')
     criteria = {item['criterion_id']: item for item in snapshot['score']['criteria']}
     if not isinstance(priorities, list) or len(priorities) > 3:
         raise ValueError('invalid priorities')
@@ -102,6 +111,8 @@ def _validate_feedback(feedback, snapshot, baseline):
         cid = item['criterion_id']
         if cid in seen or cid not in criteria or any(not _text(item[k]) for k in ('title', 'observation', 'correction')):
             raise ValueError('invalid priority')
+        if any(uses_let_or_const(item[k]) for k in ('title', 'observation', 'correction')):
+            raise ValueError('feedback uses var, not let/const')
         criterion = criteria[cid]
         if not _has_deduction(criterion):
             raise ValueError('priority requires verified deduction')

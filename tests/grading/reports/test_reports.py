@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import pypdfium2 as pdfium
 from pypdf import PdfReader
 from grading.common import read_json, sha256_file, write_json
 from grading.reports import REPORT_FILES, _feedback_card, render_reports
@@ -82,27 +83,16 @@ class ReportTests(unittest.TestCase):
         self.assertNotIn('TECHNISCH-ALLEEN-DEMO', ''.join(p.extract_text() or '' for p in copy_pdf.pages))
         self.assertEqual(sha256_file(self.source), self.digest)
 
-    def test_context_line_and_full_correction_in_minimal_mode(self):
+    def test_card_shows_full_correction_without_context(self):
         state = self.state()['score']
         feedback = demo_feedback()
-        context = {'export_format': 'timed-jspdf-v2', 'syntax_feedback_level': 'minimal',
-                   'provenance': 'browser-recorded'}
         path = self.root / 'context.pdf'
-        _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'], context)
+        _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'])
         text = ' '.join(page.extract_text() for page in PdfReader(path).pages)
-        self.assertIn('syntaxhulp minimaal', text)
-        self.assertIn('geregistreerd door de browser', text)
+        self.assertNotIn('Toetscontext:', text)
         self.assertIn(feedback['priorities'][0]['correction'], text)
-        context['syntax_feedback_level'] = 'unknown'
-        context['export_format'] = 'legacy'
-        _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'], context)
-        self.assertIn('syntaxhulp onbekend', PdfReader(path).pages[0].extract_text())
-        self.assertIn('niet geregistreerd', PdfReader(path).pages[0].extract_text())
-        context['syntax_feedback_level'] = 'onveilig'
-        with self.assertRaisesRegex(ValueError, 'assessment context'):
-            _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'], context)
 
-    def test_points_and_card_show_unknown_legacy_context(self):
+    def test_only_points_overview_shows_unknown_legacy_context(self):
         baseline = copy.deepcopy(self.context['baseline'])
         baseline['assessment_context'] = {'export_format': 'legacy', 'syntax_feedback_level': 'unknown',
                                           'provenance': 'browser-recorded'}
@@ -110,10 +100,10 @@ class ReportTests(unittest.TestCase):
         state['baseline_sha256'] = _fingerprint(baseline)
         folder = self.root / 'context-reports'; folder.mkdir()
         paths = render_reports(folder, self.source, self.learner, baseline, state)
-        for path in paths[:2]:
-            text = ' '.join(page.extract_text() for page in PdfReader(path).pages)
-            self.assertIn('syntaxhulp onbekend', text)
-            self.assertIn('niet geregistreerd', text)
+        points, card = (' '.join(page.extract_text() for page in PdfReader(path).pages)
+                        for path in paths[:2])
+        self.assertIn('syntaxhulp onbekend (niet geregistreerd)', points)
+        self.assertNotIn('Toetscontext:', card)
 
     def test_clean_card_needs_no_detail_page(self):
         criteria = self.state()['score']['criteria']
@@ -158,6 +148,35 @@ class ReportTests(unittest.TestCase):
         self.assertLess(len(card.pages), 8)
         self.assertIn('Eindcontrole zichtbaar.', text)
         self.assertIn('Je punten per vraag', text)
+
+    def test_work_point_numbers_align_with_first_title_line(self):
+        state = self.state()['score']
+        feedback = demo_feedback()
+        titles = ('Herhaal de grens', 'Herlees de invoer\nVergelijk de waarden', 'Herwerk de uitvoer')
+        for item, title in zip(feedback['priorities'], titles, strict=True):
+            item['title'] = title
+        path = self.root / 'aligned.pdf'
+        _feedback_card(path, self.learner, feedback, state['criteria'], state['totals'])
+        with pdfium.PdfDocument(path) as document:
+            page = document[0]
+            text = page.get_textpage()
+            for number, title in enumerate(titles, 1):
+                with self.subTest(number=number):
+                    title_search = text.search(title.splitlines()[0])
+                    title_hit = title_search.get_next()
+                    title_search.close()
+                    self.assertIsNotNone(title_hit)
+                    left, bottom, _, top = text.get_charbox(title_hit[0])
+                    title_center = (bottom + top) / 2
+                    number_search = text.search(str(number))
+                    centers = []
+                    while hit := number_search.get_next():
+                        _, bottom, right, top = text.get_charbox(hit[0])
+                        if 4 < left - right < 18:
+                            centers.append((bottom + top) / 2)
+                    number_search.close()
+                    self.assertTrue(centers)
+                    self.assertLess(min(abs(y - title_center) for y in centers), 1.5)
 
     def test_rejects_unsafe_stale_and_changed_source(self):
         with self.assertRaises(ValueError): self.output('unapproved', self.state(), True)

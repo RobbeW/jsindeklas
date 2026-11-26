@@ -1,6 +1,7 @@
 """Load and validate revision-bound, teacher-authored private rubrics."""
 import hashlib
 import math
+import re
 from pathlib import Path
 
 from grading.intake import route_config
@@ -80,6 +81,12 @@ def output_matching(rubric):
     if not isinstance(value, dict) or set(value) - set(MATCHING_DEFAULT):
         raise ValueError('invalid output_matching')
     result = {**MATCHING_DEFAULT, **value}
+    if isinstance(result['numeric_tolerance'], str):
+        # PyYAML reads exponent notation without a dot (1e-09, as JSON writes it) as text.
+        try:
+            result['numeric_tolerance'] = float(result['numeric_tolerance'])
+        except ValueError:
+            raise ValueError('invalid numeric_tolerance') from None
     if any(result[k] not in ('strict', 'lenient') for k in ('case', 'punctuation', 'whitespace')):
         raise ValueError('output_matching uses strict or lenient')
     if not _number(result['numeric_tolerance']) or not 0 <= result['numeric_tolerance'] < 1:
@@ -100,6 +107,8 @@ def error_catalog(rubric):
                 or any(not isinstance(item.get(k), str) or not item[k].strip()
                        for k in ('description', 'title', 'observation', 'correction'))):
             raise ValueError(f'invalid error_catalog entry: {key}')
+        if any(re.search(r'\b(?:let|const)\s+[A-Za-z_$]', item[k]) for k in ('observation', 'correction')):
+            raise ValueError(f'error_catalog uses var, not let/const: {key}')
         if 'max_deduction' in item and (not _number(item['max_deduction']) or item['max_deduction'] <= 0):
             raise ValueError(f'invalid max_deduction: {key}')
     return value
