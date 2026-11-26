@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex10",
+  "title": "10. Zakgeld",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Zakgeld: 12",
+  "testsPath": "tests.json"
+}

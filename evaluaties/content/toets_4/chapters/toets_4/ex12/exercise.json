@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex12",
+  "title": "12. Kassa: pas bedrag aan",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Nieuw bedrag: 96",
+  "testsPath": "tests.json"
+}

@@ -1,0 +1,70 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "uur": 8.5
+    },
+    "stdout": "Perfect op tijd.",
+    "explanation": "Vroeger dan 8.5 is te vroeg, exact 8.5 is op tijd, later is te laat.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "uur",
+        "value": 8.5,
+        "message": "Vergelijk uur met === en 8.5."
+      }
+    ]
+  },
+  {
+    "label": "Scenario uur = 8",
+    "variables": {
+      "uur": 8
+    },
+    "stdout": "Je bent iets te vroeg.",
+    "explanation": "Vroeger dan 8.5 is te vroeg, exact 8.5 is op tijd, later is te laat.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "uur",
+        "value": 8.5,
+        "message": "Vergelijk uur met === en 8.5."
+      }
+    ]
+  },
+  {
+    "label": "Scenario uur = 9",
+    "variables": {
+      "uur": 9
+    },
+    "stdout": "Te laat.",
+    "explanation": "Vroeger dan 8.5 is te vroeg, exact 8.5 is op tijd, later is te laat.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "uur",
+        "value": 8.5,
+        "message": "Vergelijk uur met === en 8.5."
+      }
+    ]
+  },
+  {
+    "label": "Scenario uur = 8.25",
+    "variables": {
+      "uur": 8.25
+    },
+    "stdout": "Je bent iets te vroeg.",
+    "explanation": "Vroeger dan 8.5 is te vroeg, exact 8.5 is op tijd, later is te laat.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "uur",
+        "value": 8.5,
+        "message": "Vergelijk uur met === en 8.5."
+      }
+    ]
+  }
+]

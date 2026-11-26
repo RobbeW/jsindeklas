@@ -1,0 +1,70 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "punten": 12
+    },
+    "stdout": "Geslaagd.",
+    "explanation": "20 is maximum, vanaf 10 geslaagd, anders niet geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "punten",
+        "value": 20,
+        "message": "Vergelijk punten met === en 20."
+      }
+    ]
+  },
+  {
+    "label": "Scenario punten = 20",
+    "variables": {
+      "punten": 20
+    },
+    "stdout": "Maximum!",
+    "explanation": "20 is maximum, vanaf 10 geslaagd, anders niet geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "punten",
+        "value": 20,
+        "message": "Vergelijk punten met === en 20."
+      }
+    ]
+  },
+  {
+    "label": "Scenario punten = 10",
+    "variables": {
+      "punten": 10
+    },
+    "stdout": "Geslaagd.",
+    "explanation": "20 is maximum, vanaf 10 geslaagd, anders niet geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "punten",
+        "value": 20,
+        "message": "Vergelijk punten met === en 20."
+      }
+    ]
+  },
+  {
+    "label": "Scenario punten = 9",
+    "variables": {
+      "punten": 9
+    },
+    "stdout": "Niet geslaagd.",
+    "explanation": "20 is maximum, vanaf 10 geslaagd, anders niet geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "punten",
+        "value": 20,
+        "message": "Vergelijk punten met === en 20."
+      }
+    ]
+  }
+]

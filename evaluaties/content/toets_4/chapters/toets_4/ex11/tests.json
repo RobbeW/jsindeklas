@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "rekening": 1000,
+      "afhalen": 200
+    },
+    "stdout": "Geld over: 800",
+    "explanation": "Wie meer afhaalt dan er op de rekening staat, krijgt een melding; anders wordt het geld afgetrokken.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario rekening = 100, afhalen = 200",
+    "variables": {
+      "rekening": 100,
+      "afhalen": 200
+    },
+    "stdout": "Onvoldoende saldo.",
+    "explanation": "Wie meer afhaalt dan er op de rekening staat, krijgt een melding; anders wordt het geld afgetrokken.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario rekening = 200, afhalen = 200",
+    "variables": {
+      "rekening": 200,
+      "afhalen": 200
+    },
+    "stdout": "Geld over: 0",
+    "explanation": "Wie meer afhaalt dan er op de rekening staat, krijgt een melding; anders wordt het geld afgetrokken.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario rekening = 50, afhalen = 20",
+    "variables": {
+      "rekening": 50,
+      "afhalen": 20
+    },
+    "stdout": "Geld over: 30",
+    "explanation": "Wie meer afhaalt dan er op de rekening staat, krijgt een melding; anders wordt het geld afgetrokken.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

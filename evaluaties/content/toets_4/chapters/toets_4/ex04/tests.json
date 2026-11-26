@@ -1,0 +1,38 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "bedrag": 35
+    },
+    "stdout": "Verzendkosten betalen.",
+    "explanation": "Vanaf 40 euro (40 telt mee) is de verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 39",
+    "variables": {
+      "bedrag": 39
+    },
+    "stdout": "Verzendkosten betalen.",
+    "explanation": "Vanaf 40 euro (40 telt mee) is de verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 40",
+    "variables": {
+      "bedrag": 40
+    },
+    "stdout": "Gratis verzending.",
+    "explanation": "Vanaf 40 euro (40 telt mee) is de verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 41",
+    "variables": {
+      "bedrag": 41
+    },
+    "stdout": "Gratis verzending.",
+    "explanation": "Vanaf 40 euro (40 telt mee) is de verzending gratis.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "zakgeld": 10,
+      "afwas": true
+    },
+    "stdout": "Zakgeld: 12",
+    "explanation": "Met afwas komt er 2 euro bij; zonder afwas blijft het zakgeld gelijk.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario zakgeld = 10, afwas = false",
+    "variables": {
+      "zakgeld": 10,
+      "afwas": false
+    },
+    "stdout": "Zakgeld: 10",
+    "explanation": "Met afwas komt er 2 euro bij; zonder afwas blijft het zakgeld gelijk.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario zakgeld = 7, afwas = true",
+    "variables": {
+      "zakgeld": 7,
+      "afwas": true
+    },
+    "stdout": "Zakgeld: 9",
+    "explanation": "Met afwas komt er 2 euro bij; zonder afwas blijft het zakgeld gelijk.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario zakgeld = 0, afwas = false",
+    "variables": {
+      "zakgeld": 0,
+      "afwas": false
+    },
+    "stdout": "Zakgeld: 0",
+    "explanation": "Met afwas komt er 2 euro bij; zonder afwas blijft het zakgeld gelijk.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

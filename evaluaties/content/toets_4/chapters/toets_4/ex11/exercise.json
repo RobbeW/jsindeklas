@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex11",
+  "title": "11. Geld afhalen",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Geld over: 800",
+  "testsPath": "tests.json"
+}

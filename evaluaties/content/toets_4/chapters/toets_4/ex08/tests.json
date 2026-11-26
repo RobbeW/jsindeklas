@@ -1,0 +1,38 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "postcode": "9080"
+    },
+    "stdout": "Postcode 9080 is voor Lochristi.",
+    "explanation": "Elke opgegeven postcode heeft een eigen plaats; andere zijn onbekend.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario postcode = \"9000\"",
+    "variables": {
+      "postcode": "9000"
+    },
+    "stdout": "Postcode 9000 is voor Gent (stad).",
+    "explanation": "Elke opgegeven postcode heeft een eigen plaats; andere zijn onbekend.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario postcode = \"9940\"",
+    "variables": {
+      "postcode": "9940"
+    },
+    "stdout": "Postcode 9940 is voor Evergem.",
+    "explanation": "Elke opgegeven postcode heeft een eigen plaats; andere zijn onbekend.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario postcode = \"1000\"",
+    "variables": {
+      "postcode": "1000"
+    },
+    "stdout": "Onbekende postcode.",
+    "explanation": "Elke opgegeven postcode heeft een eigen plaats; andere zijn onbekend.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

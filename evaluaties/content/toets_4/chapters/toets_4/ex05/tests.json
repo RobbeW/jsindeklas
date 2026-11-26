@@ -1,0 +1,47 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "temp": 21
+    },
+    "stdout": "Aangenaam.",
+    "explanation": "Onder 15 is koud, van 15 tot onder 25 aangenaam, vanaf 25 warm.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario temp = 14",
+    "variables": {
+      "temp": 14
+    },
+    "stdout": "Koud.",
+    "explanation": "Onder 15 is koud, van 15 tot onder 25 aangenaam, vanaf 25 warm.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario temp = 15",
+    "variables": {
+      "temp": 15
+    },
+    "stdout": "Aangenaam.",
+    "explanation": "Onder 15 is koud, van 15 tot onder 25 aangenaam, vanaf 25 warm.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario temp = 24",
+    "variables": {
+      "temp": 24
+    },
+    "stdout": "Aangenaam.",
+    "explanation": "Onder 15 is koud, van 15 tot onder 25 aangenaam, vanaf 25 warm.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario temp = 25",
+    "variables": {
+      "temp": 25
+    },
+    "stdout": "Warm.",
+    "explanation": "Onder 15 is koud, van 15 tot onder 25 aangenaam, vanaf 25 warm.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

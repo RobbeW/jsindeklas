@@ -1,0 +1,52 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "lengte": 125,
+      "begeleider": false
+    },
+    "stdout": "Geen toegang.",
+    "explanation": "Vanaf 130 cm mag je altijd; kleiner mag alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 125, begeleider = true",
+    "variables": {
+      "lengte": 125,
+      "begeleider": true
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 130 cm mag je altijd; kleiner mag alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 129, begeleider = false",
+    "variables": {
+      "lengte": 129,
+      "begeleider": false
+    },
+    "stdout": "Geen toegang.",
+    "explanation": "Vanaf 130 cm mag je altijd; kleiner mag alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 130, begeleider = false",
+    "variables": {
+      "lengte": 130,
+      "begeleider": false
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 130 cm mag je altijd; kleiner mag alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario lengte = 140, begeleider = true",
+    "variables": {
+      "lengte": 140,
+      "begeleider": true
+    },
+    "stdout": "Toegang toegestaan.",
+    "explanation": "Vanaf 130 cm mag je altijd; kleiner mag alleen met begeleider.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

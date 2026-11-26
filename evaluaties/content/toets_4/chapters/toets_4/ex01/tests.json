@@ -1,0 +1,38 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "gewicht": 3
+    },
+    "stdout": "Geen extra kosten.",
+    "explanation": "Alleen meer dan 5 kg kost extra; precies 5 kg kost niets extra.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario gewicht = 5",
+    "variables": {
+      "gewicht": 5
+    },
+    "stdout": "Geen extra kosten.",
+    "explanation": "Alleen meer dan 5 kg kost extra; precies 5 kg kost niets extra.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario gewicht = 6",
+    "variables": {
+      "gewicht": 6
+    },
+    "stdout": "Extra kosten aangerekend.",
+    "explanation": "Alleen meer dan 5 kg kost extra; precies 5 kg kost niets extra.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario gewicht = 0",
+    "variables": {
+      "gewicht": 0
+    },
+    "stdout": "Geen extra kosten.",
+    "explanation": "Alleen meer dan 5 kg kost extra; precies 5 kg kost niets extra.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

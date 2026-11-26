@@ -1,0 +1,42 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "punten": 27,
+      "max": 40
+    },
+    "stdout": "Percentage: 67.5\nGeslaagd.",
+    "explanation": "Bereken eerst het percentage; vanaf 50 procent ben je geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 10, max = 20",
+    "variables": {
+      "punten": 10,
+      "max": 20
+    },
+    "stdout": "Percentage: 50\nGeslaagd.",
+    "explanation": "Bereken eerst het percentage; vanaf 50 procent ben je geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 9, max = 20",
+    "variables": {
+      "punten": 9,
+      "max": 20
+    },
+    "stdout": "Percentage: 45\nNiet geslaagd.",
+    "explanation": "Bereken eerst het percentage; vanaf 50 procent ben je geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 45, max = 50",
+    "variables": {
+      "punten": 45,
+      "max": 50
+    },
+    "stdout": "Percentage: 90\nGeslaagd.",
+    "explanation": "Bereken eerst het percentage; vanaf 50 procent ben je geslaagd.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

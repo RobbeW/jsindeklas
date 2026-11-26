@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex06",
+  "title": "6. Leeftijdscategorie",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Volwassene.",
+  "testsPath": "tests.json"
+}

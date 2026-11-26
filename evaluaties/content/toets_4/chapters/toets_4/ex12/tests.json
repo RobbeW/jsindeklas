@@ -1,0 +1,38 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "bedrag": 120
+    },
+    "stdout": "Nieuw bedrag: 96",
+    "explanation": "Vanaf 100 euro: 20% eraf (maal 0.8); anders 10% erbij (maal 1.1).",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 100",
+    "variables": {
+      "bedrag": 100
+    },
+    "stdout": "Nieuw bedrag: 80",
+    "explanation": "Vanaf 100 euro: 20% eraf (maal 0.8); anders 10% erbij (maal 1.1).",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 99",
+    "variables": {
+      "bedrag": 99
+    },
+    "stdout": "Nieuw bedrag: 108.9",
+    "explanation": "Vanaf 100 euro: 20% eraf (maal 0.8); anders 10% erbij (maal 1.1).",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 50",
+    "variables": {
+      "bedrag": 50
+    },
+    "stdout": "Nieuw bedrag: 55",
+    "explanation": "Vanaf 100 euro: 20% eraf (maal 0.8); anders 10% erbij (maal 1.1).",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

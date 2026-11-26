@@ -1,0 +1,38 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "bedrag": 80
+    },
+    "stdout": "Korting toegepast.",
+    "explanation": "Vanaf 75 euro (75 telt mee) verschijnt de zin; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 74",
+    "variables": {
+      "bedrag": 74
+    },
+    "stdout": "",
+    "explanation": "Vanaf 75 euro (75 telt mee) verschijnt de zin; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 75",
+    "variables": {
+      "bedrag": 75
+    },
+    "stdout": "Korting toegepast.",
+    "explanation": "Vanaf 75 euro (75 telt mee) verschijnt de zin; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario bedrag = 76",
+    "variables": {
+      "bedrag": 76
+    },
+    "stdout": "Korting toegepast.",
+    "explanation": "Vanaf 75 euro (75 telt mee) verschijnt de zin; daaronder verschijnt niets.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

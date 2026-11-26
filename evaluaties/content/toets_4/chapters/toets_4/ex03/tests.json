@@ -1,0 +1,70 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "suiker": 100
+    },
+    "stdout": "Precies juist.",
+    "explanation": "Alleen exact 100 is juist.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "suiker",
+        "value": 100,
+        "message": "Vergelijk suiker met === en 100 (drie isgelijktekens)."
+      }
+    ]
+  },
+  {
+    "label": "Scenario suiker = 99",
+    "variables": {
+      "suiker": 99
+    },
+    "stdout": "Niet helemaal goed.",
+    "explanation": "Alleen exact 100 is juist.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "suiker",
+        "value": 100,
+        "message": "Vergelijk suiker met === en 100 (drie isgelijktekens)."
+      }
+    ]
+  },
+  {
+    "label": "Scenario suiker = 101",
+    "variables": {
+      "suiker": 101
+    },
+    "stdout": "Niet helemaal goed.",
+    "explanation": "Alleen exact 100 is juist.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "suiker",
+        "value": 100,
+        "message": "Vergelijk suiker met === en 100 (drie isgelijktekens)."
+      }
+    ]
+  },
+  {
+    "label": "Scenario suiker = 0",
+    "variables": {
+      "suiker": 0
+    },
+    "stdout": "Niet helemaal goed.",
+    "explanation": "Alleen exact 100 is juist.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie.",
+    "codeChecks": [
+      {
+        "type": "strictEquality",
+        "variable": "suiker",
+        "value": 100,
+        "message": "Vergelijk suiker met === en 100 (drie isgelijktekens)."
+      }
+    ]
+  }
+]

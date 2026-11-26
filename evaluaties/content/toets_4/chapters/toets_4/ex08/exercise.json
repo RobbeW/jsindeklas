@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex08",
+  "title": "8. Postcode",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Postcode 9080 is voor Lochristi.",
+  "testsPath": "tests.json"
+}

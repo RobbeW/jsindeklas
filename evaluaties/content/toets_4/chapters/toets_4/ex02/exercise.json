@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex02",
+  "title": "2. Korting vanaf 75 euro",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Korting toegepast.",
+  "testsPath": "tests.json"
+}

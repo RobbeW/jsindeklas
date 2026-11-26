@@ -1,0 +1,52 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "punten": 37,
+      "max": 50
+    },
+    "stdout": "Beoordeling: B.",
+    "explanation": "Bereken het percentage en vergelijk met de grenzen 85, 70 en 50.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 85, max = 100",
+    "variables": {
+      "punten": 85,
+      "max": 100
+    },
+    "stdout": "Beoordeling: A.",
+    "explanation": "Bereken het percentage en vergelijk met de grenzen 85, 70 en 50.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 84, max = 100",
+    "variables": {
+      "punten": 84,
+      "max": 100
+    },
+    "stdout": "Beoordeling: B.",
+    "explanation": "Bereken het percentage en vergelijk met de grenzen 85, 70 en 50.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 35, max = 70",
+    "variables": {
+      "punten": 35,
+      "max": 70
+    },
+    "stdout": "Beoordeling: C.",
+    "explanation": "Bereken het percentage en vergelijk met de grenzen 85, 70 en 50.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario punten = 9, max = 20",
+    "variables": {
+      "punten": 9,
+      "max": 20
+    },
+    "stdout": "Beoordeling: D.",
+    "explanation": "Bereken het percentage en vergelijk met de grenzen 85, 70 en 50.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]

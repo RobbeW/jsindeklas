@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex13",
+  "title": "13. Geslaagd?",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Percentage: 67.5\nGeslaagd.",
+  "testsPath": "tests.json"
+}

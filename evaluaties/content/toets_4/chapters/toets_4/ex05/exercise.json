@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex05",
+  "title": "5. Weerbericht",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Aangenaam.",
+  "testsPath": "tests.json"
+}

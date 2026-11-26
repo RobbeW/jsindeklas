@@ -109,6 +109,25 @@
       "kind": "exam",
       "durationMinutes": 100,
       "contentRevision": "paasexamen-2026-v1"
+    },
+    {
+      "id": "toets_4",
+      "title": "Oefentoets Hoofdstuk 3: De Selectie",
+      "launchFile": "toets_4.html",
+      "contentRoot": "evaluaties/content/toets_4",
+      "chapterTitle": "Oefentoets Hoofdstuk 3: De Selectie",
+      "chapterId": "toets_4",
+      "exerciseCount": 15,
+      "testMode": true,
+      "testLabel": "toets-4-oefentoets-2026-11-26",
+      "revealExpectedOnFail": true,
+      "enableMenu": false,
+      "assignmentTextMode": "comment",
+      "contentCache": "no-store",
+      "kind": "exam",
+      "durationMinutes": 100,
+      "contentRevision": "toets-4-oefentoets-2026-11-26-v1",
+      "syntaxFeedbackLevel": "hint"
     }
   ]
 }

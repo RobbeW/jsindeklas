@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex03",
+  "title": "3. Precies 100 gram",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Precies juist.",
+  "testsPath": "tests.json"
+}

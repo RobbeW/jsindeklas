@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex01",
+  "title": "1. Extra kosten",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Geen extra kosten.",
+  "testsPath": "tests.json"
+}

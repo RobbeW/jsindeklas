@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex09",
+  "title": "9. Verbeterwerk",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Geslaagd.",
+  "testsPath": "tests.json"
+}

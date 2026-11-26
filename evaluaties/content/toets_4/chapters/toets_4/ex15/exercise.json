@@ -1,0 +1,8 @@
+{
+  "id": "toets_4-ex15",
+  "title": "15. Beoordeling via percentage",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Beoordeling: B.",
+  "testsPath": "tests.json"
+}

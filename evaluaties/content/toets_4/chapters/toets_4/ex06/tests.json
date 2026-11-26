@@ -1,0 +1,65 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "leeftijd": 35
+    },
+    "stdout": "Volwassene.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario leeftijd = 12",
+    "variables": {
+      "leeftijd": 12
+    },
+    "stdout": "Kind.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario leeftijd = 13",
+    "variables": {
+      "leeftijd": 13
+    },
+    "stdout": "Tiener.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario leeftijd = 19",
+    "variables": {
+      "leeftijd": 19
+    },
+    "stdout": "Tiener.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario leeftijd = 20",
+    "variables": {
+      "leeftijd": 20
+    },
+    "stdout": "Volwassene.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario leeftijd = 64",
+    "variables": {
+      "leeftijd": 64
+    },
+    "stdout": "Volwassene.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  },
+  {
+    "label": "Scenario leeftijd = 65",
+    "variables": {
+      "leeftijd": 65
+    },
+    "stdout": "Senior.",
+    "explanation": "Tot en met 12 kind, tot en met 19 tiener, tot en met 64 volwassene, daarna senior.",
+    "hint": "Controleer de voorwaarden en grenswaarden in je selectie."
+  }
+]
