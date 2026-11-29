@@ -4,6 +4,7 @@
 /grading/private/
 __pycache__/
 
+/eval_grading/
 # BEGIN AI IN DE KLAS LOCAL HARNESS
 /.harness/
 /HARNESS_START_HERE.md
@@ -13,6 +14,11 @@ __pycache__/
 /.codex/agents/explorer.toml
 /.codex/agents/builder.toml
 /.codex/agents/reviewer.toml
+/CLAUDE.md
+/CLAUDE.local.md
+/.claude/settings.local.json
+/.claude/agents/explorer.md
+/.claude/agents/builder.md
+/.claude/agents/reviewer.md
 /.venv/
 # END AI IN DE KLAS LOCAL HARNESS
-/eval_grading/
