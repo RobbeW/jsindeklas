@@ -127,6 +127,37 @@ body.split-workspace .output-tab[aria-selected="true"] {
   color: #fff;
 }
 
+/* Sliding indicator: the active fill moves to the selected tab (transform only, 260 ms). */
+body.split-workspace .output-tabs { position: relative; isolation: isolate; }
+body.split-workspace .output-tab { position: relative; }
+body.split-workspace .output-tab-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 100px;
+  border-radius: 10px;
+  background: var(--brand-purple);
+  transform-origin: left top;
+  pointer-events: none;
+  transition: transform var(--motion-medium, 260ms) var(--ease-standard, ease);
+}
+body.split-workspace .output-tabs.has-indicator .output-tab {
+  background: transparent;
+  transition: color var(--motion-medium, 260ms) var(--ease-standard, ease);
+}
+body.split-workspace .output-tabs.has-indicator .output-tab[aria-selected="true"] { background: transparent; }
+
+/* Reveal: new content fades in and rises 8 px. */
+.motion-reveal { animation: motion-reveal var(--motion-medium, 260ms) var(--ease-out, ease-out) both; }
+@keyframes motion-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes motion-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-reveal { animation-name: motion-fade; }
+  body.split-workspace .output-tab-indicator { transition: none; }
+}
+
 body.split-workspace :is(#console-panel, #canvas-panel, #feedback-panel) {
   display: flex;
   flex: 1 1 0;
@@ -180,6 +211,7 @@ body.split-workspace .zoom-btn {
 }
 body.dark.split-workspace .output-tab { background: #242031; color: #f8f7f3; border-color: #70647f; }
 body.dark.split-workspace .output-tab[aria-selected="true"] { background: var(--brand-purple); border-color: var(--brand-purple); }
+body.dark.split-workspace .output-tabs.has-indicator .output-tab { background: transparent; }
 body.dark.split-workspace :is(#splitter, .output-tab, #console-panel, #canvas-panel, #feedback-panel):focus-visible {
   outline-color: var(--brand-aqua);
 }
@@ -243,18 +275,29 @@ body.split-workspace #canvas-tab.has-canvas-output::after {
   vertical-align: middle;
 }
 
-body.split-workspace #canvas-tab.is-canvas-pulsing {
+/* Canvas-ready cue: a ring that fades in and out (opacity only). */
+body.split-workspace #canvas-tab::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 3px solid var(--canvas-pulse-color, var(--brand-purple));
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+body.split-workspace #canvas-tab.is-canvas-pulsing::after {
   animation: canvas-output-pulse var(--motion-slow, 520ms) var(--ease-out, ease-out) 2;
 }
 
 body.dark.split-workspace #canvas-tab { --canvas-pulse-color: var(--brand-aqua); }
 
 @keyframes canvas-output-pulse {
-  50% { box-shadow: 0 0 0 4px var(--canvas-pulse-color, var(--brand-purple)); }
+  50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body.split-workspace #canvas-tab.is-canvas-pulsing { animation: none; }
+  body.split-workspace #canvas-tab.is-canvas-pulsing::after { animation: none; }
 }
 
 body.split-workspace #feedback-panel { overflow: auto; padding: 1rem; min-width: 0; }

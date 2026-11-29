@@ -118,7 +118,6 @@ De live app gebruikt ook enkele externe of meegeleverde componenten:
 * CodeMirror 5: editorbibliotheek, geladen via jsDelivr CDN.
 * jsPDF: PDF-exportbibliotheek, geladen via jsDelivr CDN.
 * html2canvas: canvas/screenshotbibliotheek voor export, geladen via jsDelivr CDN.
-* Google Fonts / Roboto: extern lettertype in de HTML-pagina's.
 
 ## Vragen of feedback? Contacteer Robbe
 

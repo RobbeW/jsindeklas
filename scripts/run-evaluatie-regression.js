@@ -45,7 +45,7 @@ function createStaticServer(rootDir) {
     const relPath = decodeURIComponent(url.pathname).replace(/^\/+/, "") || "index.html";
     const filePath = path.resolve(rootDir, relPath);
 
-    const allowedFiles = new Set(["index.html", "platform.html", "workspace.css", "favicon.png", "rgbcolor.js", "library.js", "student-code.js", "syntax-feedback.js", "scenario-code.js", "vendor/acorn/acorn.js"]);
+    const allowedFiles = new Set(["index.html", "platform.html", "workspace.css", "launch.css", "launch.js", "favicon.png", "rgbcolor.js", "library.js", "student-code.js", "syntax-feedback.js", "scenario-code.js", "vendor/acorn/acorn.js"]);
     const allowed = allowedFiles.has(relPath) || /^evaluaties\/(?:[a-z0-9_]+\.html|launcher\.css|timed\.css|timed-attempt\.js|assessments\.json|content\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:json|js))$/.test(relPath) || /^content\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:json|js)$/.test(relPath);
     if (!allowed || !filePath.startsWith(rootDir + path.sep)) {
       res.writeHead(403);
@@ -600,7 +600,7 @@ async function checkTimedWorkspace(browser, baseUrl) {
     assert((await page.locator("#console-output").textContent()).includes("synthetische uitvoer"), "Console mist de uitvoer");
     assert(await page.evaluate(() => window.__getCanvasEvaluationData().trace.some(entry => entry.type === "moveForward")),
       "Canvas ontvangt geen tekenopdrachten terwijl de console actief is");
-    assert(await canvasTab.evaluate(tab => getComputedStyle(tab).animationName) === "canvas-output-pulse",
+    assert(await canvasTab.evaluate(tab => getComputedStyle(tab, "::after").animationName) === "canvas-output-pulse",
       "Canvasuitvoer laat het tabblad niet pulseren");
     const drawing = await turtleCanvas.evaluate(canvas => canvas.toDataURL());
     await consoleTab.focus();

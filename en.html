@@ -28,8 +28,8 @@
       --border: #E2DDEA;
       --good: #16834a;
       --neutral: #6d6677;
-      --radius-xl: 28px;
-      --radius-lg: 20px;
+      --radius-xl: 16px;
+      --radius-lg: 16px;
       --shadow-soft: 0 18px 55px rgba(32, 20, 54, 0.10);
       --shadow-card: 0 10px 30px rgba(32, 20, 54, 0.08);
       --max: 1180px;
@@ -71,6 +71,14 @@
     }
 
     .skip-link:focus { left: 12px; }
+
+    /* One visible focus ring for every interactive element (non-text contrast > 3:1). */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 3px solid var(--brand-dark);
+      outline-offset: 3px;
+    }
+
+    .site-footer :where(a, button):focus-visible { outline-color: #fff; }
 
     .site-header {
       position: sticky;
@@ -160,7 +168,6 @@
     .nav-links a:focus-visible {
       color: var(--brand);
       background: var(--brand-softer);
-      outline: none;
     }
 
     .nav-actions {
@@ -187,7 +194,6 @@
     .menu-button:focus-visible {
       border-color: rgba(82, 0, 255, 0.40);
       background: var(--brand-softer);
-      outline: none;
     }
 
     .menu-icon {
@@ -229,7 +235,6 @@
     .btn-primary:hover,
     .btn-primary:focus-visible {
       background: var(--brand-dark);
-      outline: none;
     }
 
     .btn-secondary {
@@ -242,7 +247,6 @@
     .btn-secondary:focus-visible {
       background: var(--brand-softer);
       border-color: rgba(82, 0, 255, 0.40);
-      outline: none;
     }
 
     .btn-small {
@@ -314,7 +318,7 @@
       z-index: 1;
       background: rgba(255, 255, 255, 0.10);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 22px;
+      border-radius: 16px;
       overflow: hidden;
       backdrop-filter: blur(12px);
     }
@@ -374,7 +378,7 @@
       flex: 1;
       min-height: 180px;
       border: 2px solid #ded5ef;
-      border-radius: 18px;
+      border-radius: 16px;
       background:
         linear-gradient(#eee9f8 1px, transparent 1px),
         linear-gradient(90deg, #eee9f8 1px, transparent 1px),
@@ -431,7 +435,7 @@
       bottom: 24px;
       max-width: 260px;
       padding: 16px;
-      border-radius: 20px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.95);
       color: var(--text);
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
@@ -602,7 +606,7 @@
 
     .stat {
       padding: 22px;
-      border-radius: 20px;
+      border-radius: 16px;
       background: #fff;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-card);
@@ -652,7 +656,7 @@
       margin-top: 18px;
       background: #17111f;
       color: #efe8ff;
-      border-radius: 18px;
+      border-radius: 16px;
       padding: 18px;
       overflow-x: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -817,7 +821,7 @@
       text-decoration: none;
       transition: transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 16px;
       background: #fff;
       padding: 18px;
       box-shadow: 0 10px 28px rgba(82, 0, 255, 0.08);
@@ -846,10 +850,9 @@
 
     .tree-node:hover,
     .tree-node:focus-visible {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       border-color: var(--brand);
       box-shadow: 0 18px 38px rgba(82, 0, 255, 0.14);
-      outline: none;
     }
 
     .tree-branches {
@@ -873,7 +876,7 @@
     .tree-branch {
       position: relative;
       border: 1.5px dashed rgba(82, 0, 255, 0.28);
-      border-radius: 24px;
+      border-radius: 16px;
       padding: 18px;
       background: linear-gradient(180deg, rgba(247, 243, 255, 0.92), rgba(255, 255, 255, 0.94));
     }
@@ -1020,7 +1023,6 @@
     .footer-links a:hover,
     .footer-links a:focus-visible {
       color: #fff;
-      outline: none;
     }
 
     @media (max-width: 1100px) {
@@ -1087,7 +1089,7 @@
         padding: 12px;
         border: 1px solid var(--border);
         background: #fff;
-        border-radius: 8px;
+        border-radius: 10px;
         box-shadow: var(--shadow-card);
       }
 
@@ -1157,17 +1159,13 @@
 
     }
 
+    /* Reduced motion: same timing, no movement; colour changes still fade. */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
 
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-      }
+      .btn:hover,
+      .tree-node:hover,
+      .tree-node:focus-visible { transform: none; }
     }
 
     h1, h2, h3, h4, h5, h6,
@@ -1194,19 +1192,19 @@
   border-radius: 999px;
   padding: 8px 10px;
   background: transparent;
-  color: var(--muted, var(--delphi-muted, #625b70));
+  color: var(--muted);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 900;
   cursor: pointer;
 }
 .language-toggle a.is-active {
-  background: var(--brand, var(--brand-purple, var(--delphi-blue, #5200FF)));
+  background: var(--brand);
   color: #fff;
   box-shadow: 0 10px 22px rgba(82, 0, 255, 0.20);
 }
 .language-toggle a:focus-visible {
-  outline: 3px solid rgba(61, 255, 208, 0.75);
+  outline: 3px solid var(--brand-dark);
   outline-offset: 2px;
 }
 </style>
@@ -1233,9 +1231,11 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://robbew.github.io/jsindeklas/en.html#webpage","url":"https://robbew.github.io/jsindeklas/en.html","name":"JavaScript in the Classroom","description":"JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.","inLanguage":"en","about":{"@id":"https://robbew.github.io/jsindeklas/#resource"},"mainEntity":{"@id":"https://robbew.github.io/jsindeklas/#resource"}},{"@type":"Person","@id":"https://robbew.github.io/aiindeklas/#robbe-wulgaert","name":"Robbe Wulgaert","url":"https://robbew.github.io/aiindeklas/"},{"@type":["WebApplication","LearningResource"],"@id":"https://robbew.github.io/jsindeklas/#resource","name":"JavaScript in the Classroom","description":"JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.","url":"https://robbew.github.io/jsindeklas/","creator":{"@id":"https://robbew.github.io/aiindeklas/#robbe-wulgaert"},"license":"https://robbew.github.io/jsindeklas/LICENSE.md","inLanguage":"en","teaches":["Selection and loops","Drawing patterns with turtle graphics"],"abstract":"Workspace: Exercise, editor and output on one screen; Output: Console, turtle and canvas; Export: PDF with code and output"}]}</script>
 <!-- /generated:seo-head -->
 <style id="seo-facts-styles">.seo-facts dl { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; } .seo-facts dl > div { min-width: 10rem; } .seo-facts dt { font-weight: 700; } .seo-facts dd { margin: 0; } .language-toggle a { text-decoration: none; }</style>
+  <link rel="stylesheet" href="launch.css?v=2">
 </head>
 
 <body>
+  <script src="launch.js?v=1"></script>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">

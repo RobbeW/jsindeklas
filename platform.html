@@ -14,7 +14,7 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="shortcut icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="evaluaties/timed.css">
-  <link rel="stylesheet" href="workspace.css">
+  <link rel="stylesheet" href="workspace.css?v=2">
   <title>JavaScript in de Klas</title>
   <!-- Externe bron: CodeMirror 5 -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.14/lib/codemirror.min.css">
@@ -143,6 +143,7 @@
 
       --card:#FFFFFF;
       --border:#E2DDEA;
+      --skeleton:#F1EDF8;
       --shadow:0 2px 12px rgba(82,0,255,0.08);
       --motion-fast:150ms;
       --motion-medium:260ms;
@@ -230,50 +231,66 @@
       width:min(460px, 100%);
       background:var(--card);
       border:1.5px solid rgba(82,0,255,0.18);
-      border-radius:24px;
+      border-radius:16px;
       box-shadow:0 22px 70px rgba(35,39,46,0.18);
       padding:1.6rem;
       text-align:center;
     }
 
-    .course-loading-mark{
-      width:82px;
-      height:82px;
-      margin:0 auto 1rem;
-      border-radius:50%;
-      display:grid;
-      place-items:center;
-      background:var(--brand-purple);
-      box-shadow:0 12px 35px rgba(82,0,255,0.25);
-      position:relative;
-      isolation:isolate;
+    .course-loading-dots{
+      display:inline-flex;
+      gap:4px;
+      vertical-align:middle;
+      margin-right:0.6rem;
     }
 
-    .course-loading-mark::before,
-    .course-loading-mark::after{
+    .course-loading-dots i{
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--brand-purple);
+      animation:loaderDotPulse 900ms var(--ease-standard) infinite;
+    }
+
+    .course-loading-dots i:nth-child(2){ animation-delay:120ms; }
+    .course-loading-dots i:nth-child(3){ animation-delay:240ms; }
+
+    .course-loading-skeleton{
+      display:grid;
+      justify-items:start;
+      gap:0.55rem;
+      margin-top:1.1rem;
+    }
+
+    .loader-skeleton{
+      position:relative;
+      display:block;
+      width:100%;
+      height:0.9rem;
+      overflow:hidden;
+      border-radius:10px;
+      background:var(--skeleton);
+    }
+
+    .loader-skeleton--title{ width:55%; height:1.15rem; }
+    .loader-skeleton--block{ height:4.2rem; }
+    .loader-skeleton--line{ width:78%; }
+
+    .loader-skeleton::after{
       content:"";
       position:absolute;
-      inset:9px;
-      border-radius:50%;
-      border:3px solid rgba(255,255,255,0.42);
-      border-top-color:#fff;
-      animation:courseSpin calc(var(--motion-slow) * 2) linear infinite;
-      z-index:-1;
+      inset:0;
+      background:linear-gradient(90deg, transparent, rgba(255,255,255,0.86), transparent);
+      transform:translateX(-100%);
+      animation:loaderShimmer 1200ms var(--ease-standard) infinite;
     }
 
-    .course-loading-mark::after{
-      inset:20px;
-      border-color:rgba(255,255,255,0.30);
-      border-bottom-color:#fff;
-      animation:courseSpin calc(var(--motion-slow) * 3) linear infinite reverse;
+    .course-loading.has-error .course-loading-dots i{
+      background:#a91d1d;
+      animation:none;
     }
 
-    .course-loading-symbol{
-      color:#fff;
-      font-size:1.55rem;
-      font-weight:900;
-      letter-spacing:0;
-    }
+    .course-loading.has-error .course-loading-skeleton{ display:none; }
 
     .course-loading h2{
       margin:0 0 0.45rem;
@@ -307,31 +324,39 @@
 
     .course-loading-bar{
       display:block;
-      width:12%;
+      width:100%;
       height:100%;
-      border-radius:inherit;
       background:linear-gradient(90deg, var(--brand-purple), var(--brand-aqua));
-      transition:width var(--motion-fast) var(--ease-standard);
-    }
-
-    .course-loading.has-error .course-loading-mark{
-      background:linear-gradient(135deg, #a91d1d, #ffb199);
+      transform:scaleX(0.12);
+      transform-origin:left center;
+      transition:transform var(--motion-fast) var(--ease-standard);
     }
 
     .course-loading.has-error .course-loading-bar{
       background:#a91d1d;
-      width:100% !important;
+      transform:none !important;
     }
 
-    @keyframes courseSpin{
-      to{ transform:rotate(360deg); }
+    @keyframes loaderDotPulse{
+      0%, 100%{ transform:scale(0.6); opacity:0.52; }
+      50%{ transform:scale(1); opacity:1; }
+    }
+
+    @keyframes loaderShimmer{
+      from{ transform:translateX(-100%); }
+      to{ transform:translateX(100%); }
+    }
+
+    @keyframes loaderPulse{
+      0%, 100%{ opacity:0.65; }
+      50%{ opacity:1; }
     }
 
     .editor-pane{
       flex:0 0 420px;
       min-width:0px;
       background:var(--panel);
-      border-radius:18px 0 0 18px;
+      border-radius:16px 0 0 16px;
       padding:1.2rem;
       box-sizing:border-box;
       overflow:auto;
@@ -341,7 +366,7 @@
       flex:1 1 0;
       min-width:0px;
       background:var(--panel);
-      border-radius:0 18px 18px 0;
+      border-radius:0 16px 16px 0;
       padding:1.2rem;
       box-sizing:border-box;
       overflow:auto;
@@ -356,7 +381,7 @@
 
     #code-editor{
       height:320px;
-      border-radius:8px;
+      border-radius:10px;
       overflow:hidden;
       border:1.5px solid var(--brand-purple);
       background:#fff;
@@ -366,7 +391,7 @@
       background:#161820;
       color:#fff;
       min-height:60px;
-      border-radius:8px;
+      border-radius:10px;
       padding:0.65rem 1rem;
       font-family:monospace;
       font-size:1em;
@@ -427,7 +452,7 @@
       background:var(--brand-purple);
       color:var(--brand-white);
       border:none;
-      border-radius:8px;
+      border-radius:10px;
       padding:0.7em 1.1em;
       font-size:1.02em;
       font-weight:bold;
@@ -519,24 +544,28 @@
     }
     .tour-highlight{
       position:fixed;
+      left:0;
+      top:0;
       border:3px solid var(--brand-purple);
       border-radius:10px;
       background:rgba(82,0,255,0.08);
       box-shadow:0 0 0 9999px rgba(18,15,28,0.20), 0 14px 40px rgba(82,0,255,0.22);
-      transition:left var(--motion-medium) var(--ease-standard), top var(--motion-medium) var(--ease-standard), width var(--motion-medium) var(--ease-standard), height var(--motion-medium) var(--ease-standard);
+      transition:transform var(--motion-medium) var(--ease-standard);
     }
     .tour-callout{
       position:fixed;
+      left:0;
+      top:0;
       pointer-events:auto;
       box-sizing:border-box;
       width:min(360px, calc(100vw - 24px));
       border:1px solid rgba(82,0,255,0.18);
-      border-radius:8px;
+      border-radius:10px;
       background:#fff;
       color:var(--ink);
       padding:0.9rem;
       box-shadow:0 18px 48px rgba(32,22,64,0.18);
-      transition:left var(--motion-medium) var(--ease-standard), top var(--motion-medium) var(--ease-standard);
+      transition:transform var(--motion-medium) var(--ease-standard);
     }
     .tour-callout h3{
       margin:0 0 0.35rem;
@@ -587,7 +616,7 @@
       cursor:col-resize;
       background:linear-gradient(to right, #eee 0%, #ddd 100%);
       z-index:10;
-      border-radius:7px;
+      border-radius:10px;
       height:100%;
     }
     .splitter.dragging{
@@ -615,7 +644,6 @@
       align-items:center;
       justify-content:center;
       cursor:pointer;
-      outline:none;
     }
     .zoom-btn:hover, .zoom-btn:focus{
       background:var(--brand-aqua);
@@ -761,7 +789,7 @@
     .swatch{
       width:110px;
       height:40px;
-      border-radius:8px;
+      border-radius:10px;
       border:1.2px solid #eee;
       margin-bottom:6px;
     }
@@ -780,7 +808,7 @@
     .course-menu{
       position:fixed;
       top:0;
-      right:-340px;
+      right:0;
       width:320px;
       height:100vh;
       background:var(--brand-purple);
@@ -790,10 +818,16 @@
       border-radius:16px 0 0 16px;
       display:flex;
       flex-direction:column;
-      transition:right var(--motion-medium) var(--ease-out);
+      transform:translateX(calc(100% + 24px));
+      visibility:hidden;
+      transition:transform var(--motion-medium) var(--ease-out), visibility 0s linear var(--motion-medium);
       max-width:95vw;
     }
-    .course-menu.open{ right:0; }
+    .course-menu.open{
+      transform:none;
+      visibility:visible;
+      transition:transform var(--motion-medium) var(--ease-out), visibility 0s;
+    }
 
     .menu-header{
       display:flex;
@@ -845,7 +879,7 @@
     .menu-chapter-item{
       margin:0.65em 0;
       padding:0.45em 0.5em 0.55em;
-      border-radius:8px;
+      border-radius:10px;
     }
     .menu-chapter-item.active{
       background:#fff2;
@@ -875,7 +909,7 @@
       color:#fff;
       background:rgba(255,255,255,0.08);
       border:1px solid rgba(255,255,255,0.10);
-      border-radius:7px;
+      border-radius:10px;
       cursor:pointer;
       display:grid;
       grid-template-columns:2.2em minmax(0,1fr);
@@ -890,7 +924,6 @@
     .menu-exercise-item:hover,
     .menu-exercise-item:focus-visible{
       background:rgba(255,255,255,0.18);
-      outline:none;
     }
     .menu-exercise-item.current{
       background:var(--brand-aqua);
@@ -979,7 +1012,7 @@
       background:var(--brand-purple);
       color:var(--brand-white);
       border:none;
-      border-radius:8px;
+      border-radius:10px;
       padding:0.7em 1.5em;
       font-size:1.07em;
       cursor:pointer;
@@ -1198,7 +1231,6 @@
       cursor:pointer;
       font-weight:800;
       color:var(--brand-purple);
-      outline:none;
     }
 
     .eval-all-cases summary{
@@ -1245,6 +1277,9 @@
     body.dark .course-loading-detail{
       color:#d8deea;
     }
+    body.dark .loader-skeleton{ background:#363c4a; }
+    body.dark .loader-skeleton::after{ background:linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent); }
+    body.dark .course-loading-dots i{ background:var(--brand-aqua); }
     body.dark .course-loading-track{
       background:#363c4a;
     }
@@ -1383,7 +1418,7 @@
         width:98vw !important;
         min-width:0 !important;
         padding:1rem 0.6rem !important;
-        border-radius:18px !important;
+        border-radius:16px !important;
         overflow:visible;
       }
       .splitter{ display:none !important; }
@@ -1419,7 +1454,7 @@
     .toolbar button{
       min-height:42px;
       border:0;
-      border-radius:8px;
+      border-radius:10px;
       padding:0.7em 1.1em;
       background:var(--brand-purple);
       color:#fff;
@@ -1435,7 +1470,6 @@
     .toolbar button:focus-visible{
       background:var(--brand-purple-dark);
       color:#fff;
-      outline:none;
     }
 
     .exercise-progress{
@@ -1511,19 +1545,19 @@
   border-radius: 999px;
   padding: 7px 10px;
   background: transparent;
-  color: var(--muted, #625b70);
+  color: var(--muted);
   font: inherit;
   font-size: 0.84rem;
   font-weight: 900;
   cursor: pointer;
 }
 .language-toggle button.is-active {
-  background: var(--brand, var(--brand-purple, var(--primary, #5200FF)));
+  background: var(--brand-purple);
   color: #fff;
   box-shadow: 0 10px 22px rgba(82, 0, 255, 0.20);
 }
 .language-toggle button:focus-visible {
-  outline: 3px solid rgba(61, 255, 208, 0.75);
+  outline: 3px solid var(--brand-purple-dark);
   outline-offset: 2px;
 }
 .header-actions .language-toggle,
@@ -1534,11 +1568,11 @@
 </style>
 <style id="platform-header-style">
 :root {
-  --platform-brand: #5200FF;
-  --platform-brand-dark: #3700B3;
-  --platform-aqua: #3DFFD0;
-  --platform-ink: #160033;
-  --platform-muted: #625b70;
+  --platform-brand: var(--brand-purple);
+  --platform-brand-dark: var(--brand-purple-dark);
+  --platform-aqua: var(--brand-aqua);
+  --platform-ink: var(--ink);
+  --platform-muted: var(--muted);
   --platform-line: rgba(82, 0, 255, 0.16);
   --platform-shadow: 0 10px 26px rgba(26, 34, 76, 0.06);
   --platform-strong-shadow: 0 16px 30px rgba(82, 0, 255, 0.22);
@@ -1794,7 +1828,6 @@ body > header.topbar.learning-header {
   color: var(--platform-brand-dark);
   transform: translateY(-1px);
   box-shadow: 0 14px 30px rgba(82, 0, 255, 0.12);
-  outline: none;
 }
 
 body.dark > header.topbar.learning-header,
@@ -1871,7 +1904,7 @@ html.dark .topbar.learning-header .opdracht span {
 h1, h2, h3, h4, h5, h6,
 label, button, table, th, td,
 .editor-label, .console-label, .canvas-label,
-.menu-title, .course-loading-symbol {
+.menu-title {
   letter-spacing: 0;
 }
 
@@ -1895,33 +1928,73 @@ label, button, table, th, td,
 .exercise-btn:hover,
 .exercise-btn:focus-visible {
   border-color: var(--brand-purple);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
 .exercise-btn:focus-visible {
-  outline: 3px solid rgba(61, 255, 208, 0.6);
+  outline: 3px solid var(--brand-purple-dark);
   outline-offset: 2px;
 }
 
+/* One visible focus ring for every interactive element (non-text contrast > 3:1). */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--brand-purple-dark);
+  outline-offset: 2px;
+}
+.course-menu :where(a, button, summary):focus-visible { outline-color: #fff; }
+.course-menu:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
+body.dark :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline-color: var(--brand-aqua); }
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 12px;
+  z-index: 6000;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--brand-purple);
+  color: #fff;
+  font-weight: 800;
+}
+.skip-link:focus { left: 12px; }
+
+.editor-hint {
+  margin-left: 0.6rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: none;
+}
+body.dark .editor-hint { color: #d8deea; }
+
+/* Reduced motion: same timing and order, fades only. No hover lifts, slides or spinning. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+  html { scroll-behavior: auto; }
+  :where(button, a, [role="tab"], summary):hover,
+  :where(button, a, [role="tab"], summary):focus-visible { transform: none !important; }
+  .course-loading-dots i,
+  .loader-skeleton::after { animation-name: loaderPulse; }
+  .loader-skeleton::after { transform: none; background: rgba(255, 255, 255, 0.25); }
+  .course-loading-bar { transition: none; }
+  .course-menu { transform: none; opacity: 0; transition: opacity var(--motion-medium) var(--ease-out), visibility 0s linear var(--motion-medium); }
+  .course-menu.open { opacity: 1; transition: opacity var(--motion-medium) var(--ease-out), visibility 0s; }
 }
 </style>
+  <link rel="stylesheet" href="launch.css?v=2">
 </head>
 
 <body class="split-workspace">
-  <div id="course-loading" class="course-loading" role="status" aria-live="polite" aria-busy="true">
+  <script src="launch.js?v=1" data-launch-lang-key="aiindeklas:index-language"></script>
+  <a class="skip-link" href="#main-layout">Spring naar de werkruimte</a>
+  <div id="course-loading" class="course-loading" role="status" aria-live="polite">
     <div class="course-loading-card">
-      <div class="course-loading-mark" aria-hidden="true">
-        <span class="course-loading-symbol">JS</span>
-      </div>
-      <h2>Oefeningen laden</h2>
+      <h2><span class="course-loading-dots" aria-hidden="true"><i></i><i></i><i></i></span>Oefeningen laden</h2>
       <p id="course-loading-message" class="course-loading-message">We bouwen de oefenboom op.</p>
+      <div class="course-loading-skeleton" aria-hidden="true">
+        <span class="loader-skeleton loader-skeleton--title"></span>
+        <span class="loader-skeleton loader-skeleton--block"></span>
+        <span class="loader-skeleton loader-skeleton--line"></span>
+      </div>
       <div class="course-loading-track" aria-hidden="true">
         <span id="course-loading-bar" class="course-loading-bar"></span>
       </div>
@@ -2074,11 +2147,11 @@ label, button, table, th, td,
     </nav>
   </div>
 
-  <main class="main-layout" id="main-layout">
+  <main class="main-layout" id="main-layout" tabindex="-1" aria-busy="true">
     <!-- Editor -->
     <section class="editor-pane" id="editor-pane">
       <section id="tour-intro" class="tour-intro" hidden></section>
-      <div class="editor-label">Code-editor</div>
+      <div class="editor-label">Code-editor <span class="editor-hint" id="editor-keyboard-hint">Esc en dan Tab verlaat de editor</span></div>
       <div id="code-editor"></div>
       <div class="editor-actions">
         <button id="run-code" class="brand-btn run-btn">Uitvoeren</button>
@@ -2421,7 +2494,7 @@ fillCircle(20);</code></pre>
     }
     if (barEl && Number.isFinite(progress)) {
       const clamped = Math.max(6, Math.min(100, progress));
-      barEl.style.width = `${clamped}%`;
+      barEl.style.transform = `scaleX(${clamped / 100})`;
     }
   }
 
@@ -2429,7 +2502,7 @@ fillCircle(20);</code></pre>
     const root = document.getElementById("course-loading");
     if (!root) return;
     root.classList.add("is-hidden");
-    root.setAttribute("aria-busy", "false");
+    document.getElementById("main-layout")?.setAttribute("aria-busy", "false");
   }
 
   function showCourseLoadingError(message, detail = ""){
@@ -2437,7 +2510,7 @@ fillCircle(20);</code></pre>
     if (!root) return;
     root.classList.add("has-error");
     root.classList.remove("is-hidden");
-    root.setAttribute("aria-busy", "false");
+    document.getElementById("main-layout")?.setAttribute("aria-busy", "false");
     setCourseLoadingStatus(message, detail, 100);
   }
 
@@ -3286,8 +3359,10 @@ document.addEventListener("visibilitychange", () => {
         const width = Math.min(window.innerWidth - left - 8, rect.width + margin * 2);
         const height = Math.min(window.innerHeight - top - 8, rect.height + margin * 2);
 
-        highlight.style.left = `${left}px`;
-        highlight.style.top = `${top}px`;
+        // Move with transform only; place the first step without a slide from the corner.
+        const firstPlacement = !highlight.dataset.placed;
+        if (firstPlacement) highlight.style.transition = callout.style.transition = "none";
+        highlight.style.transform = `translate(${left}px, ${top}px)`;
         highlight.style.width = `${Math.max(56, width)}px`;
         highlight.style.height = `${Math.max(40, height)}px`;
 
@@ -3317,8 +3392,12 @@ document.addEventListener("visibilitychange", () => {
         }
         preferredTop = Math.max(minTop, Math.min(preferredTop, maxTop));
 
-        callout.style.left = `${preferredLeft}px`;
-        callout.style.top = `${preferredTop}px`;
+        callout.style.transform = `translate(${preferredLeft}px, ${preferredTop}px)`;
+        if (firstPlacement) {
+          void highlight.offsetWidth;
+          highlight.style.transition = callout.style.transition = "";
+          highlight.dataset.placed = "1";
+        }
       }
 
       function renderStep(){
@@ -6280,6 +6359,7 @@ document.addEventListener("visibilitychange", () => {
 
       retainedFeedback.set(feedbackExerciseKey(), { result: evalResult, code: evaluatedCode });
       renderRetainedFeedback();
+      motionReveal(document.getElementById("feedback-panel"));
       const exercise = chapters[currentChapterIdx]?.exercises?.[currentExerciseIdx];
       const action = await openStructuredEvaluationModal(evalResult, exercise && exercise.title ? exercise.title : "");
 
@@ -6361,6 +6441,8 @@ document.addEventListener("visibilitychange", () => {
           opdrachtTextEl.textContent = "";
         }
       }
+
+      motionReveal(document.getElementById("opdracht"));
 
       const key = `jsprog-${currentChapterIdx}-${currentExerciseIdx}`;
       if (TIMED_REQUESTED) {
@@ -7286,6 +7368,34 @@ y += headerH + criteria.length * rowH + 20;
       });
     }
 
+    // Reveal (8 px, 260 ms). Latest wins: a request during a reveal runs once after it.
+    function motionReveal(el){
+      if (!el || !el.getClientRects().length) return;
+      if (el._revealTimer) { el._revealPending = true; return; }
+      el.classList.remove("motion-reveal");
+      void el.offsetWidth;
+      el.classList.add("motion-reveal");
+      el._revealTimer = setTimeout(() => {
+        el._revealTimer = 0;
+        el.classList.remove("motion-reveal");
+        if (el._revealPending) { el._revealPending = false; motionReveal(el); }
+      }, 300);
+    }
+
+    // Sliding indicator for the output tabs; re-measured without animation on resize.
+    function placeOutputIndicator(animate){
+      const indicator = document.querySelector("#output-tabs .output-tab-indicator");
+      const selected = document.querySelector('#output-tabs [role="tab"][aria-selected="true"]');
+      if (!indicator || !selected) return;
+      if (!animate) indicator.style.transition = "none";
+      indicator.style.height = `${selected.offsetHeight}px`;
+      indicator.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px) scaleX(${selected.offsetWidth / 100})`;
+      if (!animate) {
+        void indicator.offsetWidth;
+        indicator.style.transition = "";
+      }
+    }
+
     function selectOutputTab(selectedTab){
       for (const tab of document.querySelectorAll('#output-tabs [role="tab"]')) {
         const selected = tab === selectedTab;
@@ -7294,12 +7404,22 @@ y += headerH + criteria.length * rowH + 20;
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
       }
       if (selectedTab === canvasTab) clearCanvasOutputCue();
+      placeOutputIndicator(true);
     }
 
     function setupExerciseLayout(){
       const workspace = document.getElementById("main-layout");
       const splitter = document.getElementById("splitter");
       const tabs = [...document.querySelectorAll('#output-tabs [role="tab"]')];
+      const tabList = document.getElementById("output-tabs");
+      const indicator = document.createElement("span");
+      indicator.className = "output-tab-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      tabList.prepend(indicator);
+      tabList.classList.add("has-indicator");
+      placeOutputIndicator(false);
+      if (window.ResizeObserver) new ResizeObserver(() => placeOutputIndicator(false)).observe(tabList);
+      else window.addEventListener("resize", () => placeOutputIndicator(false));
       tabs.forEach((tab, index) => {
         tab.addEventListener("click", () => selectOutputTab(tab));
         tab.addEventListener("keydown", event => {
@@ -7405,9 +7525,18 @@ y += headerH + criteria.length * rowH + 20;
         fixedGutter:false,
         theme:"default",
         tabSize:2,
+        // Tab indents inside the editor; Esc releases focus so the next Tab leaves it.
+        extraKeys:{
+          Esc: cm => {
+            if (cm.listSelections().length > 1) cm.execCommand("singleSelection");
+            else cm.getInputField().blur();
+          }
+        },
         autofocus:!TIMED_REQUESTED,
         readOnly:TIMED_REQUESTED
       });
+
+      editor.getInputField?.()?.setAttribute("aria-describedby", "editor-keyboard-hint");
 
       editor.on("change", function(){
         if (loadingExercise) return;
@@ -7587,6 +7716,8 @@ y += headerH + criteria.length * rowH + 20;
   "Met de menutab open je Inhoud. Daar spring je naar hoofdstukken, oefeningen en deze inleiding.": "Use the menu tab to open Contents. There you jump to chapters, exercises and this introduction.",
   "Het vraagteken opent het formularium met JavaScript-, canvas- en turtlecommando's.": "The question mark opens the reference sheet with JavaScript, canvas and turtle commands.",
   "Oefeningen laden": "Loading exercises",
+  "Spring naar de werkruimte": "Skip to the workspace",
+  "Esc en dan Tab verlaat de editor": "Esc then Tab leaves the editor",
   "We bouwen de oefenboom op.": "Building the exercise tree.",
   "Catalogus openen...": "Opening catalogue...",
   "Bug gevonden? Contact: robbewulgaert.be/contact": "Found a bug? Contact: robbewulgaert.be/contact",
@@ -7712,10 +7843,10 @@ y += headerH + criteria.length * rowH + 20;
   let translationScheduled = false;
   let originalTitle = document.title;
   let originalDescription = null;
-  const normalize = (value) => String(value || "").replace(/s+/g, " ").trim();
+  const normalize = (value) => String(value || "").replace(/\s+/g, " ").trim();
   function preserveOuterWhitespace(original, translated) {
-    const start = String(original).match(/^s*/)?.[0] || "";
-    const end = String(original).match(/s*$/)?.[0] || "";
+    const start = String(original).match(/^\s*/)?.[0] || "";
+    const end = String(original).match(/\s*$/)?.[0] || "";
     return start + translated + end;
   }
   function translateKey(key) {

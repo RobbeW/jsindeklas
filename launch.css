@@ -1,0 +1,115 @@
+/* JavaScript in de Klas: launch mark (code braces). Robbe Wulgaert, AI in de Klas, robbewulgaert.be
+   Pattern and timing: brand_motion.md, "Motion patterns". Colours come from the page's own tokens
+   (--brand/--accent on the landing pages, --brand-purple/--brand-aqua on the platform and tools). */
+
+.jsik-launch {
+  --jsik-launch-bg: var(--brand, var(--brand-purple));
+  --jsik-launch-accent: var(--accent, var(--brand-aqua));
+  --jsik-launch-ease: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  color: #FFFFFF;
+  background:
+    radial-gradient(ellipse at 50% 33%, rgba(61, 255, 208, 0.16), transparent 64%),
+    var(--jsik-launch-bg);
+  transition: opacity 240ms var(--ease-standard, cubic-bezier(0.2, 0, 0, 1));
+}
+
+.jsik-launch.is-leaving { opacity: 0; }
+.jsik-launch.is-passthrough { pointer-events: none; }
+
+.jsik-launch__content {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.jsik-launch__mark {
+  display: block;
+  width: 7.5rem;
+  height: 5rem;
+  margin-bottom: 0.75rem;
+  overflow: visible;
+}
+
+.jsik-launch__mark > * {
+  transform-box: fill-box;
+  animation-duration: 380ms;
+  animation-timing-function: var(--jsik-launch-ease);
+  animation-fill-mode: both;
+}
+
+/* 1-2: the braces slide in from both sides. */
+.jsik-launch__brace {
+  fill: none;
+  stroke: #FFFFFF;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.jsik-launch__brace--open { animation-name: jsik-launch-from-left; animation-delay: 120ms; }
+.jsik-launch__brace--close { animation-name: jsik-launch-from-right; animation-delay: 250ms; }
+
+/* 3-4: two code lines grow from the left, like lines in the editor. */
+.jsik-launch__line {
+  fill: #FFFFFF;
+  transform-origin: left center;
+  animation-name: jsik-launch-grow;
+}
+.jsik-launch__line--1 { animation-delay: 380ms; }
+.jsik-launch__line--2 { fill: rgba(255, 255, 255, 0.72); animation-delay: 510ms; }
+
+/* 5: accent, the aqua text cursor pops in after the last line. */
+.jsik-launch__caret {
+  fill: var(--jsik-launch-accent);
+  transform-origin: center;
+  animation-name: jsik-launch-pop;
+  animation-duration: 400ms;
+  animation-delay: 640ms;
+}
+
+.jsik-launch__title,
+.jsik-launch__caption {
+  margin: 0;
+  animation: jsik-launch-rise var(--motion-slow, 520ms) 340ms var(--jsik-launch-ease) both;
+}
+
+.jsik-launch__title {
+  font-size: clamp(1.85rem, 6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.jsik-launch__caption {
+  color: var(--jsik-launch-accent);
+  font-weight: 700;
+  animation-delay: 460ms;
+}
+
+@keyframes jsik-launch-from-left { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes jsik-launch-from-right { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes jsik-launch-grow { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes jsik-launch-pop { 0% { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes jsik-launch-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes jsik-launch-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Reduced motion: same timing and order, fades only. */
+@media (prefers-reduced-motion: reduce) {
+  .jsik-launch__mark > *,
+  .jsik-launch__title,
+  .jsik-launch__caption {
+    animation-name: jsik-launch-fade !important;
+    animation-duration: 380ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .jsik-launch__mark > .jsik-launch__caret { animation-duration: 400ms !important; }
+  .jsik-launch__title,
+  .jsik-launch__caption { animation-duration: var(--motion-slow, 520ms) !important; }
+  .jsik-launch { transition-duration: 240ms !important; }
+}
