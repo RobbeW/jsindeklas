@@ -18,7 +18,12 @@
       "contentCache": "no-store",
       "kind": "test",
       "durationMinutes": 45,
-      "contentRevision": "toets-1-2025-11-24-v1"
+      "contentRevision": "toets-1-2025-11-24-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     },
     {
       "id": "toets_2",
@@ -36,7 +41,12 @@
       "contentCache": "no-store",
       "kind": "test",
       "durationMinutes": 45,
-      "contentRevision": "toets-2-2025-12-01-v1"
+      "contentRevision": "toets-2-2025-12-01-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     },
     {
       "id": "toets_3",
@@ -54,7 +64,12 @@
       "contentCache": "no-store",
       "kind": "test",
       "durationMinutes": 45,
-      "contentRevision": "toets-3-2026-01-09-v2"
+      "contentRevision": "toets-3-2026-01-09-v2",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     },
     {
       "id": "toets_3_inhaal",
@@ -72,7 +87,12 @@
       "contentCache": "no-store",
       "kind": "test",
       "durationMinutes": 45,
-      "contentRevision": "toets-3-inhaal-2026-01-09-v1"
+      "contentRevision": "toets-3-inhaal-2026-01-09-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     },
     {
       "id": "kerstexamen2025",
@@ -90,7 +110,12 @@
       "contentCache": "no-store",
       "kind": "exam",
       "durationMinutes": 100,
-      "contentRevision": "kerstexamen-2025-12-18-v1"
+      "contentRevision": "kerstexamen-2025-12-18-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     },
     {
       "id": "paasexamen2026",
@@ -108,7 +133,12 @@
       "contentCache": "no-store",
       "kind": "exam",
       "durationMinutes": 100,
-      "contentRevision": "paasexamen-2026-v1"
+      "contentRevision": "paasexamen-2026-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     },
     {
       "id": "toets_4",
@@ -127,7 +157,12 @@
       "kind": "exam",
       "durationMinutes": 100,
       "contentRevision": "toets-4-oefentoets-2026-11-26-v1",
-      "syntaxFeedbackLevel": "hint"
+      "syntaxFeedbackLevel": "hint",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": true,
+        "allowCompletedReset": true
+      }
     }
   ]
 }

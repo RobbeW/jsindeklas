@@ -434,6 +434,347 @@ async function checkLifecycle(browser, baseUrl) {
   console.log("[OK] tijdslimieten, herladen, tweede tabblad en vervallen");
 }
 
+// ---- Herstel en reset van opgeslagen pogingen (RESET A02-A25) ----
+
+const resetKey = assessment => `jsik-attempt:${assessment.id}:${assessment.contentRevision}`;
+
+// Installeert vóór de navigatie: optionele seed (eenmalig), schakelbare opslagfouten en optioneel geen Web Locks.
+async function installResetHooks(page, assessment, { seed = {}, fail = {}, noLocks = false } = {}) {
+  await page.addInitScript(({ key, seed, fail, noLocks }) => {
+    if (noLocks) Object.defineProperty(navigator, "locks", { value: undefined, configurable: true });
+    const marker = "__reset_seeded";
+    if (!sessionStorage.getItem(marker)) {
+      for (const [name, value] of Object.entries(seed)) localStorage.setItem(name, value);
+      sessionStorage.setItem(marker, "1");
+    }
+    const f = window.__fail = Object.assign({ set: null, get: null, remove: null, mismatchNext: false, mismatchOnce: false, writes: [] }, fail);
+    const proto = Storage.prototype;
+    const originalSet = proto.setItem, originalGet = proto.getItem, originalRemove = proto.removeItem;
+    proto.setItem = function (name, value) {
+      if (name !== key) return originalSet.call(this, name, value);
+      if (f.set) throw new DOMException("vol", f.set);
+      const result = originalSet.call(this, name, value);
+      try { f.writes.push(JSON.parse(value).attemptId); } catch (_) { /* geen poging */ }
+      if (f.mismatchNext) { f.mismatchNext = false; f.mismatchOnce = true; }
+      return result;
+    };
+    proto.getItem = function (name) {
+      if (name !== key) return originalGet.call(this, name);
+      if (f.get) throw new DOMException("geweigerd", f.get);
+      const value = originalGet.call(this, name);
+      if (f.mismatchOnce && value !== null) { f.mismatchOnce = false; return value + " "; }
+      return value;
+    };
+    proto.removeItem = function (name) {
+      if (name === key && f.remove === "noop") return;
+      return originalRemove.call(this, name);
+    };
+  }, { key: resetKey(assessment), seed, fail, noLocks });
+}
+
+// Opent de evaluatie rechtstreeks en wacht tot de start- of werkruimte is uitgewerkt.
+async function openResetPage(page, baseUrl, assessment, extra = "") {
+  await page.goto(`${baseUrl}/platform.html?assessment=${assessment.id}&assessmentTitle=${encodeURIComponent(assessment.title)}${extra}`);
+  await settleResetPage(page);
+}
+
+async function settleResetPage(page) {
+  await page.waitForFunction(() => {
+    try {
+      return !timedBusy && (document.getElementById("timed-ready-message").textContent.trim()
+        || (timedState && !document.getElementById("timed-start").open));
+    } catch (_) { return false; }
+  }, null, { timeout: 30000 });
+}
+
+async function fillStart(page) {
+  await page.getByLabel("Voornaam", { exact: true }).fill("Zoë");
+  await page.getByLabel("Achternaam", { exact: true }).fill("Van den Berg");
+  await page.getByLabel("Klas", { exact: true }).fill("2A");
+}
+
+async function startResetAttempt(page) {
+  await page.locator("#timed-start-button").waitFor({ state: "visible" });
+  await page.waitForFunction(() => !document.getElementById("timed-start-button").disabled);
+  await fillStart(page);
+  await page.locator("#timed-start-button").click();
+  await page.locator("#timed-start").waitFor({ state: "hidden", timeout: 30000 });
+}
+
+const storedValue = (page, key) => page.evaluate(key => localStorage.getItem(key), key);
+const textOf = (page, selector) => page.locator(selector).evaluate(el => el.textContent.trim());
+
+// Bevestigt de resetdialoog met JA! en wacht op de herlaadbeweging.
+async function confirmReset(page) {
+  await page.evaluate(() => { window.__noReload = true; });
+  await page.locator("#timed-reset-input").fill("JA!");
+  await page.locator("#timed-confirm-reset").click();
+  await page.waitForFunction(() => !window.__noReload, null, { timeout: 30000 });
+  await settleResetPage(page);
+}
+
+async function checkResetRecovery(browser, baseUrl) {
+  const formal = ASSESSMENTS.find(item => item.id === "toets_3");
+  const practice = ASSESSMENTS.find(item => item.id === "toets_4");
+  const keyOf = resetKey;
+  const M = page => page.evaluate(() => window.JSIKTimedAttempt.MESSAGES);
+  const attemptKeys = page => page.evaluate(() => Object.keys(localStorage).filter(name => name.startsWith("jsik-attempt:")));
+  const FORMAL_CORRUPT = "De opgeslagen evaluatie is beschadigd. Vraag hulp aan je leerkracht voordat je verdergaat.";
+
+  // A02 + A03 + A14 + A24: opslagquotum bij de start, daarna veilig opnieuw proberen.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice, { fail: { set: "QuotaExceededError" } });
+    await openResetPage(page, baseUrl, practice);
+    const messages = await M(page);
+    const key = keyOf(practice);
+    await page.waitForFunction(() => !document.getElementById("timed-start-button").disabled);
+    await fillStart(page);
+    await page.locator("#timed-start-button").click();
+    await page.waitForFunction(text => document.getElementById("timed-ready-message").textContent === text, messages.STORAGE_QUOTA_EXCEEDED);
+    assert(await page.locator("#timed-retry").isVisible(), "A02: opnieuw proberen ontbreekt bij quotumfout");
+    assert(!await page.locator("#timed-recover").isVisible(), "A24: wisknop getoond zonder opgeslagen poging");
+    assert(await storedValue(page, key) === null && await page.locator("#timed-start").evaluate(el => el.open), "A14: poging of werkruimte ondanks quotumfout");
+    const pending = await page.evaluate(() => timedPendingAttempt.attemptId);
+    await page.locator("#timed-retry").click();
+    await page.waitForFunction(() => !document.getElementById("timed-retry").disabled);
+    assert(!await page.locator("#timed-recover").isVisible() && await storedValue(page, key) === null, "A24: blijvende fout toont een destructieve optie");
+    await page.evaluate(() => { window.__fail.set = null; });
+    await page.locator("#timed-retry").click();
+    await page.locator("#timed-start").waitFor({ state: "hidden", timeout: 30000 });
+    const stored = JSON.parse(await storedValue(page, key));
+    assert((await attemptKeys(page)).length === 1 && stored.attemptId === pending, "A03: opnieuw proberen maakte een tweede poging");
+  });
+  console.log("[OK] opslagquotum bij start: diagnose, geen wisknop, één poging na opnieuw proberen");
+
+  // A04: schrijven lukt maar de controle mislukt -> bestaande poging hervatten.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, formal, { fail: { mismatchNext: true } });
+    await openResetPage(page, baseUrl, formal);
+    await startResetAttempt(page);
+    const { writes, stored } = await page.evaluate(key => ({ writes: window.__fail.writes, stored: JSON.parse(localStorage.getItem(key)).attemptId }), keyOf(formal));
+    assert(new Set(writes).size === 1 && writes[0] === stored, `A04: tweede poging na mislukte controle (${writes.join(",")})`);
+  });
+  console.log("[OK] mislukte schrijfcontrole hervat de opgeslagen poging");
+
+  // A05 + A16: beschadigde oefentoets wissen, rest blijft byte-identiek.
+  const unrelated = { [`jsik-attempt:${formal.id}:${formal.contentRevision}`]: '{"andere":"poging"}', "jsprog-saved-x": "data:image/jpeg;base64,AAA=", "zz-other": "  waarde ✓ " };
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice, { seed: { [keyOf(practice)]: "{kapot", ...unrelated } });
+    await openResetPage(page, baseUrl, practice);
+    const messages = await M(page);
+    assert((await textOf(page, "#timed-ready-message")).includes(messages.CORRUPTED_STORAGE), "A05: beschadigingsmelding ontbreekt");
+    assert(await page.locator("#timed-recover").isVisible() && await page.locator("#timed-start-button").isDisabled(), "A05: wisknop of geblokkeerde start ontbreekt");
+    await page.locator("#timed-recover").click();
+    await page.locator("#timed-reset-dialog[open]").waitFor({ state: "visible" });
+    assert(await page.locator("#timed-confirm-reset").isDisabled(), "A05: bevestigen zonder tekst");
+    await page.locator("#timed-reset-input").fill("ja");
+    assert(await page.locator("#timed-confirm-reset").isDisabled(), "A05: 'ja' volstaat als bevestiging");
+    await confirmReset(page);
+    assert(await storedValue(page, keyOf(practice)) === null, "A05: beschadigde poging niet gewist");
+    assert(await page.locator("#timed-start").evaluate(el => el.open) && !await page.locator("#timed-start-button").isDisabled(), "A05: startscherm niet hersteld");
+    for (const [name, value] of Object.entries(unrelated)) assert(await storedValue(page, name) === value, `A16: sleutel ${name} gewijzigd`);
+  });
+  console.log("[OK] beschadigde oefentoets wissen laat andere sleutels ongemoeid");
+
+  // A06: beschadigde formele evaluatie -> geen studentenherstel, ook niet via handlers.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, formal, { seed: { [keyOf(formal)]: "{kapot" } });
+    await openResetPage(page, baseUrl, formal);
+    assert(await textOf(page, "#timed-ready-message") === FORMAL_CORRUPT, "A06: formele beschadigingsmelding klopt niet");
+    assert(!await page.locator("#timed-recover").isVisible() && await page.locator("#timed-start-button").isDisabled(), "A06: wisknop zichtbaar of start mogelijk");
+    await page.evaluate(() => {
+      openTimedReset();
+      document.getElementById("timed-reset-input").value = "JA!";
+      document.getElementById("timed-reset-form").dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+    assert(await storedValue(page, keyOf(formal)) === "{kapot" && !await page.locator("#timed-reset-dialog").evaluate(el => el.open), "A06: handler wiste of opende dialoog");
+  });
+  console.log("[OK] beschadigde formele evaluatie blijft voor leerlingen onwisbaar");
+
+  // A07 + A10: actieve oefentoets, annuleren verandert niets, herstarten geeft verse poging.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice);
+    await openResetPage(page, baseUrl, practice);
+    await startResetAttempt(page);
+    const key = keyOf(practice);
+    const before = await storedValue(page, key);
+    assert(await page.locator("#timed-restart-attempt").isVisible(), "A07: herstartknop ontbreekt in oefentoets");
+    await page.locator("#timed-restart-attempt").click();
+    await page.locator("#timed-reset-input").fill("JA");
+    await page.locator("#timed-reset-cancel").click();
+    assert(!await page.locator("#timed-reset-dialog").evaluate(el => el.open), "A10: dialoog blijft open na annuleren");
+    assert(await page.evaluate(() => document.activeElement.id) === "timed-restart-attempt", "A10: focus keert niet terug naar de knop");
+    assert(await storedValue(page, key) === before, "A10: annuleren wijzigde de poging");
+    await page.locator("#timed-restart-attempt").click();
+    await confirmReset(page);
+    assert(await storedValue(page, key) === null, "A07: poging niet gewist");
+    await startResetAttempt(page);
+    assert(await textOf(page, "#timed-clock-value") === `${practice.durationMinutes}:00`, "A07: klok start niet opnieuw");
+    assert(JSON.parse(await storedValue(page, key)).attemptId !== JSON.parse(before).attemptId, "A07: zelfde attemptId na herstart");
+  });
+  console.log("[OK] oefentoets herstarten en annuleren");
+
+  // A08: actieve formele evaluatie -> geen knop en handlers weigeren.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, formal);
+    await openResetPage(page, baseUrl, formal);
+    await startResetAttempt(page);
+    const key = keyOf(formal);
+    const before = await storedValue(page, key);
+    assert(!await page.locator("#timed-restart-attempt").isVisible() && !await page.locator("#timed-reset").isVisible(), "A08: resetknop zichtbaar bij actieve formele poging");
+    await page.evaluate(() => {
+      openTimedReset();
+      document.getElementById("timed-reset-input").value = "JA!";
+      document.getElementById("timed-reset-form").dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+    assert(await storedValue(page, key) === before, "A08: actieve formele poging gewijzigd");
+  });
+  console.log("[OK] actieve formele poging kan niet gewist worden");
+
+  // A09: afgeronde poging kan bij beide gewist worden.
+  for (const assessment of [formal, practice]) {
+    await withSyntheticPage(browser, baseUrl, async page => {
+      await installResetHooks(page, assessment);
+      await openResetPage(page, baseUrl, assessment);
+      await startResetAttempt(page);
+      await page.locator("#timed-submit").click();
+      await page.locator("#timed-review[open]").waitFor({ state: "visible" });
+      await page.locator("#timed-confirm-submit").click();
+      await page.locator("#timed-complete[open]").waitFor({ state: "visible" });
+      assert(await page.locator("#timed-reset").isVisible(), `A09: ${assessment.id} mist 'opnieuw afleggen' na afronden`);
+      await page.locator("#timed-reset").click();
+      await confirmReset(page);
+      assert(await storedValue(page, keyOf(assessment)) === null, `A09: ${assessment.id} niet gewist`);
+    });
+  }
+  console.log("[OK] afgeronde poging opnieuw afleggen (toets_3 en toets_4)");
+
+  // A12 + A15: vergrendeling weg tijdens bevestigen, en verwijdering die niet slaagt.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice);
+    await openResetPage(page, baseUrl, practice);
+    await startResetAttempt(page);
+    const key = keyOf(practice);
+    const before = await storedValue(page, key);
+    await page.locator("#timed-restart-attempt").click();
+    await page.evaluate(() => { timedStore.release(); window.__noReload = true; });
+    await page.locator("#timed-reset-input").fill("JA!");
+    await page.locator("#timed-confirm-reset").click();
+    const messages = await M(page);
+    const shown = await textOf(page, "#timed-reset-message");
+    assert(shown === messages.LOCK_INACTIVE, `A12: onverwachte melding bij verloren vergrendeling: "${shown}"`);
+    assert(await page.evaluate(() => window.__noReload === true) && await storedValue(page, key) === before, "A12: herladen of gewist ondanks verloren vergrendeling");
+  });
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice);
+    await openResetPage(page, baseUrl, practice);
+    await startResetAttempt(page);
+    const key = keyOf(practice);
+    await page.locator("#timed-restart-attempt").click();
+    await page.evaluate(() => { window.__fail.remove = "noop"; window.__noReload = true; });
+    await page.locator("#timed-reset-input").fill("JA!");
+    await page.locator("#timed-confirm-reset").click();
+    const messages = await M(page);
+    await page.waitForFunction(text => document.getElementById("timed-reset-message").textContent === text, messages.DELETE_VERIFICATION_FAILED);
+    assert(await page.evaluate(() => window.__noReload === true) && await storedValue(page, key) !== null, "A15: herladen of vals succes bij mislukte verwijdering");
+  });
+  console.log("[OK] verloren vergrendeling en mislukte verwijdering wissen niets");
+
+  // A13: opslag geweigerd -> duidelijke melding zonder reset-lus.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice, { seed: { "zz-other": "x" }, fail: { get: "SecurityError" } });
+    await openResetPage(page, baseUrl, practice);
+    const messages = await M(page);
+    assert(await textOf(page, "#timed-ready-message") === messages.STORAGE_ACCESS_DENIED, "A13: melding voor geweigerde opslag ontbreekt");
+    assert(await page.locator("#timed-retry").isVisible() && !await page.locator("#timed-recover").isVisible(), "A13: knoppen kloppen niet");
+    await page.evaluate(() => { window.__noReload = true; });
+    await page.locator("#timed-retry").click();
+    await page.waitForFunction(() => !document.getElementById("timed-retry").disabled);
+    assert(await page.evaluate(() => window.__noReload === true && localStorage.getItem("zz-other") === "x"), "A13: opnieuw proberen herlaadde of wiste");
+    assert(!await page.locator("#timed-recover").isVisible() && await textOf(page, "#timed-ready-message") === messages.STORAGE_ACCESS_DENIED, "A13: toestand na opnieuw proberen onjuist");
+  });
+  console.log("[OK] geweigerde opslag toont een melding zonder reset");
+
+  // A20 + A19: ongeldig beleid, URL-parameters en ontbrekend beleid.
+  const routeManifest = (page, id, edit) => page.route("**/evaluaties/assessments.json", route => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(EVAL_DIR, "assessments.json"), "utf8"));
+    edit(manifest.assessments.find(item => item.id === id));
+    return route.fulfill({ json: manifest });
+  });
+  for (const invalid of [{ allowActiveReset: "yes" }, { allowIets: true }]) {
+    await withSyntheticPage(browser, baseUrl, async page => {
+      await routeManifest(page, practice.id, item => { item.resetPolicy = invalid; });
+      await installResetHooks(page, practice);
+      await page.goto(`${baseUrl}/platform.html?assessment=${practice.id}&assessmentTitle=${encodeURIComponent(practice.title)}`);
+      await page.waitForFunction(() => window.JSIK_LAST_COURSE_LOAD_ERROR);
+      assert((await page.evaluate(() => window.JSIK_LAST_COURSE_LOAD_ERROR)).includes("instellingen zijn ongeldig"), "A20: ongeldig beleid niet gemeld");
+      assert(!await page.locator("#timed-start").evaluate(el => el.open) && (await attemptKeys(page)).length === 0, "A20: start mogelijk met ongeldig beleid");
+    });
+  }
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, formal);
+    await openResetPage(page, baseUrl, formal, "&allowActiveReset=1&resetPolicy=1");
+    await startResetAttempt(page);
+    assert(!await page.locator("#timed-restart-attempt").isVisible() && await page.evaluate(() => timedPolicy.allowActiveReset === false), "A20: URL-parameters wijzigen het beleid");
+  });
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await routeManifest(page, formal.id, item => { delete item.resetPolicy; });
+    await installResetHooks(page, formal);
+    await openResetPage(page, baseUrl, formal);
+    await startResetAttempt(page);
+    assert(!await page.locator("#timed-restart-attempt").isVisible(), "A19: herstart zichtbaar zonder beleid");
+    await page.locator("#timed-submit").click();
+    await page.locator("#timed-confirm-submit").click();
+    await page.locator("#timed-complete[open]").waitFor({ state: "visible" });
+    await page.locator("#timed-reset").click();
+    await confirmReset(page);
+    assert(await storedValue(page, keyOf(formal)) === null, "A19: afgeronde reset werkt niet zonder beleid");
+  });
+  console.log("[OK] beleid: ongeldig geweigerd, URL zonder invloed, ontbrekend beleid ongewijzigd");
+
+  // A21: opslagfout tijdens een actieve poging behoudt het werk in het geheugen.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, practice);
+    await openResetPage(page, baseUrl, practice);
+    await startResetAttempt(page);
+    await page.evaluate(() => { window.__fail.set = "QuotaExceededError"; editor.setValue("niet opgeslagen werk"); });
+    await page.locator(".exercise-btn").nth(1).click();
+    const messages = await M(page);
+    const status = await textOf(page, "#timed-save-status");
+    assert(status.includes("Opslaan is niet gelukt.") && status.includes(messages.STORAGE_QUOTA_EXCEEDED), `A21: diagnose ontbreekt ("${status}")`);
+    assert(await page.evaluate(() => editor.getValue()) === "niet opgeslagen werk", "A21: editorinhoud verloren");
+  });
+  console.log("[OK] opslagfout tijdens actieve poging toont diagnose en behoudt werk");
+
+  // A22: dubbel indienen van het startformulier maakt één poging.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, formal);
+    await openResetPage(page, baseUrl, formal);
+    await page.waitForFunction(() => !document.getElementById("timed-start-button").disabled);
+    await fillStart(page);
+    await page.evaluate(() => {
+      const form = document.getElementById("timed-start-form");
+      form.requestSubmit();
+      form.requestSubmit();
+    });
+    await page.locator("#timed-start").waitFor({ state: "hidden", timeout: 30000 });
+    const writes = await page.evaluate(() => window.__fail.writes);
+    assert(new Set(writes).size === 1 && (await attemptKeys(page)).length === 1, `A22: dubbele poging (${writes.join(",")})`);
+  });
+  console.log("[OK] dubbel klikken op start geeft één poging");
+
+  // A25: zonder Web Locks API geen schrijfacties.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await installResetHooks(page, formal, { noLocks: true });
+    await openResetPage(page, baseUrl, formal);
+    const messages = await M(page);
+    assert(await textOf(page, "#timed-ready-message") === messages.LOCK_API_UNAVAILABLE, "A25: melding zonder vergrendeling ontbreekt");
+    assert(!await page.locator("#timed-retry").isVisible() && await page.locator("#timed-start-button").isDisabled(), "A25: opnieuw proberen of start beschikbaar");
+    assert((await attemptKeys(page)).length === 0 && (await page.evaluate(() => window.__fail.writes)).length === 0, "A25: er is toch opgeslagen");
+  });
+  console.log("[OK] ontbrekende Web Locks API geeft een specifieke melding zonder schrijfacties");
+}
+
 async function checkPracticeMode(browser, baseUrl) {
   await withSyntheticPage(browser, baseUrl, async page => {
     await page.goto(`${baseUrl}/platform.html`);
@@ -806,6 +1147,7 @@ async function main() {
     await checkPracticeQuota(browser, baseUrl);
     await checkTimedWorkspace(browser, baseUrl);
     await checkLifecycle(browser, baseUrl);
+    await checkResetRecovery(browser, baseUrl);
     for (const assessment of ASSESSMENTS) {
       const cap = assessment.kind === "exam" ? 100 : 45;
       if (!Number.isInteger(assessment.durationMinutes) || assessment.durationMinutes <= 0 || assessment.durationMinutes > cap) throw new Error(`Ongeldige duur voor ${assessment.id}`);

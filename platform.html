@@ -2028,6 +2028,7 @@ body.dark .editor-hint { color: #d8deea; }
       </div>
       <button type="button" id="timed-submit" class="timed-button timed-button-primary">Indienen (PDF)</button>
       <button type="button" id="timed-restart" class="timed-button">Deze oefening herstarten</button>
+      <button type="button" id="timed-restart-attempt" class="timed-button" hidden>Oefentoets opnieuw starten</button>
       <button type="button" id="timed-reload-prompt" class="timed-button" hidden>Opdrachttekst opnieuw laden</button>
       <span id="timed-save-status" role="status"></span>
     </div>
@@ -2059,6 +2060,7 @@ body.dark .editor-hint { color: #d8deea; }
         <div class="timed-actions">
           <button type="submit" id="timed-start-button" class="timed-button timed-button-primary" disabled>Start evaluatie</button>
           <button type="button" id="timed-retry" class="timed-button" hidden>Opnieuw proberen</button>
+          <button type="button" id="timed-recover" class="timed-button" hidden>Opgeslagen poging wissen</button>
         </div>
       </form>
     </div>
@@ -2119,9 +2121,9 @@ body.dark .editor-hint { color: #d8deea; }
   <dialog id="timed-reset-dialog" class="timed-dialog" aria-labelledby="timed-reset-title">
     <div class="timed-card">
       <h2 id="timed-reset-title">Ben je zeker?</h2>
-      <p>Al je opgeslagen code en resultaten van deze evaluatie worden gewist. Dit kan je niet ongedaan maken. Download eerst je PDF als je die nog nodig hebt.</p>
+      <p id="timed-reset-warning">Alle opgeslagen antwoorden, resultaten en tijdsregistraties van deze evaluatie worden gewist. Dit kan je niet ongedaan maken.</p>
       <form id="timed-reset-form" class="timed-form">
-        <label for="timed-reset-input">Typ <strong>JA!</strong> om te bevestigen</label>
+        <label for="timed-reset-input">Typ <strong>JA!</strong> om te bevestigen.</label>
         <input id="timed-reset-input" name="confirm" type="text" maxlength="10" autocomplete="off" spellcheck="false">
         <p id="timed-reset-message" role="status"></p>
         <div class="timed-actions">
@@ -3644,6 +3646,12 @@ document.addEventListener("visibilitychange", () => {
     let timedLastWarning = null;
     let timedDownloadUrl = "";
     let timedDownloadBytes = null;
+    let timedPolicy = null;
+    // Eén bewerking tegelijk: start, opnieuw proberen, herstel en reset.
+    let timedBusy = false;
+    // Poging die nog niet is opgeslagen; behoudt hetzelfde attemptId bij elke nieuwe poging.
+    let timedPendingAttempt = null;
+    let timedResetTrigger = null;
 
     // Safe Exam Browser op macOS blokkeert blob:-downloads ("URL blocked").
     // Mac-gebruikers krijgen daarom een data:-download, Windows en de rest een blob:-download.
@@ -3674,6 +3682,8 @@ document.addEventListener("visibilitychange", () => {
         throw new Error("De inhoud van deze evaluatie is niet juist ingesteld.");
       }
       timedAssessment = config;
+      // Beleid komt enkel uit het manifest, nooit uit de URL.
+      timedPolicy = window.JSIKTimedAttempt.resolvePolicy(config);
       COURSE_CONTENT_ROOT = window.JSIK_CONTENT_ROOT = config.contentRoot;
       COURSE_FETCH_CACHE = window.JSIK_COURSE_FETCH_CACHE = "no-store";
       TEST_MODE = window.JSIK_TEST_MODE = true;
@@ -3697,11 +3707,50 @@ document.addEventListener("visibilitychange", () => {
       return Boolean(timedState && !timedState.final && Date.now() < timedState.deadline);
     }
 
+    // Eén plek voor foutmeldingen: reden -> Nederlandse tekst.
+    function timedReasonMessage(reason){
+      const api = window.JSIKTimedAttempt;
+      if (reason === api.REASONS.CORRUPTED_STORAGE) {
+        if (api.resetPermission(timedPolicy, "corrupted", null).ok) {
+          return `${api.MESSAGES[reason]} Je kan ze wissen met de knop “Opgeslagen poging wissen”.`;
+        }
+        return "De opgeslagen evaluatie is beschadigd. Vraag hulp aan je leerkracht voordat je verdergaat.";
+      }
+      return api.MESSAGES[reason] || api.MESSAGES[api.REASONS.STORAGE_UNAVAILABLE];
+    }
+
+    // Centrale controle voor elke resetknop en elke resethandler.
+    function timedResetAllowed(){
+      return Boolean(timedStore && timedStore.isActive()
+        && window.JSIKTimedAttempt.resetPermission(timedPolicy, timedStore.status, timedState).ok);
+    }
+
+    // Juiste melding bij een geweigerde reset: verloren vergrendeling of geen toestemming.
+    function timedResetDeniedMessage(){
+      const REASONS = window.JSIKTimedAttempt.REASONS;
+      return timedReasonMessage(timedStore && !timedStore.isActive() ? REASONS.LOCK_INACTIVE : REASONS.RESET_NOT_ALLOWED);
+    }
+
+    function updateTimedResetButtons(){
+      const allowed = timedResetAllowed();
+      document.getElementById("timed-restart-attempt").hidden = !(timedPolicy.allowActiveReset && allowed && timedState && !timedState.final);
+      document.getElementById("timed-reset").hidden = !(allowed && timedState?.final);
+      document.getElementById("timed-recover").hidden = !(allowed && timedStore.status === "corrupted");
+    }
+
+    function setTimedBusy(busy){
+      timedBusy = busy;
+      for (const id of ["timed-retry", "timed-recover", "timed-restart-attempt", "timed-reset"]) {
+        document.getElementById(id).disabled = busy;
+      }
+    }
+
     function saveTimedState(nextState){
       timedState = nextState;
-      timedSaveFailed = !timedStore.commit(timedState);
+      const result = timedStore.commitResult(timedState);
+      timedSaveFailed = !result.ok;
       document.getElementById("timed-save-status").textContent = timedSaveFailed
-        ? "Opslaan is niet gelukt. Laat dit tabblad open en vraag hulp aan je leerkracht."
+        ? `Opslaan is niet gelukt. ${timedReasonMessage(result.reason)} Laat dit tabblad open.`
         : "";
       return !timedSaveFailed;
     }
@@ -3760,6 +3809,7 @@ document.addEventListener("visibilitychange", () => {
         showTimedCompletion(false);
         return;
       }
+      updateTimedResetButtons();
       updateTimedClock();
       if (timedState.final) return;
       editor.setOption("readOnly", false);
@@ -3784,18 +3834,42 @@ document.addEventListener("visibilitychange", () => {
       });
     }
 
+    // Geeft "ready" terug als een nieuwe poging gestart kan worden.
     async function prepareTimedStart(retryPdf = false){
+      if (timedBusy) return null;
       const message = document.getElementById("timed-ready-message");
       const button = document.getElementById("timed-start-button");
       const retry = document.getElementById("timed-retry");
-      retry.disabled = true;
+      const recover = document.getElementById("timed-recover");
+      setTimedBusy(true);
       button.disabled = true;
+      recover.hidden = true;
       try {
+        // Een verloren vergrendeling kan enkel hersteld worden door opnieuw te openen.
+        if (timedStore && !timedStore.isActive()) {
+          timedStore.release();
+          timedStore = null;
+          timedState = null;
+        }
         if (!timedStore) {
           timedStore = await window.JSIKTimedAttempt.open(timedAssessment);
-          timedState = timedStore.state;
+        } else {
+          // Opslag kan intussen hersteld of aangevuld zijn: opnieuw inlezen.
+          const inspected = timedStore.inspect();
+          if (!inspected.ok) {
+            message.textContent = timedReasonMessage(inspected.reason);
+            retry.hidden = false;
+            return null;
+          }
+        }
+        timedState = timedStore.state;
+        if (timedStore.status === "corrupted") {
+          message.textContent = timedReasonMessage(window.JSIKTimedAttempt.REASONS.CORRUPTED_STORAGE);
+          retry.hidden = false;
+          return null;
         }
         if (timedState) {
+          timedPendingAttempt = null;
           const previous = timedState;
           timedState = { ...previous, syntaxFeedbackLevel: previous.syntaxFeedbackLevel ?? window.JSIKSyntaxFeedback.resolveLevel(timedAssessment) };
           const sanitized = { ...timedState };
@@ -3803,7 +3877,7 @@ document.addEventListener("visibilitychange", () => {
           if (sanitized.final) sanitized.final = { ...sanitized.final, records: sanitized.final.records.map(record => sanitizeTimedRecord(record, sanitized.final.syntaxFeedbackLevel)) };
           if (JSON.stringify(sanitized) !== JSON.stringify(previous)) saveTimedState(sanitized);
           beginTimedWorkspace();
-          return;
+          return null;
         }
         if (!timedPdfReady() && retryPdf) await retryTimedPdfLibrary();
         if (!timedPdfReady()) {
@@ -3812,11 +3886,56 @@ document.addEventListener("visibilitychange", () => {
         message.textContent = "De oefeningen en PDF-export zijn klaar.";
         button.disabled = false;
         retry.hidden = true;
+        return "ready";
       } catch (error) {
         message.textContent = error.message;
-        retry.hidden = false;
+        retry.hidden = error.reason === window.JSIKTimedAttempt.REASONS.LOCK_API_UNAVAILABLE;
+        return null;
       } finally {
-        retry.disabled = false;
+        setTimedBusy(false);
+        // Herstelknop pas tonen na het vrijgeven van de busy-status.
+        if (timedStore) updateTimedResetButtons();
+      }
+    }
+
+    // Slaat de (eventueel eerder mislukte) poging op en start de werkruimte.
+    async function commitTimedAttempt(){
+      if (timedBusy || timedState || !timedStore || !timedPendingAttempt || !timedPdfReady()) return;
+      const message = document.getElementById("timed-ready-message");
+      const button = document.getElementById("timed-start-button");
+      const retry = document.getElementById("timed-retry");
+      const REASONS = window.JSIKTimedAttempt.REASONS;
+      setTimedBusy(true);
+      button.disabled = true;
+      try {
+        // De poging is nog nooit opgeslagen: tijden pas nu vastleggen.
+        const startedAt = Date.now();
+        timedPendingAttempt.startedAt = startedAt;
+        timedPendingAttempt.deadline = startedAt + timedAssessment.durationMinutes * 60000;
+        const result = timedStore.commitResult(timedPendingAttempt);
+        if (result.ok) {
+          timedState = timedPendingAttempt;
+          timedPendingAttempt = null;
+          beginTimedWorkspace();
+          return;
+        }
+        message.textContent = timedReasonMessage(result.reason);
+        retry.hidden = result.reason === REASONS.LOCK_API_UNAVAILABLE;
+        if (result.reason === REASONS.WRITE_VERIFICATION_FAILED || result.reason === REASONS.INVALID_STATE) {
+          // Een geldige opgeslagen poging hervatten, nooit overschrijven.
+          const inspected = timedStore.inspect();
+          if (inspected.ok && inspected.status === "valid") {
+            timedState = timedStore.state;
+            timedPendingAttempt = null;
+            beginTimedWorkspace();
+            return;
+          }
+        }
+        if (timedStore.status === "corrupted") retry.hidden = false;
+        else button.disabled = false;
+      } finally {
+        setTimedBusy(false);
+        updateTimedResetButtons();
       }
     }
 
@@ -3828,7 +3947,13 @@ document.addEventListener("visibilitychange", () => {
       const start = document.getElementById("timed-start");
       start.addEventListener("cancel", event => event.preventDefault());
       start.showModal();
-      document.getElementById("timed-retry").onclick = () => prepareTimedStart(true);
+      document.getElementById("timed-retry").onclick = async () => {
+        const ready = await prepareTimedStart(true);
+        // Nog niets opgeslagen en een poging wacht: meteen opslaan (geen dubbele poging).
+        if (ready === "ready" && timedStore?.isActive() && timedPendingAttempt) await commitTimedAttempt();
+      };
+      document.getElementById("timed-recover").onclick = event => openTimedReset(event.currentTarget);
+      document.getElementById("timed-restart-attempt").onclick = event => openTimedReset(event.currentTarget);
       document.getElementById("timed-start-form").onsubmit = event => {
         event.preventDefault();
         const firstName = document.getElementById("timed-first-name").value.trim();
@@ -3839,21 +3964,17 @@ document.addEventListener("visibilitychange", () => {
           message.textContent = "Vul je voornaam, achternaam en klas in.";
           return;
         }
-        if (timedState || !timedStore || !timedPdfReady()) return;
+        if (timedBusy || timedState || !timedStore || timedStore.status === "corrupted" || !timedPdfReady()) return;
         const startedAt = Date.now();
-        const attempt = {
-          attemptId: crypto.randomUUID(),
+        // Zelfde attemptId behouden bij een nieuwe poging.
+        timedPendingAttempt = {
+          attemptId: timedPendingAttempt?.attemptId || crypto.randomUUID(),
           firstName, lastName, name: `${firstName} ${lastName}`, className, startedAt,
           deadline: startedAt + timedAssessment.durationMinutes * 60000,
           syntaxFeedbackLevel: window.JSIKSyntaxFeedback.resolveLevel(timedAssessment),
           drafts: {}, runs: {}, final: null,
         };
-        if (!timedStore.commit(attempt)) {
-          message.textContent = "Je poging kon niet worden opgeslagen. Probeer opnieuw of vraag hulp.";
-          return;
-        }
-        timedState = attempt;
-        beginTimedWorkspace();
+        commitTimedAttempt();
       };
       document.getElementById("timed-submit").onclick = openTimedReview;
       document.getElementById("timed-nudge-submit").onclick = openTimedReview;
@@ -3863,11 +3984,16 @@ document.addEventListener("visibilitychange", () => {
       };
       document.getElementById("timed-confirm-submit").onclick = () => finalizeTimedAssessment("manual");
       document.getElementById("timed-download").onclick = () => downloadTimedPdf(true);
-      document.getElementById("timed-reset").onclick = openTimedReset;
+      document.getElementById("timed-reset").onclick = event => openTimedReset(event.currentTarget);
       document.getElementById("timed-reset-cancel").onclick = () => {
         document.getElementById("timed-reset-dialog").close();
-        document.getElementById("timed-reset").focus();
       };
+      // Focus terug naar de knop die de dialoog opende (ook na Esc).
+      document.getElementById("timed-reset-dialog").addEventListener("close", () => {
+        const trigger = timedResetTrigger;
+        timedResetTrigger = null;
+        if (trigger && trigger.isConnected && !trigger.hidden) trigger.focus();
+      });
       document.getElementById("timed-reset-input").oninput = event => {
         document.getElementById("timed-confirm-reset").disabled = event.target.value.trim() !== "JA!";
       };
@@ -3999,6 +4125,7 @@ document.addEventListener("visibilitychange", () => {
       title.textContent = timedState.final.reason === "expiry" ? "Tijd is om" : "Evaluatie afgerond";
       document.getElementById("timed-interrupted").hidden = !timedState.final.records.some(record => record.interrupted);
       document.getElementById("timed-saved-note").hidden = timedSaveFailed;
+      updateTimedResetButtons();
       complete.showModal();
       title.focus();
       if (autoDownload) downloadTimedPdf(false);
@@ -4007,36 +4134,63 @@ document.addEventListener("visibilitychange", () => {
         : "";
     }
 
-    function openTimedReset(){
-      if (!timedState?.final) return;
+    function openTimedReset(trigger){
+      if (timedBusy) return;
+      if (!timedResetAllowed()) {
+        document.getElementById("timed-announcement").textContent = timedResetDeniedMessage();
+        updateTimedResetButtons();
+        return;
+      }
       const dialog = document.getElementById("timed-reset-dialog");
       const input = document.getElementById("timed-reset-input");
+      timedResetTrigger = trigger instanceof Element ? trigger : null;
       input.value = "";
       document.getElementById("timed-confirm-reset").disabled = true;
       document.getElementById("timed-reset-message").textContent = "";
+      document.getElementById("timed-reset-warning").textContent =
+        "Alle opgeslagen antwoorden, resultaten en tijdsregistraties van deze evaluatie worden gewist. Dit kan je niet ongedaan maken."
+        + (timedState?.final ? " Download eerst je PDF als je die nog nodig hebt." : "");
       dialog.showModal();
       input.focus();
     }
 
     function resetTimedAttempt(event){
       event.preventDefault();
+      if (timedBusy) return;
       const message = document.getElementById("timed-reset-message");
-      if (!timedState?.final) return;
+      const confirm = document.getElementById("timed-confirm-reset");
       if (document.getElementById("timed-reset-input").value.trim() !== "JA!") {
         message.textContent = "Typ JA! om je evaluatie te wissen.";
         return;
       }
-      if (!timedStore?.clear()) {
-        message.textContent = "Wissen is niet gelukt. Vraag hulp aan je leerkracht.";
+      // Ook hier opnieuw controleren: verborgen knoppen volstaan niet.
+      if (!timedResetAllowed()) {
+        message.textContent = timedResetDeniedMessage();
         return;
       }
-      timedState = null;
-      timedSaveFailed = false;
-      if (timedDownloadUrl) URL.revokeObjectURL(timedDownloadUrl);
-      timedDownloadUrl = "";
-      timedDownloadBytes = null;
-      timedStore.release();
-      window.location.reload();
+      setTimedBusy(true);
+      confirm.disabled = true;
+      try {
+        const options = timedState?.attemptId ? { expectedAttemptId: timedState.attemptId } : {};
+        const result = timedStore.resetResult(timedPolicy, options);
+        if (!result.ok) {
+          message.textContent = timedReasonMessage(result.reason);
+          return;
+        }
+        clearInterval(timedClockInterval);
+        document.getElementById("timed-nudge").hidden = true;
+        if (timedDownloadUrl) URL.revokeObjectURL(timedDownloadUrl);
+        timedDownloadUrl = "";
+        timedDownloadBytes = null;
+        timedPendingAttempt = null;
+        timedState = null;
+        timedSaveFailed = false;
+        timedStore.release();
+        window.location.reload();
+      } finally {
+        setTimedBusy(false);
+        confirm.disabled = document.getElementById("timed-reset-input").value.trim() !== "JA!";
+      }
     }
 
     function timedPdfFilename(attempt){
