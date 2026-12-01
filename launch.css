@@ -73,23 +73,13 @@
   animation-delay: 640ms;
 }
 
-.jsik-launch__title,
-.jsik-launch__caption {
+.jsik-launch__title {
   margin: 0;
   animation: jsik-launch-rise var(--motion-slow, 520ms) 340ms var(--jsik-launch-ease) both;
-}
-
-.jsik-launch__title {
   font-size: clamp(1.85rem, 6vw, 2.6rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
-}
-
-.jsik-launch__caption {
-  color: var(--jsik-launch-accent);
-  font-weight: 700;
-  animation-delay: 460ms;
 }
 
 @keyframes jsik-launch-from-left { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
@@ -102,14 +92,12 @@
 /* Reduced motion: same timing and order, fades only. */
 @media (prefers-reduced-motion: reduce) {
   .jsik-launch__mark > *,
-  .jsik-launch__title,
-  .jsik-launch__caption {
+  .jsik-launch__title {
     animation-name: jsik-launch-fade !important;
     animation-duration: 380ms !important;
     animation-iteration-count: 1 !important;
   }
   .jsik-launch__mark > .jsik-launch__caret { animation-duration: 400ms !important; }
-  .jsik-launch__title,
-  .jsik-launch__caption { animation-duration: var(--motion-slow, 520ms) !important; }
+  .jsik-launch__title { animation-duration: var(--motion-slow, 520ms) !important; }
   .jsik-launch { transition-duration: 240ms !important; }
 }

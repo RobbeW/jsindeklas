@@ -6,7 +6,7 @@
  * Any key, pointer press, drag or drop skips it at once. It never delays loading or input:
  * the page keeps parsing and loading behind it.
  *
- * Optional attributes on the script tag: data-launch-title, data-launch-caption,
+ * Optional attributes on the script tag: data-launch-title,
  * data-launch-lang-key (localStorage key of a runtime NL/EN choice).
  */
 (function () {
@@ -45,8 +45,6 @@
   var english = /^en\b/i.test(language);
   var title = (script && script.getAttribute("data-launch-title")) ||
     (english ? "JavaScript in the Classroom" : "JavaScript in de Klas");
-  var caption = (script && script.getAttribute("data-launch-caption")) ||
-    (english ? "Write, run and test code" : "Code schrijven, uitvoeren en testen");
 
   var panel = doc.createElement("div");
   panel.className = "jsik-launch";
@@ -61,10 +59,8 @@
         '<rect class="jsik-launch__caret" x="70" y="42" width="5" height="15" rx="2.5"/>' +
       '</svg>' +
       '<p class="jsik-launch__title"></p>' +
-      '<p class="jsik-launch__caption"></p>' +
     '</div>';
   panel.querySelector(".jsik-launch__title").textContent = title;
-  panel.querySelector(".jsik-launch__caption").textContent = caption;
   body.appendChild(panel);
 
   // Keep everything behind the panel inert, including elements the parser adds later.
