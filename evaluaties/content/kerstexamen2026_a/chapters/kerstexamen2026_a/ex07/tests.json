@@ -5,7 +5,8 @@
       "prijs": 12,
       "studentenkaart": true
     },
-    "stdout": "Te betalen: 9 euro."
+    "stdout": "Te betalen: 9 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "prijs": 12,
       "studentenkaart": false
     },
-    "stdout": "Te betalen: 14 euro."
+    "stdout": "Te betalen: 14 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "prijs": 16,
       "studentenkaart": true
     },
-    "stdout": "Te betalen: 12 euro."
+    "stdout": "Te betalen: 12 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "prijs": 16,
       "studentenkaart": false
     },
-    "stdout": "Te betalen: 18 euro."
+    "stdout": "Te betalen: 18 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 4",
@@ -37,6 +41,7 @@
       "prijs": 20,
       "studentenkaart": true
     },
-    "stdout": "Te betalen: 15 euro."
+    "stdout": "Te betalen: 15 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   }
 ]

@@ -1,11 +1,12 @@
 // Gegeven:
-// In een game heeft Sara 1250 punten.
+// Een vierkant terras heeft een zijde van 7 m.
 //
 // Gevraagd:
-// Vanaf 1000 punten krijgt ze een badge. Print dan: Badge ontgrendeld!
-// Heeft ze minder punten, dan print je niets.
+// Bereken de oppervlakte van het terras.
+// Vanaf 36 m² is er plaats voor een loungeset. Print dan: Plaats voor een loungeset.
+// Is het terras kleiner, dan print je niets.
 
 // Laat deze variabelen staan.
-var punten = 1250;
+var zijde = 7;
 
 // Schrijf hieronder je code.

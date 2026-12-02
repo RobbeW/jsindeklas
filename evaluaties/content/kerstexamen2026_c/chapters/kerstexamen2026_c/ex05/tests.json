@@ -5,7 +5,8 @@
       "totaal": 60,
       "kortingscode": true
     },
-    "stdout": "Totaal: 51 euro."
+    "stdout": "Totaal: 51 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "totaal": 60,
       "kortingscode": false
     },
-    "stdout": "Totaal: 64 euro."
+    "stdout": "Totaal: 64 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "totaal": 40,
       "kortingscode": true
     },
-    "stdout": "Totaal: 34 euro."
+    "stdout": "Totaal: 34 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "totaal": 40,
       "kortingscode": false
     },
-    "stdout": "Totaal: 44 euro."
+    "stdout": "Totaal: 44 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 4",
@@ -37,6 +41,7 @@
       "totaal": 20,
       "kortingscode": true
     },
-    "stdout": "Totaal: 17 euro."
+    "stdout": "Totaal: 17 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   }
 ]

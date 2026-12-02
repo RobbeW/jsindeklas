@@ -4,48 +4,55 @@
     "variables": {
       "wind": 45
     },
-    "stdout": "Krachtige wind."
+    "stdout": "Krachtige wind.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
       "wind": 19
     },
-    "stdout": "Zwakke wind."
+    "stdout": "Zwakke wind.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
       "wind": 20
     },
-    "stdout": "Matige wind."
+    "stdout": "Matige wind.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
       "wind": 38
     },
-    "stdout": "Matige wind."
+    "stdout": "Matige wind.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
       "wind": 39
     },
-    "stdout": "Krachtige wind."
+    "stdout": "Krachtige wind.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 5",
     "variables": {
       "wind": 61
     },
-    "stdout": "Krachtige wind."
+    "stdout": "Krachtige wind.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 6",
     "variables": {
       "wind": 62
     },
-    "stdout": "Storm."
+    "stdout": "Storm.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   }
 ]

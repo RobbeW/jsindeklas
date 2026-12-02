@@ -5,7 +5,8 @@
       "personen": 6,
       "maximum": 8
     },
-    "stdout": "Er kan nog iemand bij."
+    "stdout": "Er kan nog iemand bij.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "personen": 8,
       "maximum": 8
     },
-    "stdout": "De lift is vol."
+    "stdout": "De lift is vol.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "personen": 9,
       "maximum": 8
     },
-    "stdout": "Te veel personen!"
+    "stdout": "Te veel personen!",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "personen": 7,
       "maximum": 8
     },
-    "stdout": "Er kan nog iemand bij."
+    "stdout": "Er kan nog iemand bij.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 4",
@@ -37,7 +41,8 @@
       "personen": 4,
       "maximum": 4
     },
-    "stdout": "De lift is vol."
+    "stdout": "De lift is vol.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 5",
@@ -45,6 +50,7 @@
       "personen": 5,
       "maximum": 4
     },
-    "stdout": "Te veel personen!"
+    "stdout": "Te veel personen!",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   }
 ]

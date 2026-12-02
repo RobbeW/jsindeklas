@@ -5,7 +5,8 @@
       "leeftijd": 14,
       "toestemming": true
     },
-    "stdout": "Je mag klimmen met begeleiding."
+    "stdout": "Je mag klimmen met begeleiding.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "leeftijd": 14,
       "toestemming": false
     },
-    "stdout": "Je mag niet klimmen."
+    "stdout": "Je mag niet klimmen.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "leeftijd": 16,
       "toestemming": false
     },
-    "stdout": "Je mag alleen klimmen."
+    "stdout": "Je mag alleen klimmen.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "leeftijd": 15,
       "toestemming": true
     },
-    "stdout": "Je mag klimmen met begeleiding."
+    "stdout": "Je mag klimmen met begeleiding.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 4",
@@ -37,7 +41,8 @@
       "leeftijd": 15,
       "toestemming": false
     },
-    "stdout": "Je mag niet klimmen."
+    "stdout": "Je mag niet klimmen.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 5",
@@ -45,6 +50,7 @@
       "leeftijd": 17,
       "toestemming": true
     },
-    "stdout": "Je mag alleen klimmen."
+    "stdout": "Je mag alleen klimmen.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   }
 ]

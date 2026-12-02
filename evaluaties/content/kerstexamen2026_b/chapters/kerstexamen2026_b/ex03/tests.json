@@ -2,36 +2,41 @@
   {
     "label": "Gegeven situatie",
     "variables": {
-      "punten": 1250
+      "zijde": 7
     },
-    "stdout": "Badge ontgrendeld!"
+    "stdout": "Plaats voor een loungeset.",
+    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
-      "punten": 999
+      "zijde": 6
     },
-    "stdout": ""
+    "stdout": "Plaats voor een loungeset.",
+    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
-      "punten": 1000
+      "zijde": 5.9
     },
-    "stdout": "Badge ontgrendeld!"
+    "stdout": "",
+    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
-      "punten": 1001
+      "zijde": 5
     },
-    "stdout": "Badge ontgrendeld!"
+    "stdout": "",
+    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
-      "punten": 0
+      "zijde": 8
     },
-    "stdout": ""
+    "stdout": "Plaats voor een loungeset.",
+    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
   }
 ]

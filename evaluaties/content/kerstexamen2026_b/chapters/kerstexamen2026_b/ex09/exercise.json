@@ -3,6 +3,6 @@
   "title": "9. Quiz",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "Score: 85 procent.\nMooi gedaan.",
+  "evalOutput": "Score: 75 procent.\nMooi gedaan.",
   "testsPath": "tests.json"
 }

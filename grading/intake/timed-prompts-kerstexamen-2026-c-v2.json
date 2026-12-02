@@ -1,22 +1,22 @@
 {
-  "source_blob": "dfc773fb95f76dbcc219a6c729d0d7bfbf77328fa616d2b87937e32da51d93c6",
+  "source_blob": "14e8bc2d6d49facc053e71d09d3c4b7796b147c5cd4e34d3a381c006eacc4386",
   "title": "JavaScript: Kerstexamen 2026 - Versie C",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "c",
-  "revision": "kerstexamen-2026-c-v1",
+  "revision": "kerstexamen-2026-c-v2",
   "questions": [
     {
       "id": "kerstexamen2026_c-ex01",
-      "title": "1. Zonwering",
-      "prompt": "// Gegeven:\n// Het is buiten 27 graden.\n//\n// Gevraagd:\n// Vanaf 25 graden gaat de zonwering omlaag. Print dan: Zonwering omlaag.\n// Is het kouder, dan print je niets.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Het is buiten 27 graden.\n//\n// Gevraagd:\n// Vanaf 25 graden gaat de zonwering omlaag. Print dan: Zonwering omlaag.\n// Is het kouder, dan print je niets.\n\n// Laat deze variabelen staan.\nvar temperatuur = 27;\n\n// Schrijf hieronder je code.\n"
+      "title": "1. Vierkante moestuin",
+      "prompt": "// Gegeven:\n// Een vierkante moestuin heeft een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de moestuin.\n// Vanaf 9 m² is er plaats voor een fruitboom. Print dan: Plaats voor een fruitboom.\n// Is de moestuin kleiner, dan print je niets.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een vierkante moestuin heeft een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de moestuin.\n// Vanaf 9 m² is er plaats voor een fruitboom. Print dan: Plaats voor een fruitboom.\n// Is de moestuin kleiner, dan print je niets.\n\n// Laat deze variabelen staan.\nvar zijde = 4;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_c-ex02",
-      "title": "2. Fietsweek",
-      "prompt": "// Gegeven:\n// Mila fietst drie dagen: 14 km, 9 km en 23 km.\n//\n// Gevraagd:\n// Bereken hoeveel km Mila in totaal fietste en hoeveel km gemiddeld per dag.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Mila fietste ... km, gemiddeld ... km per dag.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Mila fietst drie dagen: 14 km, 9 km en 23 km.\n//\n// Gevraagd:\n// Bereken hoeveel km Mila in totaal fietste en hoeveel km gemiddeld per dag.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Mila fietste ... km, gemiddeld ... km per dag.\n\n// Laat deze variabelen staan.\nvar dag1 = 14;\nvar dag2 = 9;\nvar dag3 = 23;\n\n// Schrijf hieronder je code.\n"
+      "title": "2. Speelplaats",
+      "prompt": "// Gegeven:\n// Een rechthoekige speelplaats is 25 m lang en 14 m breed.\n// Er komt een vierkante zandbak met een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de speelplaats en hoeveel m² er overblijft naast de zandbak.\n// Print: De speelplaats is ... vierkante meter groot, er blijft ... vierkante meter over.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een rechthoekige speelplaats is 25 m lang en 14 m breed.\n// Er komt een vierkante zandbak met een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de speelplaats en hoeveel m² er overblijft naast de zandbak.\n// Print: De speelplaats is ... vierkante meter groot, er blijft ... vierkante meter over.\n\n// Laat deze variabelen staan.\nvar lengte = 25;\nvar breedte = 14;\nvar zijde = 4;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_c-ex03",
@@ -26,9 +26,9 @@
     },
     {
       "id": "kerstexamen2026_c-ex04",
-      "title": "4. Schermtijd",
-      "prompt": "// Gegeven:\n// Lien zat vandaag 95 minuten op haar smartphone.\n//\n// Gevraagd:\n// Zat ze er meer dan 120 minuten op, dan print je: Tijd voor een pauze.\n// Anders print je: Schermtijd in orde.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Lien zat vandaag 95 minuten op haar smartphone.\n//\n// Gevraagd:\n// Zat ze er meer dan 120 minuten op, dan print je: Tijd voor een pauze.\n// Anders print je: Schermtijd in orde.\n\n// Laat deze variabelen staan.\nvar minuten = 95;\n\n// Schrijf hieronder je code.\n"
+      "title": "4. Opslag op je gsm",
+      "prompt": "// Gegeven:\n// Je gsm heeft 64 GB opslag. Er is 40 GB gebruikt.\n//\n// Gevraagd:\n// Bereken welk percentage van de opslag gebruikt is.\n// Is meer dan 75% gebruikt, dan print je: Opslag bijna vol.\n// Anders print je: Opslag in orde.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Je gsm heeft 64 GB opslag. Er is 40 GB gebruikt.\n//\n// Gevraagd:\n// Bereken welk percentage van de opslag gebruikt is.\n// Is meer dan 75% gebruikt, dan print je: Opslag bijna vol.\n// Anders print je: Opslag in orde.\n\n// Laat deze variabelen staan.\nvar opslag = 64;\nvar gebruikt = 40;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_c-ex05",
@@ -56,15 +56,15 @@
     },
     {
       "id": "kerstexamen2026_c-ex09",
-      "title": "9. Verbeterwerk: parkeergarage",
-      "prompt": "// Gegeven:\n// Een parkeergarage toont hoeveel plaatsen er vrij zijn.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - precies 0 vrije plaatsen: Volzet.\n// - vanaf 50 vrije plaatsen: Veel plaats.\n// - anders: Nog enkele plaatsen.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Een parkeergarage toont hoeveel plaatsen er vrij zijn.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - precies 0 vrije plaatsen: Volzet.\n// - vanaf 50 vrije plaatsen: Veel plaats.\n// - anders: Nog enkele plaatsen.\n\n// Laat deze variabelen staan.\nvar plaatsen = 12;\n\n// Verbeter de code hieronder.\n// if (plaatsen = 0); {\n//   console.log(\"Volzet.\");\n// } else if (\"plaatsen => 50\") {\n//   console.log(\"Veel plaats.\");\n// } else (plaatsen < 50) {\n//   console.log(\"Nog enkele plaatsen.\");\n"
+      "title": "9. Taartenwinkel",
+      "prompt": "// Gegeven:\n// Een bakker verkoopt ronde taarten.\n// Een taart met een oppervlakte van meer dan 400 cm² is groot en kost 25 euro.\n// Een kleinere taart kost 15 euro.\n// Op je verjaardag krijg je 20% korting.\n// Reken met 3.14 voor pi.\n// Sofie bestelt een taart met een straal van 12 cm. Ze is vandaag jarig.\n//\n// Gevraagd:\n// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een bakker verkoopt ronde taarten.\n// Een taart met een oppervlakte van meer dan 400 cm² is groot en kost 25 euro.\n// Een kleinere taart kost 15 euro.\n// Op je verjaardag krijg je 20% korting.\n// Reken met 3.14 voor pi.\n// Sofie bestelt een taart met een straal van 12 cm. Ze is vandaag jarig.\n//\n// Gevraagd:\n// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.\n\n// Laat deze variabelen staan.\nvar straal = 12;\nvar verjaardag = true;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_c-ex10",
       "title": "10. Busbezetting",
-      "prompt": "// Gegeven:\n// Een bus heeft 50 zitplaatsen.\n// Er zitten 30 reizigers op de bus.\n//\n// Gevraagd:\n// Bereken welk percentage van de zitplaatsen bezet is.\n// Rond af op een geheel getal en print: Bezetting: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Bus bijna vol.\n// - vanaf 40 procent: Nog plaatsen vrij.\n// - minder dan 40 procent: Rustige rit.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Een bus heeft 50 zitplaatsen.\n// Er zitten 30 reizigers op de bus.\n//\n// Gevraagd:\n// Bereken welk percentage van de zitplaatsen bezet is.\n// Rond af op een geheel getal en print: Bezetting: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Bus bijna vol.\n// - vanaf 40 procent: Nog plaatsen vrij.\n// - minder dan 40 procent: Rustige rit.\n\n// Laat deze variabelen staan.\nvar plaatsen = 50;\nvar reizigers = 30;\n\n// Schrijf hieronder je code.\n"
+      "prompt": "// Gegeven:\n// Een bus heeft 50 zitplaatsen.\n// Er zitten 30 reizigers op de bus.\n//\n// Gevraagd:\n// Bereken welk percentage van de zitplaatsen bezet is.\n// Print: Bezetting: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Bus bijna vol.\n// - vanaf 40 procent: Nog plaatsen vrij.\n// - minder dan 40 procent: Rustige rit.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een bus heeft 50 zitplaatsen.\n// Er zitten 30 reizigers op de bus.\n//\n// Gevraagd:\n// Bereken welk percentage van de zitplaatsen bezet is.\n// Print: Bezetting: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Bus bijna vol.\n// - vanaf 40 procent: Nog plaatsen vrij.\n// - minder dan 40 procent: Rustige rit.\n\n// Laat deze variabelen staan.\nvar plaatsen = 50;\nvar reizigers = 30;\n\n// Schrijf hieronder je code.\n"
     }
   ]
 }

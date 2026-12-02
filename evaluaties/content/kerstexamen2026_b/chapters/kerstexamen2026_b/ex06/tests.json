@@ -5,7 +5,8 @@
       "maandbedrag": 30,
       "leerling": false
     },
-    "stdout": "Maandbedrag: 35 euro."
+    "stdout": "Maandbedrag: 35 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "maandbedrag": 30,
       "leerling": true
     },
-    "stdout": "Maandbedrag: 24 euro."
+    "stdout": "Maandbedrag: 24 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "maandbedrag": 45,
       "leerling": true
     },
-    "stdout": "Maandbedrag: 36 euro."
+    "stdout": "Maandbedrag: 36 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "maandbedrag": 45,
       "leerling": false
     },
-    "stdout": "Maandbedrag: 50 euro."
+    "stdout": "Maandbedrag: 50 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   },
   {
     "label": "Extra situatie 4",
@@ -37,6 +41,7 @@
       "maandbedrag": 25,
       "leerling": true
     },
-    "stdout": "Maandbedrag: 20 euro."
+    "stdout": "Maandbedrag: 20 euro.",
+    "hint": "Pas de variabele aan in de juiste tak en print pas na de selectie."
   }
 ]

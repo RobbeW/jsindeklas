@@ -13,7 +13,7 @@ from grading.workflow import intake, prepare
 from tests.grading.demo import create_demo
 from tests.grading.test_timed_workflow import write_timed_pdf
 
-REVISIONS = ('kerstexamen-2026-a-v1', 'kerstexamen-2026-b-v1', 'kerstexamen-2026-c-v1')
+REVISIONS = ('kerstexamen-2026-a-v2', 'kerstexamen-2026-b-v2', 'kerstexamen-2026-c-v2')
 
 
 def exam_rubric(revision, total_max=None):

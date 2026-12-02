@@ -1,11 +1,13 @@
 // Gegeven:
-// Een auto rijdt 47 km/u in de straat.
+// In een klas van 24 leerlingen stemmen er 14 voor een voorstel.
 //
 // Gevraagd:
-// Rijdt de auto sneller dan 50 km/u, dan print je: Te snel gereden.
-// Anders print je: Snelheid in orde.
+// Bereken welk percentage van de klas voor stemt.
+// Stemt meer dan 50% voor, dan print je: Voorstel aanvaard.
+// Anders print je: Voorstel verworpen.
 
 // Laat deze variabelen staan.
-var snelheid = 47;
+var leerlingen = 24;
+var voor = 14;
 
 // Schrijf hieronder je code.

@@ -5,7 +5,8 @@
       "wachttijd": 45,
       "snelpas": false
     },
-    "stdout": "Kies een andere attractie."
+    "stdout": "Kies een andere attractie.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "wachttijd": 45,
       "snelpas": true
     },
-    "stdout": "Neem de snelpas-ingang."
+    "stdout": "Neem de snelpas-ingang.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "wachttijd": 30,
       "snelpas": false
     },
-    "stdout": "Kies een andere attractie."
+    "stdout": "Kies een andere attractie.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "wachttijd": 29,
       "snelpas": false
     },
-    "stdout": "Sluit aan in de rij."
+    "stdout": "Sluit aan in de rij.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 4",
@@ -37,7 +41,8 @@
       "wachttijd": 29,
       "snelpas": true
     },
-    "stdout": "Sluit aan in de rij."
+    "stdout": "Sluit aan in de rij.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 5",
@@ -45,6 +50,7 @@
       "wachttijd": 10,
       "snelpas": true
     },
-    "stdout": "Sluit aan in de rij."
+    "stdout": "Sluit aan in de rij.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   }
 ]

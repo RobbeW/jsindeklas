@@ -2,46 +2,51 @@
   {
     "label": "Gegeven situatie",
     "variables": {
-      "maandag": 134,
-      "dinsdag": 97,
-      "woensdag": 163
+      "lengte": 12,
+      "breedte": 8,
+      "zijde": 3
     },
-    "stdout": "De bib kreeg 394 bezoekers, gemiddeld 131.3 per dag."
+    "stdout": "De tuin is 96 vierkante meter groot, er blijft 87 vierkante meter gras over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
-      "maandag": 100,
-      "dinsdag": 100,
-      "woensdag": 101
+      "lengte": 10,
+      "breedte": 6,
+      "zijde": 2
     },
-    "stdout": "De bib kreeg 301 bezoekers, gemiddeld 100.3 per dag."
+    "stdout": "De tuin is 60 vierkante meter groot, er blijft 56 vierkante meter gras over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
-      "maandag": 10,
-      "dinsdag": 10,
-      "woensdag": 12
+      "lengte": 15,
+      "breedte": 10,
+      "zijde": 5
     },
-    "stdout": "De bib kreeg 32 bezoekers, gemiddeld 10.7 per dag."
+    "stdout": "De tuin is 150 vierkante meter groot, er blijft 125 vierkante meter gras over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
-      "maandag": 50,
-      "dinsdag": 61,
-      "woensdag": 70
+      "lengte": 7,
+      "breedte": 7,
+      "zijde": 7
     },
-    "stdout": "De bib kreeg 181 bezoekers, gemiddeld 60.3 per dag."
+    "stdout": "De tuin is 49 vierkante meter groot, er blijft 0 vierkante meter gras over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
-      "maandag": 0,
-      "dinsdag": 10,
-      "woensdag": 15
+      "lengte": 20,
+      "breedte": 4,
+      "zijde": 1
     },
-    "stdout": "De bib kreeg 25 bezoekers, gemiddeld 8.3 per dag."
+    "stdout": "De tuin is 80 vierkante meter groot, er blijft 79 vierkante meter gras over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   }
 ]

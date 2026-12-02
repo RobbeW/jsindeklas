@@ -1,21 +1,16 @@
 // Gegeven:
-// Een parkeergarage toont hoeveel plaatsen er vrij zijn.
-// Hieronder staat code van een leerling met 6 fouten.
-// De code staat in commentaar: haal eerst alle // weg.
+// Een bakker verkoopt ronde taarten.
+// Een taart met een oppervlakte van meer dan 400 cm² is groot en kost 25 euro.
+// Een kleinere taart kost 15 euro.
+// Op je verjaardag krijg je 20% korting.
+// Reken met 3.14 voor pi.
+// Sofie bestelt een taart met een straal van 12 cm. Ze is vandaag jarig.
 //
 // Gevraagd:
-// Verbeter de fouten. De code print dan exact één zin:
-// - precies 0 vrije plaatsen: Volzet.
-// - vanaf 50 vrije plaatsen: Veel plaats.
-// - anders: Nog enkele plaatsen.
+// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.
 
 // Laat deze variabelen staan.
-var plaatsen = 12;
+var straal = 12;
+var verjaardag = true;
 
-// Verbeter de code hieronder.
-// if (plaatsen = 0); {
-//   console.log("Volzet.");
-// } else if ("plaatsen => 50") {
-//   console.log("Veel plaats.");
-// } else (plaatsen < 50) {
-//   console.log("Nog enkele plaatsen.");
+// Schrijf hieronder je code.

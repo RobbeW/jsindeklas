@@ -5,7 +5,8 @@
       "gok": 412,
       "aantal": 453
     },
-    "stdout": "Te laag."
+    "stdout": "Te laag.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "gok": 453,
       "aantal": 453
     },
-    "stdout": "Gewonnen!"
+    "stdout": "Gewonnen!",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "gok": 454,
       "aantal": 453
     },
-    "stdout": "Te hoog."
+    "stdout": "Te hoog.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "gok": 452,
       "aantal": 453
     },
-    "stdout": "Te laag."
+    "stdout": "Te laag.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 4",
@@ -37,7 +41,8 @@
       "gok": 300,
       "aantal": 300
     },
-    "stdout": "Gewonnen!"
+    "stdout": "Gewonnen!",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   },
   {
     "label": "Extra situatie 5",
@@ -45,6 +50,7 @@
       "gok": 301,
       "aantal": 300
     },
-    "stdout": "Te hoog."
+    "stdout": "Te hoog.",
+    "hint": "Vergelijk de twee variabelen met elkaar, niet met een vast getal."
   }
 ]

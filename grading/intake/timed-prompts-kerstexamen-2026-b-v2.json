@@ -1,28 +1,28 @@
 {
-  "source_blob": "2c44dc6f9a23975250067c7cea378ea46aa0c053c6622352729e2c8fe6aa1364",
+  "source_blob": "43d9bb1b808fc82192a585edd3dba943702ad7ccc61bd90e01d5cb3446b2659b",
   "title": "JavaScript: Kerstexamen 2026 - Versie B",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "b",
-  "revision": "kerstexamen-2026-b-v1",
+  "revision": "kerstexamen-2026-b-v2",
   "questions": [
     {
       "id": "kerstexamen2026_b-ex01",
-      "title": "1. Zwemtraining",
-      "prompt": "// Gegeven:\n// Ilias zwemt drie trainingen: 1250 m, 1400 m en 975 m.\n//\n// Gevraagd:\n// Bereken hoeveel meter Ilias in totaal zwom en hoeveel meter gemiddeld per training.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Ilias zwom ... meter, gemiddeld ... meter per training.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Ilias zwemt drie trainingen: 1250 m, 1400 m en 975 m.\n//\n// Gevraagd:\n// Bereken hoeveel meter Ilias in totaal zwom en hoeveel meter gemiddeld per training.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Ilias zwom ... meter, gemiddeld ... meter per training.\n\n// Laat deze variabelen staan.\nvar training1 = 1250;\nvar training2 = 1400;\nvar training3 = 975;\n\n// Schrijf hieronder je code.\n"
+      "title": "1. Klaslokaal",
+      "prompt": "// Gegeven:\n// Een rechthoekig klaslokaal is 9 m lang en 7 m breed.\n// In een hoek staat een vierkante kast met een zijde van 2 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van het lokaal en hoeveel m² vloer er vrij blijft naast de kast.\n// Print: Het lokaal is ... vierkante meter groot, er blijft ... vierkante meter vloer vrij.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een rechthoekig klaslokaal is 9 m lang en 7 m breed.\n// In een hoek staat een vierkante kast met een zijde van 2 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van het lokaal en hoeveel m² vloer er vrij blijft naast de kast.\n// Print: Het lokaal is ... vierkante meter groot, er blijft ... vierkante meter vloer vrij.\n\n// Laat deze variabelen staan.\nvar lengte = 9;\nvar breedte = 7;\nvar zijde = 2;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_b-ex02",
-      "title": "2. Snelheidscontrole",
-      "prompt": "// Gegeven:\n// Een auto rijdt 47 km/u in de straat.\n//\n// Gevraagd:\n// Rijdt de auto sneller dan 50 km/u, dan print je: Te snel gereden.\n// Anders print je: Snelheid in orde.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Een auto rijdt 47 km/u in de straat.\n//\n// Gevraagd:\n// Rijdt de auto sneller dan 50 km/u, dan print je: Te snel gereden.\n// Anders print je: Snelheid in orde.\n\n// Laat deze variabelen staan.\nvar snelheid = 47;\n\n// Schrijf hieronder je code.\n"
+      "title": "2. Stemming in de klas",
+      "prompt": "// Gegeven:\n// In een klas van 24 leerlingen stemmen er 14 voor een voorstel.\n//\n// Gevraagd:\n// Bereken welk percentage van de klas voor stemt.\n// Stemt meer dan 50% voor, dan print je: Voorstel aanvaard.\n// Anders print je: Voorstel verworpen.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// In een klas van 24 leerlingen stemmen er 14 voor een voorstel.\n//\n// Gevraagd:\n// Bereken welk percentage van de klas voor stemt.\n// Stemt meer dan 50% voor, dan print je: Voorstel aanvaard.\n// Anders print je: Voorstel verworpen.\n\n// Laat deze variabelen staan.\nvar leerlingen = 24;\nvar voor = 14;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_b-ex03",
-      "title": "3. Badge verdienen",
-      "prompt": "// Gegeven:\n// In een game heeft Sara 1250 punten.\n//\n// Gevraagd:\n// Vanaf 1000 punten krijgt ze een badge. Print dan: Badge ontgrendeld!\n// Heeft ze minder punten, dan print je niets.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// In een game heeft Sara 1250 punten.\n//\n// Gevraagd:\n// Vanaf 1000 punten krijgt ze een badge. Print dan: Badge ontgrendeld!\n// Heeft ze minder punten, dan print je niets.\n\n// Laat deze variabelen staan.\nvar punten = 1250;\n\n// Schrijf hieronder je code.\n"
+      "title": "3. Vierkant terras",
+      "prompt": "// Gegeven:\n// Een vierkant terras heeft een zijde van 7 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van het terras.\n// Vanaf 36 m² is er plaats voor een loungeset. Print dan: Plaats voor een loungeset.\n// Is het terras kleiner, dan print je niets.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een vierkant terras heeft een zijde van 7 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van het terras.\n// Vanaf 36 m² is er plaats voor een loungeset. Print dan: Plaats voor een loungeset.\n// Is het terras kleiner, dan print je niets.\n\n// Laat deze variabelen staan.\nvar zijde = 7;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_b-ex04",
@@ -50,15 +50,15 @@
     },
     {
       "id": "kerstexamen2026_b-ex08",
-      "title": "8. Verbeterwerk: bordspel",
-      "prompt": "// Gegeven:\n// Bij een bordspel gooi je met een dobbelsteen.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - gooi je precies 6: Nog eens gooien!\n// - gooi je 3 of meer: Zet je pion vooruit.\n// - anders: Beurt voorbij.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Bij een bordspel gooi je met een dobbelsteen.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - gooi je precies 6: Nog eens gooien!\n// - gooi je 3 of meer: Zet je pion vooruit.\n// - anders: Beurt voorbij.\n\n// Laat deze variabelen staan.\nvar worp = 4;\n\n// Verbeter de code hieronder.\n// if (\"worp = 6\") {\n//   console.log(\"Nog eens gooien!\");\n// else if (worp => 3); {\n//   console.log(\"Zet je pion vooruit.\");\n// } else (worp < 3) {\n//   console.log(\"Beurt voorbij.\");\n// }\n"
+      "title": "8. Trampoline",
+      "prompt": "// Gegeven:\n// Een winkel verkoopt ronde trampolines.\n// Een trampoline met een oppervlakte van meer dan 10 m² is groot en kost 250 euro.\n// Een kleinere trampoline kost 150 euro.\n// Met een kortingscode krijg je 20% korting.\n// Reken met 3.14 voor pi.\n// Jens kiest een trampoline met een straal van 2 m. Hij heeft geen kortingscode.\n//\n// Gevraagd:\n// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een winkel verkoopt ronde trampolines.\n// Een trampoline met een oppervlakte van meer dan 10 m² is groot en kost 250 euro.\n// Een kleinere trampoline kost 150 euro.\n// Met een kortingscode krijg je 20% korting.\n// Reken met 3.14 voor pi.\n// Jens kiest een trampoline met een straal van 2 m. Hij heeft geen kortingscode.\n//\n// Gevraagd:\n// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.\n\n// Laat deze variabelen staan.\nvar straal = 2;\nvar kortingscode = false;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_b-ex09",
       "title": "9. Quiz",
-      "prompt": "// Gegeven:\n// Een quiz heeft 20 vragen.\n// Yasmine beantwoordt er 17 juist.\n//\n// Gevraagd:\n// Bereken welk percentage van de vragen Yasmine juist had.\n// Rond af op een geheel getal en print: Score: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Quizkampioen!\n// - vanaf 50 procent: Mooi gedaan.\n// - minder dan 50 procent: Volgende keer beter.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Een quiz heeft 20 vragen.\n// Yasmine beantwoordt er 17 juist.\n//\n// Gevraagd:\n// Bereken welk percentage van de vragen Yasmine juist had.\n// Rond af op een geheel getal en print: Score: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Quizkampioen!\n// - vanaf 50 procent: Mooi gedaan.\n// - minder dan 50 procent: Volgende keer beter.\n\n// Laat deze variabelen staan.\nvar vragen = 20;\nvar juist = 17;\n\n// Schrijf hieronder je code.\n"
+      "prompt": "// Gegeven:\n// Een quiz heeft 40 vragen.\n// Yasmine beantwoordt er 30 juist.\n//\n// Gevraagd:\n// Bereken welk percentage van de vragen Yasmine juist had.\n// Print: Score: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Quizkampioen!\n// - vanaf 50 procent: Mooi gedaan.\n// - minder dan 50 procent: Volgende keer beter.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een quiz heeft 40 vragen.\n// Yasmine beantwoordt er 30 juist.\n//\n// Gevraagd:\n// Bereken welk percentage van de vragen Yasmine juist had.\n// Print: Score: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Quizkampioen!\n// - vanaf 50 procent: Mooi gedaan.\n// - minder dan 50 procent: Volgende keer beter.\n\n// Laat deze variabelen staan.\nvar vragen = 40;\nvar juist = 30;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_b-ex10",

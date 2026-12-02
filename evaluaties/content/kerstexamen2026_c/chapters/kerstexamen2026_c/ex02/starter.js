@@ -1,14 +1,14 @@
 // Gegeven:
-// Mila fietst drie dagen: 14 km, 9 km en 23 km.
+// Een rechthoekige speelplaats is 25 m lang en 14 m breed.
+// Er komt een vierkante zandbak met een zijde van 4 m.
 //
 // Gevraagd:
-// Bereken hoeveel km Mila in totaal fietste en hoeveel km gemiddeld per dag.
-// Rond het gemiddelde af op 1 cijfer na de komma.
-// Print: Mila fietste ... km, gemiddeld ... km per dag.
+// Bereken de oppervlakte van de speelplaats en hoeveel m² er overblijft naast de zandbak.
+// Print: De speelplaats is ... vierkante meter groot, er blijft ... vierkante meter over.
 
 // Laat deze variabelen staan.
-var dag1 = 14;
-var dag2 = 9;
-var dag3 = 23;
+var lengte = 25;
+var breedte = 14;
+var zijde = 4;
 
 // Schrijf hieronder je code.

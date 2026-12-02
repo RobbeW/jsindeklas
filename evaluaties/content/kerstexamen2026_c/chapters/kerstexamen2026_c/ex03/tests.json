@@ -4,27 +4,31 @@
     "variables": {
       "bestemming": "Brugge"
     },
-    "stdout": "Perron 5."
+    "stdout": "Perron 5.",
+    "hint": "Vergelijk de tekst exact en denk aan het geval 'anders'."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
       "bestemming": "Gent"
     },
-    "stdout": "Perron 3."
+    "stdout": "Perron 3.",
+    "hint": "Vergelijk de tekst exact en denk aan het geval 'anders'."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
       "bestemming": "Antwerpen"
     },
-    "stdout": "Perron 7."
+    "stdout": "Perron 7.",
+    "hint": "Vergelijk de tekst exact en denk aan het geval 'anders'."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
       "bestemming": "Leuven"
     },
-    "stdout": "Geen rechtstreekse trein."
+    "stdout": "Geen rechtstreekse trein.",
+    "hint": "Vergelijk de tekst exact en denk aan het geval 'anders'."
   }
 ]

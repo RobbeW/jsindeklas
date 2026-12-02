@@ -1,11 +1,12 @@
 // Gegeven:
-// Jonas spaart voor een nieuw spel. Hij heeft al 62 euro gespaard.
+// Een vierkante slaapkamer heeft een zijde van 5 m.
 //
 // Gevraagd:
-// Vanaf 50 euro kan hij het spel kopen. Print dan: Doel bereikt!
-// Heeft hij minder gespaard, dan print je niets.
+// Bereken de oppervlakte van de kamer.
+// Vanaf 16 m² past er een bureau bij. Print dan: Er past een bureau bij.
+// Is de kamer kleiner, dan print je niets.
 
 // Laat deze variabelen staan.
-var gespaard = 62;
+var zijde = 5;
 
 // Schrijf hieronder je code.

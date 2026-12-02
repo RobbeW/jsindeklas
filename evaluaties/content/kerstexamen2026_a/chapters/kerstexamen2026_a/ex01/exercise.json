@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_a-ex01",
-  "title": "1. Bezoekers in de bib",
+  "title": "1. Tuin met vijver",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "De bib kreeg 394 bezoekers, gemiddeld 131.3 per dag.",
+  "evalOutput": "De tuin is 96 vierkante meter groot, er blijft 87 vierkante meter gras over.",
   "testsPath": "tests.json"
 }

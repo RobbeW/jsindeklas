@@ -1,14 +1,14 @@
 // Gegeven:
-// Ilias zwemt drie trainingen: 1250 m, 1400 m en 975 m.
+// Een rechthoekig klaslokaal is 9 m lang en 7 m breed.
+// In een hoek staat een vierkante kast met een zijde van 2 m.
 //
 // Gevraagd:
-// Bereken hoeveel meter Ilias in totaal zwom en hoeveel meter gemiddeld per training.
-// Rond het gemiddelde af op 1 cijfer na de komma.
-// Print: Ilias zwom ... meter, gemiddeld ... meter per training.
+// Bereken de oppervlakte van het lokaal en hoeveel m² vloer er vrij blijft naast de kast.
+// Print: Het lokaal is ... vierkante meter groot, er blijft ... vierkante meter vloer vrij.
 
 // Laat deze variabelen staan.
-var training1 = 1250;
-var training2 = 1400;
-var training3 = 975;
+var lengte = 9;
+var breedte = 7;
+var zijde = 2;
 
 // Schrijf hieronder je code.

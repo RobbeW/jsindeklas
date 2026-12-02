@@ -1,28 +1,28 @@
 {
-  "source_blob": "800ba7879b99557991b9082daca904facc0022511ce20b461a0f81325237c97b",
+  "source_blob": "4bca4511aa0c79a8675efe54b607e8800ec77f1bd826ea9313d8ebac1b2474ec",
   "title": "JavaScript: Kerstexamen 2026 - Versie A",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "a",
-  "revision": "kerstexamen-2026-a-v1",
+  "revision": "kerstexamen-2026-a-v2",
   "questions": [
     {
       "id": "kerstexamen2026_a-ex01",
-      "title": "1. Bezoekers in de bib",
-      "prompt": "// Gegeven:\n// De bib telt drie dagen lang het aantal bezoekers:\n// - maandag 134, dinsdag 97 en woensdag 163.\n//\n// Gevraagd:\n// Bereken het totaal aantal bezoekers en het gemiddelde per dag.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: De bib kreeg ... bezoekers, gemiddeld ... per dag.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// De bib telt drie dagen lang het aantal bezoekers:\n// - maandag 134, dinsdag 97 en woensdag 163.\n//\n// Gevraagd:\n// Bereken het totaal aantal bezoekers en het gemiddelde per dag.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: De bib kreeg ... bezoekers, gemiddeld ... per dag.\n\n// Laat deze variabelen staan.\nvar maandag = 134;\nvar dinsdag = 97;\nvar woensdag = 163;\n\n// Schrijf hieronder je code.\n"
+      "title": "1. Tuin met vijver",
+      "prompt": "// Gegeven:\n// Een rechthoekige tuin is 12 m lang en 8 m breed.\n// In de tuin ligt een vierkante vijver met een zijde van 3 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.\n// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een rechthoekige tuin is 12 m lang en 8 m breed.\n// In de tuin ligt een vierkante vijver met een zijde van 3 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.\n// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.\n\n// Laat deze variabelen staan.\nvar lengte = 12;\nvar breedte = 8;\nvar zijde = 3;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_a-ex02",
-      "title": "2. Spaarpot",
-      "prompt": "// Gegeven:\n// Jonas spaart voor een nieuw spel. Hij heeft al 62 euro gespaard.\n//\n// Gevraagd:\n// Vanaf 50 euro kan hij het spel kopen. Print dan: Doel bereikt!\n// Heeft hij minder gespaard, dan print je niets.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Jonas spaart voor een nieuw spel. Hij heeft al 62 euro gespaard.\n//\n// Gevraagd:\n// Vanaf 50 euro kan hij het spel kopen. Print dan: Doel bereikt!\n// Heeft hij minder gespaard, dan print je niets.\n\n// Laat deze variabelen staan.\nvar gespaard = 62;\n\n// Schrijf hieronder je code.\n"
+      "title": "2. Vierkante kamer",
+      "prompt": "// Gegeven:\n// Een vierkante slaapkamer heeft een zijde van 5 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de kamer.\n// Vanaf 16 m² past er een bureau bij. Print dan: Er past een bureau bij.\n// Is de kamer kleiner, dan print je niets.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een vierkante slaapkamer heeft een zijde van 5 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de kamer.\n// Vanaf 16 m² past er een bureau bij. Print dan: Er past een bureau bij.\n// Is de kamer kleiner, dan print je niets.\n\n// Laat deze variabelen staan.\nvar zijde = 5;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_a-ex03",
-      "title": "3. Bagage",
-      "prompt": "// Gegeven:\n// Je koffer weegt 20 kg.\n//\n// Gevraagd:\n// Weegt de koffer meer dan 23 kg, dan print je: Toeslag betalen.\n// Anders print je: Koffer in orde.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Je koffer weegt 20 kg.\n//\n// Gevraagd:\n// Weegt de koffer meer dan 23 kg, dan print je: Toeslag betalen.\n// Anders print je: Koffer in orde.\n\n// Laat deze variabelen staan.\nvar gewicht = 20;\n\n// Schrijf hieronder je code.\n"
+      "title": "3. Afwezigen",
+      "prompt": "// Gegeven:\n// In een klas van 20 leerlingen zijn er vandaag 3 afwezig.\n//\n// Gevraagd:\n// Bereken welk percentage van de klas afwezig is.\n// Is meer dan 25% afwezig, dan print je: De uitstap wordt verplaatst.\n// Anders print je: De uitstap gaat door.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// In een klas van 20 leerlingen zijn er vandaag 3 afwezig.\n//\n// Gevraagd:\n// Bereken welk percentage van de klas afwezig is.\n// Is meer dan 25% afwezig, dan print je: De uitstap wordt verplaatst.\n// Anders print je: De uitstap gaat door.\n\n// Laat deze variabelen staan.\nvar leerlingen = 20;\nvar afwezig = 3;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_a-ex04",
@@ -51,8 +51,8 @@
     {
       "id": "kerstexamen2026_a-ex08",
       "title": "8. Zonnepanelen",
-      "prompt": "// Gegeven:\n// Een gezin verbruikt 4000 kWh elektriciteit per jaar.\n// De zonnepanelen wekken 3000 kWh op.\n//\n// Gevraagd:\n// Bereken welk percentage van het verbruik de zonnepanelen opwekken.\n// Rond af op een geheel getal en print: Zelf opgewekt: ... procent.\n// Print daarna nog één zin:\n// - vanaf 100 procent: Energieneutraal.\n// - vanaf 60 procent: Goed bezig.\n// - minder dan 60 procent: Meer zonnepanelen nodig.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Een gezin verbruikt 4000 kWh elektriciteit per jaar.\n// De zonnepanelen wekken 3000 kWh op.\n//\n// Gevraagd:\n// Bereken welk percentage van het verbruik de zonnepanelen opwekken.\n// Rond af op een geheel getal en print: Zelf opgewekt: ... procent.\n// Print daarna nog één zin:\n// - vanaf 100 procent: Energieneutraal.\n// - vanaf 60 procent: Goed bezig.\n// - minder dan 60 procent: Meer zonnepanelen nodig.\n\n// Laat deze variabelen staan.\nvar verbruik = 4000;\nvar opgewekt = 3000;\n\n// Schrijf hieronder je code.\n"
+      "prompt": "// Gegeven:\n// Een gezin verbruikt 4000 kWh elektriciteit per jaar.\n// De zonnepanelen wekken 3000 kWh op.\n//\n// Gevraagd:\n// Bereken welk percentage van het verbruik de zonnepanelen opwekken.\n// Print: Zelf opgewekt: ... procent.\n// Print daarna nog één zin:\n// - vanaf 100 procent: Energieneutraal.\n// - vanaf 60 procent: Goed bezig.\n// - minder dan 60 procent: Meer zonnepanelen nodig.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een gezin verbruikt 4000 kWh elektriciteit per jaar.\n// De zonnepanelen wekken 3000 kWh op.\n//\n// Gevraagd:\n// Bereken welk percentage van het verbruik de zonnepanelen opwekken.\n// Print: Zelf opgewekt: ... procent.\n// Print daarna nog één zin:\n// - vanaf 100 procent: Energieneutraal.\n// - vanaf 60 procent: Goed bezig.\n// - minder dan 60 procent: Meer zonnepanelen nodig.\n\n// Laat deze variabelen staan.\nvar verbruik = 4000;\nvar opgewekt = 3000;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_a-ex09",
@@ -62,9 +62,9 @@
     },
     {
       "id": "kerstexamen2026_a-ex10",
-      "title": "10. Verbeterwerk: darts",
-      "prompt": "// Gegeven:\n// Bij darts is 180 de hoogste score in één beurt.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - een score van precies 180: Maximale score!\n// - vanaf 100: Sterke beurt.\n// - anders: Gewone beurt.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Bij darts is 180 de hoogste score in één beurt.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - een score van precies 180: Maximale score!\n// - vanaf 100: Sterke beurt.\n// - anders: Gewone beurt.\n\n// Laat deze variabelen staan.\nvar score = 120;\n\n// Verbeter de code hieronder.\n// if (score = 180) {\n//   console.log(\"Maximale score!\");\n// } else if (\"score => 100\"); {\n//   console.log(\"Sterke beurt.\");\n// } else (score < 100) {\n//   console.log(\"Gewone beurt.\");\n"
+      "title": "10. Pizzeria",
+      "prompt": "// Gegeven:\n// Een pizzeria verkoopt ronde pizza's.\n// Een pizza met een oppervlakte van meer dan 700 cm² is een familiepizza en kost 20 euro.\n// Een kleinere pizza kost 15 euro.\n// Met een studentenkaart krijg je 20% korting.\n// Reken met 3.14 voor pi.\n// Lotte bestelt een pizza met een straal van 15 cm. Ze heeft een studentenkaart.\n//\n// Gevraagd:\n// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een pizzeria verkoopt ronde pizza's.\n// Een pizza met een oppervlakte van meer dan 700 cm² is een familiepizza en kost 20 euro.\n// Een kleinere pizza kost 15 euro.\n// Met een studentenkaart krijg je 20% korting.\n// Reken met 3.14 voor pi.\n// Lotte bestelt een pizza met een straal van 15 cm. Ze heeft een studentenkaart.\n//\n// Gevraagd:\n// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.\n\n// Laat deze variabelen staan.\nvar straal = 15;\nvar studentenkaart = true;\n\n// Schrijf hieronder je code.\n"
     }
   ]
 }

@@ -4,7 +4,7 @@
 //
 // Gevraagd:
 // Bereken welk percentage van de zitplaatsen bezet is.
-// Rond af op een geheel getal en print: Bezetting: ... procent.
+// Print: Bezetting: ... procent.
 // Print daarna nog één zin:
 // - vanaf 90 procent: Bus bijna vol.
 // - vanaf 40 procent: Nog plaatsen vrij.

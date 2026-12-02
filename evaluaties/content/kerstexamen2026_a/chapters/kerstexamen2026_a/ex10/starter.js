@@ -1,21 +1,16 @@
 // Gegeven:
-// Bij darts is 180 de hoogste score in één beurt.
-// Hieronder staat code van een leerling met 6 fouten.
-// De code staat in commentaar: haal eerst alle // weg.
+// Een pizzeria verkoopt ronde pizza's.
+// Een pizza met een oppervlakte van meer dan 700 cm² is een familiepizza en kost 20 euro.
+// Een kleinere pizza kost 15 euro.
+// Met een studentenkaart krijg je 20% korting.
+// Reken met 3.14 voor pi.
+// Lotte bestelt een pizza met een straal van 15 cm. Ze heeft een studentenkaart.
 //
 // Gevraagd:
-// Verbeter de fouten. De code print dan exact één zin:
-// - een score van precies 180: Maximale score!
-// - vanaf 100: Sterke beurt.
-// - anders: Gewone beurt.
+// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.
 
 // Laat deze variabelen staan.
-var score = 120;
+var straal = 15;
+var studentenkaart = true;
 
-// Verbeter de code hieronder.
-// if (score = 180) {
-//   console.log("Maximale score!");
-// } else if ("score => 100"); {
-//   console.log("Sterke beurt.");
-// } else (score < 100) {
-//   console.log("Gewone beurt.");
+// Schrijf hieronder je code.

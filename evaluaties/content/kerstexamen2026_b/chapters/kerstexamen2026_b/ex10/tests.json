@@ -5,7 +5,8 @@
       "temperatuur": 22,
       "zon": true
     },
-    "stdout": "Alleen het terras is open."
+    "stdout": "Alleen het terras is open.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "temperatuur": 22,
       "zon": false
     },
-    "stdout": "Enkel het binnenbad is open."
+    "stdout": "Enkel het binnenbad is open.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 2",
@@ -21,7 +23,8 @@
       "temperatuur": 25,
       "zon": false
     },
-    "stdout": "Het buitenbad is open."
+    "stdout": "Het buitenbad is open.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 3",
@@ -29,7 +32,8 @@
       "temperatuur": 24,
       "zon": true
     },
-    "stdout": "Alleen het terras is open."
+    "stdout": "Alleen het terras is open.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 4",
@@ -37,7 +41,8 @@
       "temperatuur": 24,
       "zon": false
     },
-    "stdout": "Enkel het binnenbad is open."
+    "stdout": "Enkel het binnenbad is open.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   },
   {
     "label": "Extra situatie 5",
@@ -45,6 +50,7 @@
       "temperatuur": 30,
       "zon": true
     },
-    "stdout": "Het buitenbad is open."
+    "stdout": "Het buitenbad is open.",
+    "hint": "Kijk eerst naar het getal en pas daarna, waar nodig, naar ja of nee."
   }
 ]

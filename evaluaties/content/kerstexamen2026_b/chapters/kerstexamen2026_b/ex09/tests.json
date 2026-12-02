@@ -2,49 +2,55 @@
   {
     "label": "Gegeven situatie",
     "variables": {
-      "vragen": 20,
-      "juist": 17
+      "vragen": 40,
+      "juist": 30
     },
-    "stdout": "Score: 85 procent.\nMooi gedaan."
+    "stdout": "Score: 75 procent.\nMooi gedaan.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
-      "vragen": 20,
-      "juist": 18
+      "vragen": 40,
+      "juist": 36
     },
-    "stdout": "Score: 90 procent.\nQuizkampioen!"
+    "stdout": "Score: 90 procent.\nQuizkampioen!",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
-      "vragen": 20,
-      "juist": 10
+      "vragen": 40,
+      "juist": 20
     },
-    "stdout": "Score: 50 procent.\nMooi gedaan."
+    "stdout": "Score: 50 procent.\nMooi gedaan.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
-      "vragen": 20,
-      "juist": 9
+      "vragen": 40,
+      "juist": 10
     },
-    "stdout": "Score: 45 procent.\nVolgende keer beter."
+    "stdout": "Score: 25 procent.\nVolgende keer beter.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
-      "vragen": 40,
-      "juist": 39
+      "vragen": 20,
+      "juist": 19
     },
-    "stdout": "Score: 98 procent.\nQuizkampioen!"
+    "stdout": "Score: 95 procent.\nQuizkampioen!",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 5",
     "variables": {
-      "vragen": 30,
-      "juist": 20
+      "vragen": 20,
+      "juist": 5
     },
-    "stdout": "Score: 67 procent.\nMooi gedaan."
+    "stdout": "Score: 25 procent.\nVolgende keer beter.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   }
 ]

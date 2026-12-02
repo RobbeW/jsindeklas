@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_c-ex09",
-  "title": "9. Verbeterwerk: parkeergarage",
+  "title": "9. Taartenwinkel",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "Nog enkele plaatsen.",
+  "evalOutput": "Te betalen: 20 euro.",
   "testsPath": "tests.json"
 }

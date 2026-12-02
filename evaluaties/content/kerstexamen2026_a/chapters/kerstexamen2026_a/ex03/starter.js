@@ -1,11 +1,13 @@
 // Gegeven:
-// Je koffer weegt 20 kg.
+// In een klas van 20 leerlingen zijn er vandaag 3 afwezig.
 //
 // Gevraagd:
-// Weegt de koffer meer dan 23 kg, dan print je: Toeslag betalen.
-// Anders print je: Koffer in orde.
+// Bereken welk percentage van de klas afwezig is.
+// Is meer dan 25% afwezig, dan print je: De uitstap wordt verplaatst.
+// Anders print je: De uitstap gaat door.
 
 // Laat deze variabelen staan.
-var gewicht = 20;
+var leerlingen = 20;
+var afwezig = 3;
 
 // Schrijf hieronder je code.

@@ -1,22 +1,16 @@
 // Gegeven:
-// Bij een bordspel gooi je met een dobbelsteen.
-// Hieronder staat code van een leerling met 6 fouten.
-// De code staat in commentaar: haal eerst alle // weg.
+// Een winkel verkoopt ronde trampolines.
+// Een trampoline met een oppervlakte van meer dan 10 m² is groot en kost 250 euro.
+// Een kleinere trampoline kost 150 euro.
+// Met een kortingscode krijg je 20% korting.
+// Reken met 3.14 voor pi.
+// Jens kiest een trampoline met een straal van 2 m. Hij heeft geen kortingscode.
 //
 // Gevraagd:
-// Verbeter de fouten. De code print dan exact één zin:
-// - gooi je precies 6: Nog eens gooien!
-// - gooi je 3 of meer: Zet je pion vooruit.
-// - anders: Beurt voorbij.
+// Schrijf zelf een programma dat de prijs bepaalt en print: Te betalen: ... euro.
 
 // Laat deze variabelen staan.
-var worp = 4;
+var straal = 2;
+var kortingscode = false;
 
-// Verbeter de code hieronder.
-// if ("worp = 6") {
-//   console.log("Nog eens gooien!");
-// else if (worp => 3); {
-//   console.log("Zet je pion vooruit.");
-// } else (worp < 3) {
-//   console.log("Beurt voorbij.");
-// }
+// Schrijf hieronder je code.

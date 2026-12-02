@@ -1,11 +1,12 @@
 // Gegeven:
-// Het is buiten 27 graden.
+// Een vierkante moestuin heeft een zijde van 4 m.
 //
 // Gevraagd:
-// Vanaf 25 graden gaat de zonwering omlaag. Print dan: Zonwering omlaag.
-// Is het kouder, dan print je niets.
+// Bereken de oppervlakte van de moestuin.
+// Vanaf 9 m² is er plaats voor een fruitboom. Print dan: Plaats voor een fruitboom.
+// Is de moestuin kleiner, dan print je niets.
 
 // Laat deze variabelen staan.
-var temperatuur = 27;
+var zijde = 4;
 
 // Schrijf hieronder je code.

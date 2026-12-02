@@ -4,48 +4,55 @@
     "variables": {
       "batterij": 25
     },
-    "stdout": "Batterij laag."
+    "stdout": "Batterij laag.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
       "batterij": 10
     },
-    "stdout": "Batterij bijna leeg."
+    "stdout": "Batterij bijna leeg.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
       "batterij": 11
     },
-    "stdout": "Batterij laag."
+    "stdout": "Batterij laag.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
       "batterij": 30
     },
-    "stdout": "Batterij laag."
+    "stdout": "Batterij laag.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
       "batterij": 31
     },
-    "stdout": "Batterij in orde."
+    "stdout": "Batterij in orde.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 5",
     "variables": {
       "batterij": 80
     },
-    "stdout": "Batterij in orde."
+    "stdout": "Batterij in orde.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   },
   {
     "label": "Extra situatie 6",
     "variables": {
       "batterij": 81
     },
-    "stdout": "Batterij vol."
+    "stdout": "Batterij vol.",
+    "hint": "Bij 'tot en met' hoort de grens bij de lagere categorie."
   }
 ]

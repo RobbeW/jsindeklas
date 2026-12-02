@@ -1,11 +1,13 @@
 // Gegeven:
-// Lien zat vandaag 95 minuten op haar smartphone.
+// Je gsm heeft 64 GB opslag. Er is 40 GB gebruikt.
 //
 // Gevraagd:
-// Zat ze er meer dan 120 minuten op, dan print je: Tijd voor een pauze.
-// Anders print je: Schermtijd in orde.
+// Bereken welk percentage van de opslag gebruikt is.
+// Is meer dan 75% gebruikt, dan print je: Opslag bijna vol.
+// Anders print je: Opslag in orde.
 
 // Laat deze variabelen staan.
-var minuten = 95;
+var opslag = 64;
+var gebruikt = 40;
 
 // Schrijf hieronder je code.

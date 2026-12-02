@@ -1,15 +1,14 @@
 // Gegeven:
-// De bib telt drie dagen lang het aantal bezoekers:
-// - maandag 134, dinsdag 97 en woensdag 163.
+// Een rechthoekige tuin is 12 m lang en 8 m breed.
+// In de tuin ligt een vierkante vijver met een zijde van 3 m.
 //
 // Gevraagd:
-// Bereken het totaal aantal bezoekers en het gemiddelde per dag.
-// Rond het gemiddelde af op 1 cijfer na de komma.
-// Print: De bib kreeg ... bezoekers, gemiddeld ... per dag.
+// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.
+// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.
 
 // Laat deze variabelen staan.
-var maandag = 134;
-var dinsdag = 97;
-var woensdag = 163;
+var lengte = 12;
+var breedte = 8;
+var zijde = 3;
 
 // Schrijf hieronder je code.

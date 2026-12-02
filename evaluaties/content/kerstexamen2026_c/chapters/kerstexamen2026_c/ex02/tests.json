@@ -2,46 +2,51 @@
   {
     "label": "Gegeven situatie",
     "variables": {
-      "dag1": 14,
-      "dag2": 9,
-      "dag3": 23
+      "lengte": 25,
+      "breedte": 14,
+      "zijde": 4
     },
-    "stdout": "Mila fietste 46 km, gemiddeld 15.3 km per dag."
+    "stdout": "De speelplaats is 350 vierkante meter groot, er blijft 334 vierkante meter over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
-      "dag1": 10,
-      "dag2": 10,
-      "dag3": 11
+      "lengte": 20,
+      "breedte": 10,
+      "zijde": 5
     },
-    "stdout": "Mila fietste 31 km, gemiddeld 10.3 km per dag."
+    "stdout": "De speelplaats is 200 vierkante meter groot, er blijft 175 vierkante meter over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
-      "dag1": 5,
-      "dag2": 5,
-      "dag3": 7
+      "lengte": 30,
+      "breedte": 15,
+      "zijde": 6
     },
-    "stdout": "Mila fietste 17 km, gemiddeld 5.7 km per dag."
+    "stdout": "De speelplaats is 450 vierkante meter groot, er blijft 414 vierkante meter over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
-      "dag1": 20,
-      "dag2": 21,
-      "dag3": 23
+      "lengte": 10,
+      "breedte": 10,
+      "zijde": 10
     },
-    "stdout": "Mila fietste 64 km, gemiddeld 21.3 km per dag."
+    "stdout": "De speelplaats is 100 vierkante meter groot, er blijft 0 vierkante meter over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
-      "dag1": 0,
-      "dag2": 1,
-      "dag3": 3
+      "lengte": 18,
+      "breedte": 12,
+      "zijde": 3
     },
-    "stdout": "Mila fietste 4 km, gemiddeld 1.3 km per dag."
+    "stdout": "De speelplaats is 216 vierkante meter groot, er blijft 207 vierkante meter over.",
+    "hint": "Bereken elke oppervlakte apart: lengte × breedte en zijde × zijde."
   }
 ]

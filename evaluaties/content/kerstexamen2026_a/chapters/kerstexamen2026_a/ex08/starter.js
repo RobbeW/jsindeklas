@@ -4,7 +4,7 @@
 //
 // Gevraagd:
 // Bereken welk percentage van het verbruik de zonnepanelen opwekken.
-// Rond af op een geheel getal en print: Zelf opgewekt: ... procent.
+// Print: Zelf opgewekt: ... procent.
 // Print daarna nog één zin:
 // - vanaf 100 procent: Energieneutraal.
 // - vanaf 60 procent: Goed bezig.

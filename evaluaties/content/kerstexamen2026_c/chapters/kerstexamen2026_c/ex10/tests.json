@@ -5,7 +5,8 @@
       "plaatsen": 50,
       "reizigers": 30
     },
-    "stdout": "Bezetting: 60 procent.\nNog plaatsen vrij."
+    "stdout": "Bezetting: 60 procent.\nNog plaatsen vrij.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 1",
@@ -13,7 +14,8 @@
       "plaatsen": 50,
       "reizigers": 45
     },
-    "stdout": "Bezetting: 90 procent.\nBus bijna vol."
+    "stdout": "Bezetting: 90 procent.\nBus bijna vol.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 2",
@@ -21,30 +23,34 @@
       "plaatsen": 50,
       "reizigers": 20
     },
-    "stdout": "Bezetting: 40 procent.\nNog plaatsen vrij."
+    "stdout": "Bezetting: 40 procent.\nNog plaatsen vrij.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
       "plaatsen": 50,
-      "reizigers": 19
+      "reizigers": 10
     },
-    "stdout": "Bezetting: 38 procent.\nRustige rit."
+    "stdout": "Bezetting: 20 procent.\nRustige rit.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
-      "plaatsen": 60,
-      "reizigers": 50
+      "plaatsen": 40,
+      "reizigers": 38
     },
-    "stdout": "Bezetting: 83 procent.\nNog plaatsen vrij."
+    "stdout": "Bezetting: 95 procent.\nBus bijna vol.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   },
   {
     "label": "Extra situatie 5",
     "variables": {
-      "plaatsen": 80,
-      "reizigers": 79
+      "plaatsen": 40,
+      "reizigers": 12
     },
-    "stdout": "Bezetting: 99 procent.\nBus bijna vol."
+    "stdout": "Bezetting: 30 procent.\nRustige rit.",
+    "hint": "Bereken het percentage, print het, en kies daarna de juiste zin van hoog naar laag."
   }
 ]
