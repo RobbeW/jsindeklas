@@ -16,6 +16,29 @@ TIMED_CONFIGS = {
 }
 TIMED_BINDINGS = {revision: {**TIMED_BINDING, 'revision': revision} for revision in TIMED_CONFIGS}
 
+# Other timed assessments carry their own binding in the prompt file. Parallel exam
+# versions share one assessment_id and differ in variant and revision, so one class
+# with mixed versions is a single intake batch.
+EXAM_PROMPT_FILES = (
+    'timed-prompts-kerstexamen-2026-a-v1.json',
+    'timed-prompts-kerstexamen-2026-b-v1.json',
+    'timed-prompts-kerstexamen-2026-c-v1.json',
+)
+for _name in EXAM_PROMPT_FILES:
+    _config = json.loads(Path(__file__).with_name(_name).read_text(encoding='utf-8'))
+    TIMED_CONFIGS[_config['revision']] = _config
+    TIMED_BINDINGS[_config['revision']] = {'assessment_id': _config['assessment_id'], 'variant': _config['variant'],
+                                           'revision': _config['revision'], 'adapter_version': TIMED_BINDING['adapter_version']}
+TIMED_ASSESSMENT_IDS = frozenset(binding['assessment_id'] for binding in TIMED_BINDINGS.values())
+ASSESSMENT_TITLES = {'toets_3': 'Toets Hoofdstuk 3: De Selectie',
+                     **{config['assessment_id']: config['assessment_title'] for config in TIMED_CONFIGS.values()
+                        if 'assessment_title' in config}}
+
+
+def assessment_title(assessment_id):
+    """Teacher-facing name of an assessment, shared by its parallel versions."""
+    return ASSESSMENT_TITLES.get(assessment_id, assessment_id)
+
 
 def _normal(text):
     return re.sub(r'\s+', ' ', unicodedata.normalize('NFC', text)).strip()
@@ -93,7 +116,8 @@ def inspect_timed(pages):
         return result('triage', 'footer_incomplete')
     heads = [(i, int(m.group(1)), int(m.group(2))) for i, (_, line) in enumerate(flat)
              if _native(line, 18) and (m := re.fullmatch(r'Oefening (\d+) / (\d+)', line['text']))]
-    if [(n, total) for _, n, total in heads] != [(i, 9) for i in range(1, 10)]:
+    count = len(config['questions'])
+    if [(n, total) for _, n, total in heads] != [(i, count) for i in range(1, count + 1)]:
         return result('triage', 'section_order_or_missing')
     toc_labels = [i for i, l in enumerate(cover) if l['text'] == 'Inhoud:' and _native(l, 13)]
     if len(toc_labels) != 1 or not any(l['text'] == config['title'] for l in cover[:toc_labels[0]]):
@@ -110,7 +134,7 @@ def inspect_timed(pages):
               'Canvas:': 'canvas', 'Canvas van eerdere code:': 'canvas',
               'Beoordeling & feedback leerkracht:': 'review'}
     for i, (start, _, _) in enumerate(heads):
-        end = heads[i+1][0] if i < 8 else footer_i
+        end = heads[i+1][0] if i < count - 1 else footer_i
         lines = flat[start:end]
         q = config['questions'][i]
         sections.append({'question_id': q['id'], 'start_page': lines[0][0],

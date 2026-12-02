@@ -181,17 +181,22 @@ function main() {
         validateEvalRegex(testcase, context);
       });
     });
-    if (assessment.id === "toets_3" && assessment.contentRevision === "toets-3-2026-01-09-v2") {
-      const pinned = readJson(path.join(ROOT_DIR, "grading/intake/timed-prompts-v2.json"));
+    const bindingFile = assessment.id === "toets_3" && assessment.contentRevision === "toets-3-2026-01-09-v2"
+      ? "grading/intake/timed-prompts-v2.json"
+      : `grading/intake/timed-prompts-${assessment.contentRevision}.json`;
+    if (fs.existsSync(path.join(ROOT_DIR, bindingFile))) {
+      const pinned = readJson(path.join(ROOT_DIR, bindingFile));
       const sources = exerciseEntries.map(entry => {
         const metaPath = path.join(path.dirname(chapterPath), entry.path);
         const meta = readJson(metaPath);
         const starter = fs.readFileSync(path.join(path.dirname(metaPath), meta.starterPath), "utf8");
         return { id: meta.id, starter, title: meta.title };
       });
+      const label = `${assessment.contentRevision}-promptbinding`;
       const hash = createHash("sha256").update(JSON.stringify(sources)).digest("hex");
-      expect(pinned.source_blob === hash, "De v2-promptvingerafdruk wijkt af van de startcode.");
-      expect(pinned.questions.length === sources.length, "De v2-promptbinding mist oefeningen.");
+      expect(pinned.source_blob === hash, `De ${label} wijkt af van de startcode; genereer de binding opnieuw.`);
+      expect(pinned.questions.length === sources.length, `De ${label} mist oefeningen.`);
+      if (pinned.revision !== undefined) expect(pinned.revision === assessment.contentRevision && pinned.title === assessment.title, `De ${label} hoort bij een andere evaluatie.`);
       sources.forEach((source, index) => {
         const question = pinned.questions[index];
         const lines = [];
@@ -199,7 +204,7 @@ function main() {
           if (line.trim() && !line.trim().startsWith("//")) break;
           lines.push(line);
         }
-        expect(question.id === source.id && question.title === source.title && question.starter === source.starter && question.prompt === lines.join("\n").trim(), `De v2-promptbinding van ${source.id} wijkt af.`);
+        expect(question.id === source.id && question.title === source.title && question.starter === source.starter && question.prompt === lines.join("\n").trim(), `De ${label} van ${source.id} wijkt af.`);
       });
     }
   });

@@ -1,0 +1,70 @@
+{
+  "source_blob": "2c44dc6f9a23975250067c7cea378ea46aa0c053c6622352729e2c8fe6aa1364",
+  "title": "JavaScript: Kerstexamen 2026 - Versie B",
+  "assessment_id": "kerstexamen2026",
+  "assessment_title": "JavaScript: Kerstexamen 2026",
+  "variant": "b",
+  "revision": "kerstexamen-2026-b-v1",
+  "questions": [
+    {
+      "id": "kerstexamen2026_b-ex01",
+      "title": "1. Zwemtraining",
+      "prompt": "// Gegeven:\n// Ilias zwemt drie trainingen: 1250 m, 1400 m en 975 m.\n//\n// Gevraagd:\n// Bereken hoeveel meter Ilias in totaal zwom en hoeveel meter gemiddeld per training.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Ilias zwom ... meter, gemiddeld ... meter per training.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Ilias zwemt drie trainingen: 1250 m, 1400 m en 975 m.\n//\n// Gevraagd:\n// Bereken hoeveel meter Ilias in totaal zwom en hoeveel meter gemiddeld per training.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Ilias zwom ... meter, gemiddeld ... meter per training.\n\n// Laat deze variabelen staan.\nvar training1 = 1250;\nvar training2 = 1400;\nvar training3 = 975;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex02",
+      "title": "2. Snelheidscontrole",
+      "prompt": "// Gegeven:\n// Een auto rijdt 47 km/u in de straat.\n//\n// Gevraagd:\n// Rijdt de auto sneller dan 50 km/u, dan print je: Te snel gereden.\n// Anders print je: Snelheid in orde.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een auto rijdt 47 km/u in de straat.\n//\n// Gevraagd:\n// Rijdt de auto sneller dan 50 km/u, dan print je: Te snel gereden.\n// Anders print je: Snelheid in orde.\n\n// Laat deze variabelen staan.\nvar snelheid = 47;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex03",
+      "title": "3. Badge verdienen",
+      "prompt": "// Gegeven:\n// In een game heeft Sara 1250 punten.\n//\n// Gevraagd:\n// Vanaf 1000 punten krijgt ze een badge. Print dan: Badge ontgrendeld!\n// Heeft ze minder punten, dan print je niets.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// In een game heeft Sara 1250 punten.\n//\n// Gevraagd:\n// Vanaf 1000 punten krijgt ze een badge. Print dan: Badge ontgrendeld!\n// Heeft ze minder punten, dan print je niets.\n\n// Laat deze variabelen staan.\nvar punten = 1250;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex04",
+      "title": "4. Lokaal zoeken",
+      "prompt": "// Gegeven:\n// Amira zoekt het lokaal voor haar volgende les: wiskunde.\n//\n// Gevraagd:\n// Voor \"wiskunde\" print je: Ga naar lokaal B12.\n// Voor \"informatica\" print je: Ga naar lokaal C04.\n// Voor \"biologie\" print je: Ga naar lokaal A07.\n// Voor elk ander vak print je: Vraag het aan het secretariaat.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Amira zoekt het lokaal voor haar volgende les: wiskunde.\n//\n// Gevraagd:\n// Voor \"wiskunde\" print je: Ga naar lokaal B12.\n// Voor \"informatica\" print je: Ga naar lokaal C04.\n// Voor \"biologie\" print je: Ga naar lokaal A07.\n// Voor elk ander vak print je: Vraag het aan het secretariaat.\n\n// Laat deze variabelen staan.\nvar vak = \"wiskunde\";\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex05",
+      "title": "5. Batterij",
+      "prompt": "// Gegeven:\n// De batterij van je smartphone staat op 25%.\n//\n// Gevraagd:\n// Tot en met 10% print je: Batterij bijna leeg.\n// Tot en met 30% print je: Batterij laag.\n// Tot en met 80% print je: Batterij in orde.\n// Boven 80% print je: Batterij vol.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// De batterij van je smartphone staat op 25%.\n//\n// Gevraagd:\n// Tot en met 10% print je: Batterij bijna leeg.\n// Tot en met 30% print je: Batterij laag.\n// Tot en met 80% print je: Batterij in orde.\n// Boven 80% print je: Batterij vol.\n\n// Laat deze variabelen staan.\nvar batterij = 25;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex06",
+      "title": "6. Fitnessabonnement",
+      "prompt": "// Gegeven:\n// Een fitnessabonnement kost 30 euro per maand.\n// Lisa is geen leerling.\n//\n// Gevraagd:\n// Leerlingen krijgen 20% korting op het maandbedrag.\n// Wie geen leerling is, betaalt 5 euro extra inschrijvingsgeld.\n// Print daarna: Maandbedrag: ... euro.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een fitnessabonnement kost 30 euro per maand.\n// Lisa is geen leerling.\n//\n// Gevraagd:\n// Leerlingen krijgen 20% korting op het maandbedrag.\n// Wie geen leerling is, betaalt 5 euro extra inschrijvingsgeld.\n// Print daarna: Maandbedrag: ... euro.\n\n// Laat deze variabelen staan.\nvar maandbedrag = 30;\nvar leerling = false;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex07",
+      "title": "7. Raad het getal",
+      "prompt": "// Gegeven:\n// In een bokaal zitten 453 snoepjes.\n// Jouw gok is 412.\n//\n// Gevraagd:\n// Is je gok te laag, dan print je: Te laag.\n// Is je gok precies juist, dan print je: Gewonnen!\n// Is je gok te hoog, dan print je: Te hoog.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// In een bokaal zitten 453 snoepjes.\n// Jouw gok is 412.\n//\n// Gevraagd:\n// Is je gok te laag, dan print je: Te laag.\n// Is je gok precies juist, dan print je: Gewonnen!\n// Is je gok te hoog, dan print je: Te hoog.\n\n// Laat deze variabelen staan.\nvar gok = 412;\nvar aantal = 453;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex08",
+      "title": "8. Verbeterwerk: bordspel",
+      "prompt": "// Gegeven:\n// Bij een bordspel gooi je met een dobbelsteen.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - gooi je precies 6: Nog eens gooien!\n// - gooi je 3 of meer: Zet je pion vooruit.\n// - anders: Beurt voorbij.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Bij een bordspel gooi je met een dobbelsteen.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - gooi je precies 6: Nog eens gooien!\n// - gooi je 3 of meer: Zet je pion vooruit.\n// - anders: Beurt voorbij.\n\n// Laat deze variabelen staan.\nvar worp = 4;\n\n// Verbeter de code hieronder.\n// if (\"worp = 6\") {\n//   console.log(\"Nog eens gooien!\");\n// else if (worp => 3); {\n//   console.log(\"Zet je pion vooruit.\");\n// } else (worp < 3) {\n//   console.log(\"Beurt voorbij.\");\n// }\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex09",
+      "title": "9. Quiz",
+      "prompt": "// Gegeven:\n// Een quiz heeft 20 vragen.\n// Yasmine beantwoordt er 17 juist.\n//\n// Gevraagd:\n// Bereken welk percentage van de vragen Yasmine juist had.\n// Rond af op een geheel getal en print: Score: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Quizkampioen!\n// - vanaf 50 procent: Mooi gedaan.\n// - minder dan 50 procent: Volgende keer beter.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een quiz heeft 20 vragen.\n// Yasmine beantwoordt er 17 juist.\n//\n// Gevraagd:\n// Bereken welk percentage van de vragen Yasmine juist had.\n// Rond af op een geheel getal en print: Score: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Quizkampioen!\n// - vanaf 50 procent: Mooi gedaan.\n// - minder dan 50 procent: Volgende keer beter.\n\n// Laat deze variabelen staan.\nvar vragen = 20;\nvar juist = 17;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_b-ex10",
+      "title": "10. Zwembad",
+      "prompt": "// Gegeven:\n// Het is vandaag 22 graden.\n// De zon schijnt.\n//\n// Gevraagd:\n// Vanaf 25 graden print je: Het buitenbad is open.\n// Is het kouder, dan hangt het af van de zon:\n// - schijnt de zon, dan print je: Alleen het terras is open.\n// - anders print je: Enkel het binnenbad is open.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Het is vandaag 22 graden.\n// De zon schijnt.\n//\n// Gevraagd:\n// Vanaf 25 graden print je: Het buitenbad is open.\n// Is het kouder, dan hangt het af van de zon:\n// - schijnt de zon, dan print je: Alleen het terras is open.\n// - anders print je: Enkel het binnenbad is open.\n\n// Laat deze variabelen staan.\nvar temperatuur = 22;\nvar zon = true;\n\n// Schrijf hieronder je code.\n"
+    }
+  ]
+}

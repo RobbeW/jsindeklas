@@ -38,7 +38,8 @@ def load_rubric(path, registration):
         raise ValueError('rubric binding mismatch')
     if rubric['caps'] not in ([], {}):
         raise ValueError('caps are out of scope')
-    if rubric['total_max'] != 45 or rubric['question_max'] != 5 or rubric['score_step'] != 0.5:
+    if (rubric['question_max'] != 5 or rubric['score_step'] != 0.5
+            or rubric['total_max'] != rubric['question_max'] * len(config['questions'])):
         raise ValueError('invalid score budget')
     criteria = rubric['criteria']
     if not isinstance(criteria, dict) or len(criteria) != 4:

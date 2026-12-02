@@ -47,7 +47,7 @@ function collect() {
       if (changed) marks[sel.dataset.cid] = Number(sel.value);
     });
     let total = 0; sec.querySelectorAll('select[data-cid]').forEach(sel => total += Number(sel.value));
-    sec.querySelector('.total').textContent = String(total).replace('.', ',') + ' / 45';
+    sec.querySelector('.total').textContent = String(total).replace('.', ',') + ' / ' + sec.dataset.max;
     const checked = sec.querySelector('.src').checked, approve = sec.querySelector('.ok').checked;
     decisions[sid] = { revision: Number(sec.dataset.rev), source_checked: checked, approve, marks };
     document.querySelector(`nav a[href="#${sid}"]`).classList.toggle('done', checked && approve);
@@ -93,7 +93,8 @@ def build_review_page(workspace, class_id):
                 lines = ''.join(f"<li>{_e(json.dumps(s['variables'], ensure_ascii=False))}: verwacht “{_e(s['expected'])}”, "
                                 f"kreeg “{_e(s['stdout'] or s.get('error') or s['status'])}”</li>" for s in failed)
                 advice_html = (f"<p class='{'adv-ok' if ok else 'adv-bad'}'>Scenario-advies: {advice['lenient_passed']}/{advice['total']} "
-                               f"(soepel), {advice['strict_passed']}/{advice['total']} (strikt) · voorstel functioneel {1 if ok else 0}</p>"
+                               f"(soepel), {advice['strict_passed']}/{advice['total']} (strikt) · voorstel functioneel {1 if ok else 0}"
+                               f"{f' · {n} afgebroken pdf-regel(s) samengevoegd' if (n := advice.get('samengevoegde_regels')) else ''}</p>"
                                + (f'<ul>{lines}</ul>' if lines else ''))
             else:
                 advice_html = f"<p class='meta'>Scenario-advies: {_e(advice.get('status', 'niet uitgevoerd'))}</p>"
@@ -122,7 +123,8 @@ def build_review_page(workspace, class_id):
         approved = review_store.current_approval(snapshot)
         source = context['source'].resolve().as_uri()
         sections.append(
-            f"<section class='pupil' id='{_e(sid)}' data-sid='{_e(sid)}' data-rev='{snapshot['revision']}'>"
+            f"<section class='pupil' id='{_e(sid)}' data-sid='{_e(sid)}' data-rev='{snapshot['revision']}' "
+            f"data-max='{snapshot['score']['totals']['maximum']:g}'>"
             f"<h2>{_e(name)} <span class='total'></span></h2>"
             f"<p class='meta'>{_e(row['learner']['class_name'])} · revisie {snapshot['revision']} · "
             f"<a href='{_e(source)}' target='_blank' rel='noopener'>originele pdf openen</a>"
@@ -187,5 +189,6 @@ def apply_decisions(workspace, decisions_path, actor):
         from grading.release import release_status
         if release_status(workflow.private_path(workspace, 'reports'), sid, snapshot) != 'current':
             workflow.release(workspace, sid, snapshot['revision'], None)
-        report.append((name, f"goedgekeurd en vrijgegeven · {snapshot['score']['totals']['earned']:g}/45"))
+        totals = snapshot['score']['totals']
+        report.append((name, f"goedgekeurd en vrijgegeven · {totals['earned']:g}/{totals['maximum']:g}"))
     return report

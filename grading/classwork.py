@@ -21,6 +21,10 @@ def class_rows(workspace, class_id):
             if row.get('class_id') == class_id and row['disposition'] == 'accepted']
     if not rows:
         raise ValueError(f'Geen aanvaarde inzendingen voor klas {class_id}. Voer eerst intake uit.')
+    assessments = sorted({row['binding']['assessment_id'] for row in rows})
+    if len(assessments) > 1:
+        raise ValueError(f'Klas {class_id} heeft inzendingen van meerdere evaluaties ({", ".join(assessments)}). '
+                         'Gebruik een afzonderlijke werkmap per evaluatie met --workspace.')
     return sorted(rows, key=lambda row: (row.get('learner') or {}).get('name', '').lower())
 
 
@@ -125,7 +129,8 @@ def finalise_class(workspace, class_id, actor, reason, attest_sources):
             snapshot = _mutate(workspace, submission, actor, f'{reason}: criteria en totaal goedgekeurd', 'approve', {})
         if release_status(reports, submission, snapshot) != 'current':
             workflow.release(workspace, submission, snapshot['revision'], None)
-        report.append((row, f"vrijgegeven · {snapshot['score']['totals']['earned']:g}/45"))
+        totals = snapshot['score']['totals']
+        report.append((row, f"vrijgegeven · {totals['earned']:g}/{totals['maximum']:g}"))
     return report
 
 
@@ -167,6 +172,7 @@ def class_report(workspace, class_id):
     from grading.scenarios import load_for_submission
 
     totals, per_question, per_criterion = [], defaultdict(list), defaultdict(list)
+    maxima = set()
     titles, errors, blanks = Counter(), Counter(), Counter()
     scenario = defaultdict(lambda: [0, 0])
     rows = class_rows(workspace, class_id)
@@ -178,6 +184,7 @@ def class_report(workspace, class_id):
             open_count += 1
             continue
         totals.append(score['totals']['earned'])
+        maxima.add(score['totals']['maximum'])
         by_q = defaultdict(float)
         for criterion in score['criteria']:
             by_q[criterion['question_id']] += criterion['effective_points']
@@ -201,12 +208,15 @@ def class_report(workspace, class_id):
     num = lambda v: f'{v:.1f}'.replace('.', ',')
     ordered = sorted(totals)
     median = (ordered[len(ordered) // 2] + ordered[(len(ordered) - 1) // 2]) / 2
-    lines = [f'# Klasrapport {class_id} · Toets Hoofdstuk 3: De Selectie', '',
+    from grading.intake.timed import assessment_title
+    maximum = max(maxima)
+    title = assessment_title(rows[0]['binding']['assessment_id'])
+    lines = [f'# Klasrapport {class_id} · {title}', '',
              f'Alleen voor de leerkracht. {len(totals)} volledig beoordeeld'
              + (f', {open_count} nog open' if open_count else '') + '.', '',
-             f'- Gemiddelde: **{num(sum(totals) / len(totals))}/45** · mediaan {num(median)} · '
+             f'- Gemiddelde: **{num(sum(totals) / len(totals))}/{maximum:g}** · mediaan {num(median)} · '
              f'laagste {num(ordered[0])} · hoogste {num(ordered[-1])}',
-             f'- Minstens de helft (22,5): **{sum(t >= 22.5 for t in totals)} van {len(totals)}**', '',
+             f'- Minstens de helft ({num(maximum / 2)}): **{sum(t >= maximum / 2 for t in totals)} van {len(totals)}**', '',
              '## Per oefening', '', '| Oefening | Gemiddeld /5 | Blanco | Werkt (scenario’s, soepel) |', '|---|---|---|---|']
     for qid in sorted(per_question):
         passed, checked = scenario.get(qid, [0, 0])

@@ -70,7 +70,7 @@ def main(argv=None):
     lms.add_argument("zip", type=Path)
     lms.add_argument("--class", dest="class_id", required=True, help="klasmap in de zip, bv. 2A")
     lms.add_argument("--batch", required=True, help="nieuwe submap onder submissions/")
-    lms.add_argument("--assessment", default="toets_3")
+    lms.add_argument("--assessment", default="toets_3", help="toets_3 of kerstexamen2026 (alle versies A/B/C samen)")
     lms.add_argument("--attempt", default="eerste")
     from grading.reviewer import add_commands
     add_commands(commands)

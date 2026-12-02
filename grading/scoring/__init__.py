@@ -9,8 +9,13 @@ def score(rubric, evidence, marks, source_attested=False):
         raise ValueError('invalid scoring inputs')
     if rubric.get('caps') not in ([], {}):
         raise ValueError('caps are out of scope')
-    expected = {f"{q['id']}.{suffix}": (q['id'], spec) for q in CONFIG['questions'] for suffix, spec in rubric['criteria'].items()}
-    if len(expected) != 36:
+    # The key's question IDs are bound to the route at load; Toets 3 keeps its pinned order.
+    legacy = [q['id'] for q in CONFIG['questions']]
+    question_ids = list(rubric.get('questions') or legacy)
+    if set(question_ids) == set(legacy):
+        question_ids = legacy
+    expected = {f"{qid}.{suffix}": (qid, spec) for qid in question_ids for suffix, spec in rubric['criteria'].items()}
+    if not question_ids or len(rubric['criteria']) != 4 or len(expected) != 4 * len(question_ids):
         raise ValueError('invalid rubric criteria')
     evid = {}
     for item in evidence:

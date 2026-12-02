@@ -22,7 +22,7 @@ from reportlab.lib.utils import ImageReader
 
 from grading.review_store import current_approval, _fingerprint, _validate_feedback
 from grading.practice import PRACTICE
-from grading.intake import CONFIG
+from grading.intake import CONFIG, TIMED_CONFIGS
 from grading.evidence_policy import is_learner_evidence
 from grading.proposals import validate_assessment_context
 
@@ -36,6 +36,9 @@ RULE = colors.HexColor('#E2DDEA')
 # Display titles: the pinned prompt title of exercise 1 ends in a literal '...'.
 DISPLAY_TITLES = {'toets_3-ex01': '1. Korting vanaf 60 euro'}
 QUESTION_TITLES = {question['id']: DISPLAY_TITLES.get(question['id'], question['title']) for question in CONFIG['questions']}
+for _config in TIMED_CONFIGS.values():
+    for _question in _config['questions']:
+        QUESTION_TITLES.setdefault(_question['id'], _question['title'])
 _EXERCISE_PREFIX = re.compile(r'^\s*Oefening\s+\d+\s*[:.]\s*', re.I)
 
 

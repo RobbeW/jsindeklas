@@ -21,7 +21,8 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 from pypdf import PdfReader
 
-from grading.intake.timed import TIMED_BINDING, TIMED_CONFIG, TIMED_BINDINGS, TIMED_CONFIGS, has_timed_footer, inspect_timed
+from grading.intake.timed import (TIMED_ASSESSMENT_IDS, TIMED_BINDING, TIMED_CONFIG, TIMED_BINDINGS, TIMED_CONFIGS,
+                                  has_timed_footer, inspect_timed)
 
 CONFIG = json.loads(Path(__file__).with_name('prompts.json').read_text(encoding='utf-8'))
 BINDING = {'assessment_id': 'toets_3', 'variant': 'regular', 'revision': 'legacy-toets-4-741bede', 'adapter_version': 'bundled-jspdf-v1'}
@@ -170,7 +171,7 @@ def scan(root, manifest):
         required = ('source', 'roster_id', 'class_id', 'name', 'class_name', 'assessment_id', 'attempt_slot')
         if any(not isinstance(entry.get(k), str) or not entry[k].strip() for k in required):
             r.update(disposition='triage', reasons=['manifest_fields_missing']); continue
-        if entry['assessment_id'] != BINDING['assessment_id']:
+        if entry['assessment_id'] not in {BINDING['assessment_id'], *TIMED_ASSESSMENT_IDS}:
             r.update(disposition='unsupported', reasons=['assessment_mismatch']); continue
         try:
             path = _resolve(root, entry['source'])
@@ -197,7 +198,9 @@ def scan(root, manifest):
             r.update(disposition='corrupt', reasons=['pdf_unreadable']); continue
         r.update(disposition=disposition, reasons=reasons, sections=sections,
                  binding=dict(binding), route_fingerprint=fingerprint)
-        if disposition == 'accepted':
+        if disposition == 'accepted' and binding['assessment_id'] != entry['assessment_id']:
+            r.update(disposition='unsupported', reasons=['assessment_mismatch'])
+        elif disposition == 'accepted':
             name = re.search(r'^Naam:\s*(.*?)\s*$', pages[0], re.M)
             klass = re.search(r'^Klas:\s*(.*?)\s*$', pages[0], re.M)
             if not name or not klass or _norm(name.group(1)) != _norm(entry['name']) or _norm(klass.group(1)) != _norm(entry['class_name']):

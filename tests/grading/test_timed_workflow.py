@@ -46,7 +46,7 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
         line(question['title'])
     for number, (question, answer) in enumerate(zip(config['questions'], answers), 1):
         page()
-        heading(f'Oefening {number} / 9', 18)
+        heading(f'Oefening {number} / {len(config["questions"])}', 18)
         line(question['title'])
         prompt = question['prompt']
         if changed_prompt and number == 9:

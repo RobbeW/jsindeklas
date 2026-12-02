@@ -34,6 +34,15 @@ function runOne(job) {
     const log = function () { if (out.length < ${MAX_LINES}) out.push(Array.prototype.map.call(arguments, show).join(' ')); };
     Object.defineProperty(globalThis, 'console', { value: Object.freeze({ log }), enumerable: false });
     Object.defineProperty(globalThis, '__jsikOutput', { value: () => out.join('\\n'), enumerable: false });
+    // Same rounding helper as the platform (library.js window.round), defined inside the realm.
+    const round = function (value, decimals = 0) {
+      const num = Number(value);
+      if (isNaN(num)) return NaN;
+      decimals = Math.max(0, Math.min(10, Number(decimals) || 0));
+      const factor = Math.pow(10, decimals);
+      return Math.round(num * factor) / factor;
+    };
+    Object.defineProperty(globalThis, 'round', { value: Object.freeze(round), enumerable: false });
   })();`, context);
   const output = () => { try { return String(vm.runInContext('__jsikOutput()', context, { timeout: 100 })); } catch (e) { return ''; } };
   try {

@@ -1,0 +1,70 @@
+{
+  "source_blob": "dfc773fb95f76dbcc219a6c729d0d7bfbf77328fa616d2b87937e32da51d93c6",
+  "title": "JavaScript: Kerstexamen 2026 - Versie C",
+  "assessment_id": "kerstexamen2026",
+  "assessment_title": "JavaScript: Kerstexamen 2026",
+  "variant": "c",
+  "revision": "kerstexamen-2026-c-v1",
+  "questions": [
+    {
+      "id": "kerstexamen2026_c-ex01",
+      "title": "1. Zonwering",
+      "prompt": "// Gegeven:\n// Het is buiten 27 graden.\n//\n// Gevraagd:\n// Vanaf 25 graden gaat de zonwering omlaag. Print dan: Zonwering omlaag.\n// Is het kouder, dan print je niets.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Het is buiten 27 graden.\n//\n// Gevraagd:\n// Vanaf 25 graden gaat de zonwering omlaag. Print dan: Zonwering omlaag.\n// Is het kouder, dan print je niets.\n\n// Laat deze variabelen staan.\nvar temperatuur = 27;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex02",
+      "title": "2. Fietsweek",
+      "prompt": "// Gegeven:\n// Mila fietst drie dagen: 14 km, 9 km en 23 km.\n//\n// Gevraagd:\n// Bereken hoeveel km Mila in totaal fietste en hoeveel km gemiddeld per dag.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Mila fietste ... km, gemiddeld ... km per dag.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Mila fietst drie dagen: 14 km, 9 km en 23 km.\n//\n// Gevraagd:\n// Bereken hoeveel km Mila in totaal fietste en hoeveel km gemiddeld per dag.\n// Rond het gemiddelde af op 1 cijfer na de komma.\n// Print: Mila fietste ... km, gemiddeld ... km per dag.\n\n// Laat deze variabelen staan.\nvar dag1 = 14;\nvar dag2 = 9;\nvar dag3 = 23;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex03",
+      "title": "3. Treinperron",
+      "prompt": "// Gegeven:\n// Jasper neemt de trein naar Brugge.\n//\n// Gevraagd:\n// Naar \"Gent\" print je: Perron 3.\n// Naar \"Brugge\" print je: Perron 5.\n// Naar \"Antwerpen\" print je: Perron 7.\n// Naar elke andere bestemming print je: Geen rechtstreekse trein.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Jasper neemt de trein naar Brugge.\n//\n// Gevraagd:\n// Naar \"Gent\" print je: Perron 3.\n// Naar \"Brugge\" print je: Perron 5.\n// Naar \"Antwerpen\" print je: Perron 7.\n// Naar elke andere bestemming print je: Geen rechtstreekse trein.\n\n// Laat deze variabelen staan.\nvar bestemming = \"Brugge\";\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex04",
+      "title": "4. Schermtijd",
+      "prompt": "// Gegeven:\n// Lien zat vandaag 95 minuten op haar smartphone.\n//\n// Gevraagd:\n// Zat ze er meer dan 120 minuten op, dan print je: Tijd voor een pauze.\n// Anders print je: Schermtijd in orde.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Lien zat vandaag 95 minuten op haar smartphone.\n//\n// Gevraagd:\n// Zat ze er meer dan 120 minuten op, dan print je: Tijd voor een pauze.\n// Anders print je: Schermtijd in orde.\n\n// Laat deze variabelen staan.\nvar minuten = 95;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex05",
+      "title": "5. Webshop",
+      "prompt": "// Gegeven:\n// Je bestelling kost 60 euro.\n// Je hebt een kortingscode.\n//\n// Gevraagd:\n// Met een kortingscode gaat er 15% af van het totaal.\n// Zonder kortingscode komen er 4 euro verzendkosten bij.\n// Print daarna: Totaal: ... euro.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Je bestelling kost 60 euro.\n// Je hebt een kortingscode.\n//\n// Gevraagd:\n// Met een kortingscode gaat er 15% af van het totaal.\n// Zonder kortingscode komen er 4 euro verzendkosten bij.\n// Print daarna: Totaal: ... euro.\n\n// Laat deze variabelen staan.\nvar totaal = 60;\nvar kortingscode = true;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex06",
+      "title": "6. Lift",
+      "prompt": "// Gegeven:\n// In de lift mogen maximaal 8 personen.\n// Er staan 6 personen in de lift.\n//\n// Gevraagd:\n// Zijn er minder personen dan het maximum, dan print je: Er kan nog iemand bij.\n// Is het precies het maximum, dan print je: De lift is vol.\n// Zijn er meer personen, dan print je: Te veel personen!\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// In de lift mogen maximaal 8 personen.\n// Er staan 6 personen in de lift.\n//\n// Gevraagd:\n// Zijn er minder personen dan het maximum, dan print je: Er kan nog iemand bij.\n// Is het precies het maximum, dan print je: De lift is vol.\n// Zijn er meer personen, dan print je: Te veel personen!\n\n// Laat deze variabelen staan.\nvar personen = 6;\nvar maximum = 8;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex07",
+      "title": "7. Pakjesdienst",
+      "prompt": "// Gegeven:\n// Een pakje weegt 12 kg.\n//\n// Gevraagd:\n// Tot en met 2 kg print je: Klein pakket.\n// Tot en met 10 kg print je: Middelgroot pakket.\n// Tot en met 30 kg print je: Groot pakket.\n// Is het pakje zwaarder, dan print je: Te zwaar voor de pakjesdienst.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een pakje weegt 12 kg.\n//\n// Gevraagd:\n// Tot en met 2 kg print je: Klein pakket.\n// Tot en met 10 kg print je: Middelgroot pakket.\n// Tot en met 30 kg print je: Groot pakket.\n// Is het pakje zwaarder, dan print je: Te zwaar voor de pakjesdienst.\n\n// Laat deze variabelen staan.\nvar gewicht = 12;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex08",
+      "title": "8. Wachtrij",
+      "prompt": "// Gegeven:\n// Aan de achtbaan is de wachttijd 45 minuten.\n// Tim heeft geen snelpas.\n//\n// Gevraagd:\n// Bij een wachttijd van minder dan 30 minuten print je: Sluit aan in de rij.\n// Bij 30 minuten of meer hangt het af van je snelpas:\n// - met snelpas print je: Neem de snelpas-ingang.\n// - zonder snelpas print je: Kies een andere attractie.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Aan de achtbaan is de wachttijd 45 minuten.\n// Tim heeft geen snelpas.\n//\n// Gevraagd:\n// Bij een wachttijd van minder dan 30 minuten print je: Sluit aan in de rij.\n// Bij 30 minuten of meer hangt het af van je snelpas:\n// - met snelpas print je: Neem de snelpas-ingang.\n// - zonder snelpas print je: Kies een andere attractie.\n\n// Laat deze variabelen staan.\nvar wachttijd = 45;\nvar snelpas = false;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex09",
+      "title": "9. Verbeterwerk: parkeergarage",
+      "prompt": "// Gegeven:\n// Een parkeergarage toont hoeveel plaatsen er vrij zijn.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - precies 0 vrije plaatsen: Volzet.\n// - vanaf 50 vrije plaatsen: Veel plaats.\n// - anders: Nog enkele plaatsen.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een parkeergarage toont hoeveel plaatsen er vrij zijn.\n// Hieronder staat code van een leerling met 6 fouten.\n// De code staat in commentaar: haal eerst alle // weg.\n//\n// Gevraagd:\n// Verbeter de fouten. De code print dan exact één zin:\n// - precies 0 vrije plaatsen: Volzet.\n// - vanaf 50 vrije plaatsen: Veel plaats.\n// - anders: Nog enkele plaatsen.\n\n// Laat deze variabelen staan.\nvar plaatsen = 12;\n\n// Verbeter de code hieronder.\n// if (plaatsen = 0); {\n//   console.log(\"Volzet.\");\n// } else if (\"plaatsen => 50\") {\n//   console.log(\"Veel plaats.\");\n// } else (plaatsen < 50) {\n//   console.log(\"Nog enkele plaatsen.\");\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex10",
+      "title": "10. Busbezetting",
+      "prompt": "// Gegeven:\n// Een bus heeft 50 zitplaatsen.\n// Er zitten 30 reizigers op de bus.\n//\n// Gevraagd:\n// Bereken welk percentage van de zitplaatsen bezet is.\n// Rond af op een geheel getal en print: Bezetting: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Bus bijna vol.\n// - vanaf 40 procent: Nog plaatsen vrij.\n// - minder dan 40 procent: Rustige rit.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een bus heeft 50 zitplaatsen.\n// Er zitten 30 reizigers op de bus.\n//\n// Gevraagd:\n// Bereken welk percentage van de zitplaatsen bezet is.\n// Rond af op een geheel getal en print: Bezetting: ... procent.\n// Print daarna nog één zin:\n// - vanaf 90 procent: Bus bijna vol.\n// - vanaf 40 procent: Nog plaatsen vrij.\n// - minder dan 40 procent: Rustige rit.\n\n// Laat deze variabelen staan.\nvar plaatsen = 50;\nvar reizigers = 30;\n\n// Schrijf hieronder je code.\n"
+    }
+  ]
+}

@@ -25,13 +25,52 @@ READABLE = [RUNNER, REPO / 'scenario-code.js', REPO / 'student-code.js', REPO / 
 FORMAT = 'jsik-scenarios-v1'
 PROCESS_TIMEOUT = 60
 _INPUT_LINE = re.compile(r'^\s*var\s+([A-Za-z_$][\w$]*)\s*=.*;\s*$')
+# Toets 3: 'Laat deze invoervariabelen ... staan'; Kerstexamen 2026: 'Laat deze variabelen staan.'
+_INPUT_NOTE = re.compile(r'Laat deze (?:invoer)?variabelen')
+_SOFT_WRAP_MIN = 50
+
+
+def _open_string(line):
+    """True when a code line ends inside a '...' or "..." literal (outside a // comment)."""
+    quote, i = None, 0
+    while i < len(line):
+        char = line[i]
+        if quote:
+            if char == '\\':
+                i += 2
+                continue
+            if char == quote:
+                quote = None
+        elif char in '"\'':
+            quote = char
+        elif char == '`':
+            return False
+        elif line.startswith('//', i):
+            break
+        i += 1
+    return quote is not None
+
+
+def rejoin_soft_wraps(code):
+    """The PDF exporter wraps long code lines at a space. Rejoin a long line whose string literal
+    was cut off with the next line; return the code and the number of joins for the teacher."""
+    lines, out, joins, i = code.split('\n'), [], 0, 0
+    while i < len(lines):
+        line = lines[i]
+        while len(line) >= _SOFT_WRAP_MIN and _open_string(line) and i + 1 < len(lines):
+            i += 1
+            line = line + ' ' + lines[i].lstrip()
+            joins += 1
+        out.append(line)
+        i += 1
+    return '\n'.join(out), joins
 
 
 def _starter_inputs(starter):
     """Input declarations from the pinned starter (the lines after the 'invoervariabelen' note)."""
     lines, take = [], False
     for line in starter.splitlines():
-        if 'invoervariabelen' in line:
+        if _INPUT_NOTE.search(line):
             take = True
             continue
         if take and _INPUT_LINE.match(line):
@@ -107,7 +146,7 @@ def check(baseline, rubric, registration):
     strict = {'case': 'strict', 'punctuation': 'strict', 'whitespace': 'strict', 'numeric_tolerance': 0}
     lenient = {'case': 'lenient', 'punctuation': 'lenient', 'whitespace': 'lenient', 'numeric_tolerance': 1e-9}
     code = {e['question_id']: e for e in baseline['evidence'] if e.get('kind') == 'code'}
-    jobs, plan, questions = [], {}, {}
+    jobs, plan, questions, joins = [], {}, {}, {}
     for qid, spec in rubric['questions'].items():
         probes = spec.get('probes')
         evidence = code.get(qid)
@@ -118,9 +157,10 @@ def check(baseline, rubric, registration):
             questions[qid] = {'status': 'geen-code', 'code_state': evidence.get('state') if evidence else None}
             continue
         plan[qid] = []
+        source, joins[qid] = rejoin_soft_wraps(evidence['quote'])
         for index, probe in enumerate(probes):
             job_id = f'{qid}#{index}'
-            jobs.append({'id': job_id, 'variables': probe['variables'], 'code': evidence['quote'],
+            jobs.append({'id': job_id, 'variables': probe['variables'], 'code': source,
                          'inputs': starter_inputs(starters[qid], probe['variables'])})
             plan[qid].append((job_id, probe))
     results = run_jobs(jobs) if jobs else {}
@@ -137,6 +177,8 @@ def check(baseline, rubric, registration):
         questions[qid] = {'status': 'gecontroleerd', 'passed': passed, 'strict_passed': sum(r['strict_pass'] for r in rows),
                           'lenient_passed': sum(r['lenient_pass'] for r in rows),
                           'total': len(rows), 'suggested_functioneel': 1 if passed == len(rows) else 0, 'scenarios': rows}
+        if joins[qid]:
+            questions[qid]['samengevoegde_regels'] = joins[qid]
     return {'format': FORMAT, 'advisory': True, 'output_matching': rules, 'questions': questions}
 
 
