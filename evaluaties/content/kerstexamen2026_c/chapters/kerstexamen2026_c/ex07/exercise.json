@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_c-ex07",
+  "title": "7. Pakjesdienst",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Groot pakket.",
+  "testsPath": "tests.json"
+}

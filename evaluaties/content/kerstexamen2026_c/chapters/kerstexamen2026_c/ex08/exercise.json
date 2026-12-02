@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_c-ex08",
+  "title": "8. Wachtrij",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Kies een andere attractie.",
+  "testsPath": "tests.json"
+}

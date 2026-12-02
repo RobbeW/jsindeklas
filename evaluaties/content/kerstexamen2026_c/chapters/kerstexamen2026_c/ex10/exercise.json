@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_c-ex10",
+  "title": "10. Busbezetting",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Bezetting: 60 procent.\nNog plaatsen vrij.",
+  "testsPath": "tests.json"
+}

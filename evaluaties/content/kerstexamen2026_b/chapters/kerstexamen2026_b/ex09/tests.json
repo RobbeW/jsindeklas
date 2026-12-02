@@ -1,0 +1,50 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "vragen": 20,
+      "juist": 17
+    },
+    "stdout": "Score: 85 procent.\nMooi gedaan."
+  },
+  {
+    "label": "Extra situatie 1",
+    "variables": {
+      "vragen": 20,
+      "juist": 18
+    },
+    "stdout": "Score: 90 procent.\nQuizkampioen!"
+  },
+  {
+    "label": "Extra situatie 2",
+    "variables": {
+      "vragen": 20,
+      "juist": 10
+    },
+    "stdout": "Score: 50 procent.\nMooi gedaan."
+  },
+  {
+    "label": "Extra situatie 3",
+    "variables": {
+      "vragen": 20,
+      "juist": 9
+    },
+    "stdout": "Score: 45 procent.\nVolgende keer beter."
+  },
+  {
+    "label": "Extra situatie 4",
+    "variables": {
+      "vragen": 40,
+      "juist": 39
+    },
+    "stdout": "Score: 98 procent.\nQuizkampioen!"
+  },
+  {
+    "label": "Extra situatie 5",
+    "variables": {
+      "vragen": 30,
+      "juist": 20
+    },
+    "stdout": "Score: 67 procent.\nMooi gedaan."
+  }
+]

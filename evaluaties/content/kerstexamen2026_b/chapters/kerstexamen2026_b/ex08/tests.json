@@ -1,0 +1,37 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "worp": 4
+    },
+    "stdout": "Zet je pion vooruit."
+  },
+  {
+    "label": "Extra situatie 1",
+    "variables": {
+      "worp": 6
+    },
+    "stdout": "Nog eens gooien!"
+  },
+  {
+    "label": "Extra situatie 2",
+    "variables": {
+      "worp": 3
+    },
+    "stdout": "Zet je pion vooruit."
+  },
+  {
+    "label": "Extra situatie 3",
+    "variables": {
+      "worp": 2
+    },
+    "stdout": "Beurt voorbij."
+  },
+  {
+    "label": "Extra situatie 4",
+    "variables": {
+      "worp": 1
+    },
+    "stdout": "Beurt voorbij."
+  }
+]

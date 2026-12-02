@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <!-- JavaScript in de Klas evaluatie-launcher | Robbe Wulgaert, AI in de Klas, robbewulgaert.be -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Robbe Wulgaert, AI in de Klas, robbewulgaert.be">
+  <meta name="copyright" content="Copyright (c) 2026 Robbe Wulgaert">
+  <title>JavaScript: Kerstexamen 2026 - Versie C</title>
+  <link rel="icon" type="image/png" href="../favicon.png">
+  <link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+  <main class="card">
+    <h1>JavaScript: Kerstexamen 2026 - Versie C</h1>
+    <p id="launch-status">Het examen opent automatisch.</p>
+    <p><a href="../platform.html?assessment=kerstexamen2026_c&assessmentTitle=JavaScript%3A+Kerstexamen+2026+-+Versie+C&pageTitle=JavaScript%3A+Kerstexamen+2026+-+Versie+C&contentRoot=evaluaties%2Fcontent%2Fkerstexamen2026_c&testMode=1&testLabel=kerstexamen-2026-c&enableMenu=0&revealExpected=0&assignmentTextMode=comment&contentCache=no-store">Klik hier als dat niet gebeurt.</a></p>
+    <div id="launch-warning" class="warn hidden">
+      <p>Deze evaluatie gebruikt losse JSON-bestanden en werkt daarom niet via <code>file://</code>.</p>
+      <p>Open ze via GitHub Pages of via een andere echte webserver. Je hoeft geen build-script uit te voeren; de GitHub Pages-link van je fork volstaat.</p>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var target = "../platform.html?assessment=kerstexamen2026_c&assessmentTitle=JavaScript%3A+Kerstexamen+2026+-+Versie+C&pageTitle=JavaScript%3A+Kerstexamen+2026+-+Versie+C&contentRoot=evaluaties%2Fcontent%2Fkerstexamen2026_c&testMode=1&testLabel=kerstexamen-2026-c&enableMenu=0&revealExpected=0&assignmentTextMode=comment&contentCache=no-store";
+      var status = document.getElementById("launch-status");
+      var warning = document.getElementById("launch-warning");
+
+      if (window.location.protocol === "file:") {
+        if (status) {
+          status.textContent = "Deze evaluatie kan niet rechtstreeks vanaf je computer starten.";
+        }
+        if (warning) {
+          warning.classList.remove("hidden");
+        }
+        return;
+      }
+
+      window.location.replace(target);
+    })();
+  </script>
+</body>
+</html>

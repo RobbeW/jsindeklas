@@ -1,0 +1,51 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "batterij": 25
+    },
+    "stdout": "Batterij laag."
+  },
+  {
+    "label": "Extra situatie 1",
+    "variables": {
+      "batterij": 10
+    },
+    "stdout": "Batterij bijna leeg."
+  },
+  {
+    "label": "Extra situatie 2",
+    "variables": {
+      "batterij": 11
+    },
+    "stdout": "Batterij laag."
+  },
+  {
+    "label": "Extra situatie 3",
+    "variables": {
+      "batterij": 30
+    },
+    "stdout": "Batterij laag."
+  },
+  {
+    "label": "Extra situatie 4",
+    "variables": {
+      "batterij": 31
+    },
+    "stdout": "Batterij in orde."
+  },
+  {
+    "label": "Extra situatie 5",
+    "variables": {
+      "batterij": 80
+    },
+    "stdout": "Batterij in orde."
+  },
+  {
+    "label": "Extra situatie 6",
+    "variables": {
+      "batterij": 81
+    },
+    "stdout": "Batterij vol."
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "punten": 1250
+    },
+    "stdout": "Badge ontgrendeld!"
+  },
+  {
+    "label": "Extra situatie 1",
+    "variables": {
+      "punten": 999
+    },
+    "stdout": ""
+  },
+  {
+    "label": "Extra situatie 2",
+    "variables": {
+      "punten": 1000
+    },
+    "stdout": "Badge ontgrendeld!"
+  },
+  {
+    "label": "Extra situatie 3",
+    "variables": {
+      "punten": 1001
+    },
+    "stdout": "Badge ontgrendeld!"
+  },
+  {
+    "label": "Extra situatie 4",
+    "variables": {
+      "punten": 0
+    },
+    "stdout": ""
+  }
+]

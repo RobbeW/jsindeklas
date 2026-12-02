@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "chapters": [
+    {
+      "id": "kerstexamen2026_c",
+      "title": "JavaScript: Kerstexamen 2026 - Versie C",
+      "order": 1,
+      "path": "chapters/kerstexamen2026_c/chapter.json"
+    }
+  ]
+}

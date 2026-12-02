@@ -1,0 +1,57 @@
+{
+  "id": "kerstexamen2026_a",
+  "title": "JavaScript: Kerstexamen 2026 - Versie A",
+  "order": 1,
+  "exercises": [
+    {
+      "id": "kerstexamen2026_a-ex01",
+      "order": 1,
+      "path": "ex01/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex02",
+      "order": 2,
+      "path": "ex02/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex03",
+      "order": 3,
+      "path": "ex03/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex04",
+      "order": 4,
+      "path": "ex04/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex05",
+      "order": 5,
+      "path": "ex05/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex06",
+      "order": 6,
+      "path": "ex06/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex07",
+      "order": 7,
+      "path": "ex07/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex08",
+      "order": 8,
+      "path": "ex08/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex09",
+      "order": 9,
+      "path": "ex09/exercise.json"
+    },
+    {
+      "id": "kerstexamen2026_a-ex10",
+      "order": 10,
+      "path": "ex10/exercise.json"
+    }
+  ]
+}

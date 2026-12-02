@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_b-ex10",
+  "title": "10. Zwembad",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Alleen het terras is open.",
+  "testsPath": "tests.json"
+}

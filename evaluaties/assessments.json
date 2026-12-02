@@ -163,6 +163,75 @@
         "allowActiveReset": true,
         "allowCompletedReset": true
       }
+    },
+    {
+      "id": "kerstexamen2026_a",
+      "title": "JavaScript: Kerstexamen 2026 - Versie A",
+      "launchFile": "kerstexamen2026_a.html",
+      "contentRoot": "evaluaties/content/kerstexamen2026_a",
+      "chapterTitle": "JavaScript: Kerstexamen 2026 - Versie A",
+      "chapterId": "kerstexamen2026_a",
+      "exerciseCount": 10,
+      "testMode": true,
+      "testLabel": "kerstexamen-2026-a",
+      "revealExpectedOnFail": false,
+      "enableMenu": false,
+      "assignmentTextMode": "comment",
+      "contentCache": "no-store",
+      "kind": "exam",
+      "durationMinutes": 100,
+      "contentRevision": "kerstexamen-2026-a-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
+    },
+    {
+      "id": "kerstexamen2026_b",
+      "title": "JavaScript: Kerstexamen 2026 - Versie B",
+      "launchFile": "kerstexamen2026_b.html",
+      "contentRoot": "evaluaties/content/kerstexamen2026_b",
+      "chapterTitle": "JavaScript: Kerstexamen 2026 - Versie B",
+      "chapterId": "kerstexamen2026_b",
+      "exerciseCount": 10,
+      "testMode": true,
+      "testLabel": "kerstexamen-2026-b",
+      "revealExpectedOnFail": false,
+      "enableMenu": false,
+      "assignmentTextMode": "comment",
+      "contentCache": "no-store",
+      "kind": "exam",
+      "durationMinutes": 100,
+      "contentRevision": "kerstexamen-2026-b-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
+    },
+    {
+      "id": "kerstexamen2026_c",
+      "title": "JavaScript: Kerstexamen 2026 - Versie C",
+      "launchFile": "kerstexamen2026_c.html",
+      "contentRoot": "evaluaties/content/kerstexamen2026_c",
+      "chapterTitle": "JavaScript: Kerstexamen 2026 - Versie C",
+      "chapterId": "kerstexamen2026_c",
+      "exerciseCount": 10,
+      "testMode": true,
+      "testLabel": "kerstexamen-2026-c",
+      "revealExpectedOnFail": false,
+      "enableMenu": false,
+      "assignmentTextMode": "comment",
+      "contentCache": "no-store",
+      "kind": "exam",
+      "durationMinutes": 100,
+      "contentRevision": "kerstexamen-2026-c-v1",
+      "resetPolicy": {
+        "allowStorageRecovery": true,
+        "allowActiveReset": false,
+        "allowCompletedReset": true
+      }
     }
   ]
 }

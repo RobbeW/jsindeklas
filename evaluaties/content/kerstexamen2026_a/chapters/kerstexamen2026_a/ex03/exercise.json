@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_a-ex03",
+  "title": "3. Bagage",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Koffer in orde.",
+  "testsPath": "tests.json"
+}

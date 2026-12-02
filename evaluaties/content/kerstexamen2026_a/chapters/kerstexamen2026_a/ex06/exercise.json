@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_a-ex06",
+  "title": "6. Windkracht",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Krachtige wind.",
+  "testsPath": "tests.json"
+}

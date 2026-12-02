@@ -1,0 +1,50 @@
+[
+  {
+    "label": "Gegeven situatie",
+    "variables": {
+      "plaatsen": 50,
+      "reizigers": 30
+    },
+    "stdout": "Bezetting: 60 procent.\nNog plaatsen vrij."
+  },
+  {
+    "label": "Extra situatie 1",
+    "variables": {
+      "plaatsen": 50,
+      "reizigers": 45
+    },
+    "stdout": "Bezetting: 90 procent.\nBus bijna vol."
+  },
+  {
+    "label": "Extra situatie 2",
+    "variables": {
+      "plaatsen": 50,
+      "reizigers": 20
+    },
+    "stdout": "Bezetting: 40 procent.\nNog plaatsen vrij."
+  },
+  {
+    "label": "Extra situatie 3",
+    "variables": {
+      "plaatsen": 50,
+      "reizigers": 19
+    },
+    "stdout": "Bezetting: 38 procent.\nRustige rit."
+  },
+  {
+    "label": "Extra situatie 4",
+    "variables": {
+      "plaatsen": 60,
+      "reizigers": 50
+    },
+    "stdout": "Bezetting: 83 procent.\nNog plaatsen vrij."
+  },
+  {
+    "label": "Extra situatie 5",
+    "variables": {
+      "plaatsen": 80,
+      "reizigers": 79
+    },
+    "stdout": "Bezetting: 99 procent.\nBus bijna vol."
+  }
+]

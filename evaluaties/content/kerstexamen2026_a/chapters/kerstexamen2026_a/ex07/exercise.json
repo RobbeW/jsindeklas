@@ -1,0 +1,8 @@
+{
+  "id": "kerstexamen2026_a-ex07",
+  "title": "7. Bioscoopticket",
+  "evaluationMode": "testcases",
+  "starterPath": "starter.js",
+  "evalOutput": "Te betalen: 9 euro.",
+  "testsPath": "tests.json"
+}
