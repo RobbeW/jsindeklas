@@ -2787,6 +2787,19 @@ fillCircle(20);</code></pre>
 
     const _SAVE_PREFIX = `jsprog-saved-${TEST_ID}`;
 
+    // Oefensnapshots worden per dag bewaard, maar de bundelexport gebruikt enkel die van vandaag.
+    // Oudere snapshots (met canvasafbeelding) vullen anders de opslag die alle pagina's van deze
+    // site delen, waardoor een getimede evaluatie niet meer kan starten. Ruim ze bij het laden op.
+    // De datum staat vlak voor hoofdstuk, oefening en status; een TEST_ID kan zelf een datum bevatten.
+    (function pruneOldPracticeSnapshots(){
+      const today = _dateKeyLocal(new Date());
+      const pattern = /^jsprog-saved-.*-(\d{4}-\d{2}-\d{2})-\d+-\d+-(?:success|fail)-latest$/;
+      for (const key of practiceStorage.keys()) {
+        const match = pattern.exec(key);
+        if (match && match[1] !== today) practiceStorage.remove(key);
+      }
+    })();
+
     // Downscale + JPEG to reduce localStorage bloat
     function _canvasToJpegDataUrl(canvas, quality = 0.72, maxEdge = 420, background = ""){
       try{

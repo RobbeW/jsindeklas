@@ -840,6 +840,35 @@ async function checkPracticeMode(browser, baseUrl) {
   console.log("[OK] gedeelde oefenmodus, rondleiding, canvassignaal en PDF-export");
 }
 
+async function checkSnapshotPruning(browser, baseUrl) {
+  // Volle opslag door oefensnapshots van eerdere dagen mag een getimede start niet blokkeren.
+  await withSyntheticPage(browser, baseUrl, async page => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("synthetic-seeded")) return;
+      sessionStorage.setItem("synthetic-seeded", "1");
+      localStorage.setItem("jsprog-saved-jsik-normal-2026-01-01-0-1-success-latest", "{}");
+      localStorage.setItem("zz-other", "x");
+      // Vul tot de rand: grote blokken, daarna steeds kleinere, zodat ook de 16 KB-test faalt.
+      let full = false;
+      for (let size = 512 * 1024, i = 0; size >= 256 && i < 400; i += 1) {
+        const day = String(10 + (i % 20)).padStart(2, "0");
+        try { localStorage.setItem(`jsprog-saved-jsik-test-toets-3-2026-01-09-2025-12-${day}-${i}-0-fail-latest`, "x".repeat(size)); }
+        catch (_) { full = true; size = Math.floor(size / 2); }
+      }
+      sessionStorage.setItem("synthetic-full", String(full));
+    });
+    const exam = ASSESSMENTS.find(item => item.kind === "exam");
+    await launchTimed(page, baseUrl, exam);
+    assert(await page.evaluate(() => sessionStorage.getItem("synthetic-full")) === "true", "Opslag was niet vol; de test bewijst niets");
+    const keys = await page.evaluate(() => Object.keys(localStorage));
+    assert(!keys.some(key => /^jsprog-saved-.*-2025-12-\d\d-\d+-0-fail-latest$/.test(key)), "Oude oefensnapshots bleven staan");
+    assert(keys.includes("jsprog-saved-jsik-normal-2026-01-01-0-1-success-latest"), "Oefensnapshot van vandaag verwijderd");
+    assert(keys.includes("zz-other"), "Een andere sleutel werd verwijderd");
+    assert(keys.some(key => key.startsWith("jsik-attempt:")), "Getimede poging niet opgeslagen");
+  });
+  console.log("[OK] oefensnapshots van eerdere dagen maken ruimte voor een getimede start");
+}
+
 async function checkPracticeQuota(browser, baseUrl) {
   await withSyntheticPage(browser, baseUrl, async page => {
     const errors = [];
@@ -1148,6 +1177,7 @@ async function main() {
     await checkTimedWorkspace(browser, baseUrl);
     await checkLifecycle(browser, baseUrl);
     await checkResetRecovery(browser, baseUrl);
+    await checkSnapshotPruning(browser, baseUrl);
     for (const assessment of ASSESSMENTS) {
       const cap = assessment.kind === "exam" ? 100 : 45;
       if (!Number.isInteger(assessment.durationMinutes) || assessment.durationMinutes <= 0 || assessment.durationMinutes > cap) throw new Error(`Ongeldige duur voor ${assessment.id}`);
