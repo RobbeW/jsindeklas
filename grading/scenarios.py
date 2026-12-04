@@ -28,10 +28,12 @@ _INPUT_LINE = re.compile(r'^\s*var\s+([A-Za-z_$][\w$]*)\s*=.*;\s*$')
 # Toets 3: 'Laat deze invoervariabelen ... staan'; Kerstexamen 2026: 'Laat deze variabelen staan.'
 _INPUT_NOTE = re.compile(r'Laat deze (?:invoer)?variabelen')
 _SOFT_WRAP_MIN = 50
+# Courier 10 pt on the 520 pt content width holds about 86 characters; stay a little below.
+_PDF_CODE_CHARS = 80
 
 
-def _open_string(line):
-    """True when a code line ends inside a '...' or "..." literal (outside a // comment)."""
+def _line_end(line):
+    """Where a code line ends: 'string' inside a '...' or "..." literal, 'comment' inside a // comment."""
     quote, i = None, 0
     while i < len(line):
         char = line[i]
@@ -44,11 +46,16 @@ def _open_string(line):
         elif char in '"\'':
             quote = char
         elif char == '`':
-            return False
+            return None
         elif line.startswith('//', i):
-            break
+            return 'comment'
         i += 1
-    return quote is not None
+    return 'string' if quote else None
+
+
+def _open_string(line):
+    """True when a code line ends inside a '...' or "..." literal (outside a // comment)."""
+    return _line_end(line) == 'string'
 
 
 def rejoin_soft_wraps(code):
@@ -60,6 +67,25 @@ def rejoin_soft_wraps(code):
         while len(line) >= _SOFT_WRAP_MIN and _open_string(line) and i + 1 < len(lines):
             i += 1
             line = line + ' ' + lines[i].lstrip()
+            joins += 1
+        out.append(line)
+        i += 1
+    return '\n'.join(out), joins
+
+
+def rejoin_comment_wraps(code):
+    """A wrapped // comment leaves its last words on a line of their own, which then reads as code.
+    Join such a continuation when the line plus its next word would not have fit the PDF width.
+    Only a fallback: the runner uses it when the code as printed is not valid JavaScript."""
+    lines, out, joins, i = code.split('\n'), [], 0, 0
+    while i < len(lines):
+        line = piece = lines[i]
+        # The width test applies to the printed piece: a short last piece ends the comment.
+        while (i + 1 < len(lines) and lines[i + 1].strip() and _line_end(line) == 'comment'
+               and len(piece) + 1 + len(lines[i + 1].split()[0]) > _PDF_CODE_CHARS):
+            i += 1
+            piece = lines[i]
+            line = line + ' ' + piece.lstrip()
             joins += 1
         out.append(line)
         i += 1
@@ -146,7 +172,7 @@ def check(baseline, rubric, registration):
     strict = {'case': 'strict', 'punctuation': 'strict', 'whitespace': 'strict', 'numeric_tolerance': 0}
     lenient = {'case': 'lenient', 'punctuation': 'lenient', 'whitespace': 'lenient', 'numeric_tolerance': 1e-9}
     code = {e['question_id']: e for e in baseline['evidence'] if e.get('kind') == 'code'}
-    jobs, plan, questions, joins = [], {}, {}, {}
+    jobs, plan, questions, joins, comment_joins = [], {}, {}, {}, {}
     for qid, spec in rubric['questions'].items():
         probes = spec.get('probes')
         evidence = code.get(qid)
@@ -158,10 +184,12 @@ def check(baseline, rubric, registration):
             continue
         plan[qid] = []
         source, joins[qid] = rejoin_soft_wraps(evidence['quote'])
+        fallback, comment_joins[qid] = rejoin_comment_wraps(source)
         for index, probe in enumerate(probes):
             job_id = f'{qid}#{index}'
             jobs.append({'id': job_id, 'variables': probe['variables'], 'code': source,
-                         'inputs': starter_inputs(starters[qid], probe['variables'])})
+                         'inputs': starter_inputs(starters[qid], probe['variables']),
+                         **({'fallback': fallback} if comment_joins[qid] else {})})
             plan[qid].append((job_id, probe))
     results = run_jobs(jobs) if jobs else {}
     for qid, items in plan.items():
@@ -173,6 +201,8 @@ def check(baseline, rubric, registration):
                          'strict_pass': result['status'] == 'ok' and outputs_match(result.get('stdout', ''), probe['stdout'], strict),
                          'lenient_pass': result['status'] == 'ok' and outputs_match(result.get('stdout', ''), probe['stdout'], lenient),
                          'pass': result['status'] == 'ok' and outputs_match(result.get('stdout', ''), probe['stdout'], rules)})
+        if any(results[job_id].get('fallback') for job_id, _ in items):
+            joins[qid] += comment_joins[qid]
         passed = sum(row['pass'] for row in rows)
         questions[qid] = {'status': 'gecontroleerd', 'passed': passed, 'strict_passed': sum(r['strict_pass'] for r in rows),
                           'lenient_passed': sum(r['lenient_pass'] for r in rows),

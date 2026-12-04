@@ -1,28 +1,28 @@
 {
-  "source_blob": "14e8bc2d6d49facc053e71d09d3c4b7796b147c5cd4e34d3a381c006eacc4386",
+  "source_blob": "e58b67a4f04edd10954fa593f6ebd762a7345821770877aa017e1a4fb4687537",
   "title": "JavaScript: Kerstexamen 2026 - Versie C",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "c",
-  "revision": "kerstexamen-2026-c-v2",
+  "revision": "kerstexamen-2026-c-v3",
   "questions": [
     {
       "id": "kerstexamen2026_c-ex01",
-      "title": "1. Vierkante moestuin",
+      "title": "1. Sportclub",
+      "prompt": "// Gegeven:\n// De sportclub noteert waar haar leden wonen. Jasper heeft postcode 9800.\n//\n// Gevraagd:\n// Bij postcode 9800 print je: ... woont in de gemeente Deinze, postcode 9800.\n// Bij postcode 9900 (Eeklo) en 9700 (Oudenaarde) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// De sportclub noteert waar haar leden wonen. Jasper heeft postcode 9800.\n//\n// Gevraagd:\n// Bij postcode 9800 print je: ... woont in de gemeente Deinze, postcode 9800.\n// Bij postcode 9900 (Eeklo) en 9700 (Oudenaarde) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.\nvar voornaam = \"Jasper\";\nvar postcode = 9800;\n\n// Schrijf hieronder je code.\n"
+    },
+    {
+      "id": "kerstexamen2026_c-ex02",
+      "title": "2. Vierkante moestuin",
       "prompt": "// Gegeven:\n// Een vierkante moestuin heeft een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de moestuin.\n// Vanaf 9 m² is er plaats voor een fruitboom. Print dan: Plaats voor een fruitboom.\n// Is de moestuin kleiner, dan print je niets.\n\n// Laat deze variabelen staan.",
       "starter": "// Gegeven:\n// Een vierkante moestuin heeft een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de moestuin.\n// Vanaf 9 m² is er plaats voor een fruitboom. Print dan: Plaats voor een fruitboom.\n// Is de moestuin kleiner, dan print je niets.\n\n// Laat deze variabelen staan.\nvar zijde = 4;\n\n// Schrijf hieronder je code.\n"
     },
     {
-      "id": "kerstexamen2026_c-ex02",
-      "title": "2. Speelplaats",
+      "id": "kerstexamen2026_c-ex03",
+      "title": "3. Speelplaats",
       "prompt": "// Gegeven:\n// Een rechthoekige speelplaats is 25 m lang en 14 m breed.\n// Er komt een vierkante zandbak met een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de speelplaats en hoeveel m² er overblijft naast de zandbak.\n// Print: De speelplaats is ... vierkante meter groot, er blijft ... vierkante meter over.\n\n// Laat deze variabelen staan.",
       "starter": "// Gegeven:\n// Een rechthoekige speelplaats is 25 m lang en 14 m breed.\n// Er komt een vierkante zandbak met een zijde van 4 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de speelplaats en hoeveel m² er overblijft naast de zandbak.\n// Print: De speelplaats is ... vierkante meter groot, er blijft ... vierkante meter over.\n\n// Laat deze variabelen staan.\nvar lengte = 25;\nvar breedte = 14;\nvar zijde = 4;\n\n// Schrijf hieronder je code.\n"
-    },
-    {
-      "id": "kerstexamen2026_c-ex03",
-      "title": "3. Treinperron",
-      "prompt": "// Gegeven:\n// Jasper neemt de trein naar Brugge.\n//\n// Gevraagd:\n// Naar \"Gent\" print je: Perron 3.\n// Naar \"Brugge\" print je: Perron 5.\n// Naar \"Antwerpen\" print je: Perron 7.\n// Naar elke andere bestemming print je: Geen rechtstreekse trein.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Jasper neemt de trein naar Brugge.\n//\n// Gevraagd:\n// Naar \"Gent\" print je: Perron 3.\n// Naar \"Brugge\" print je: Perron 5.\n// Naar \"Antwerpen\" print je: Perron 7.\n// Naar elke andere bestemming print je: Geen rechtstreekse trein.\n\n// Laat deze variabelen staan.\nvar bestemming = \"Brugge\";\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_c-ex04",

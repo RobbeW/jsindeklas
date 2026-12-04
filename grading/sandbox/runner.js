@@ -11,16 +11,19 @@ const TIMEOUT_MS = 500;
 const MAX_LINES = 200;
 
 function runOne(job) {
-  let program;
+  let program, source = job.code;
   try {
-    const check = analysis.syntaxCheck(job.code);
-    if (!check.ok) return { id: job.id, status: 'syntax', error: (check.details && check.details.message) || 'Syntaxisfout' };
+    const check = analysis.syntaxCheck(source);
+    // A // comment that the PDF wrapped leaves words on a line of their own; the caller then sends
+    // the code with those lines rejoined, used only when the printed code is not valid JavaScript.
+    if (!check.ok && typeof job.fallback === 'string' && analysis.syntaxCheck(job.fallback).ok) source = job.fallback;
+    else if (!check.ok) return { id: job.id, status: 'syntax', error: (check.details && check.details.message) || 'Syntaxisfout' };
     // Add the pinned input lines the pupil removed (top-level declarations only, via the AST).
-    const ast = analysis.parse(job.code);
+    const ast = analysis.parse(source);
     const declared = new Set(ast.body.filter(n => n.type === 'VariableDeclaration')
       .flatMap(n => n.declarations).filter(d => d.id.type === 'Identifier').map(d => d.id.name));
     const missing = (job.inputs || []).filter(item => !declared.has(item.name) && item.name in job.variables);
-    const code = missing.map(item => item.line).concat([job.code]).join('\n');
+    const code = missing.map(item => item.line).concat([source]).join('\n');
     program = scenario.replaceVariables(code, job.variables);
   } catch (error) {
     return { id: job.id, status: 'setup', error: String(error && error.message || error) };
@@ -61,5 +64,10 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', chunk => { input += chunk; });
 process.stdin.on('end', () => {
   const { jobs } = JSON.parse(input);
-  process.stdout.write(JSON.stringify({ results: jobs.map(runOne) }));
+  const results = jobs.map(job => {
+    const result = runOne(job);
+    return result.status !== 'syntax' && typeof job.fallback === 'string' && !analysis.syntaxCheck(job.code).ok
+      ? { ...result, fallback: true } : result;
+  });
+  process.stdout.write(JSON.stringify({ results }));
 });

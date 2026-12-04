@@ -1,16 +1,16 @@
 {
-  "source_blob": "4bca4511aa0c79a8675efe54b607e8800ec77f1bd826ea9313d8ebac1b2474ec",
+  "source_blob": "ca3ee0e7813c3e084b9490f477d938501c2d8eca280da9fa5f9050014918a2b3",
   "title": "JavaScript: Kerstexamen 2026 - Versie A",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "a",
-  "revision": "kerstexamen-2026-a-v2",
+  "revision": "kerstexamen-2026-a-v3",
   "questions": [
     {
       "id": "kerstexamen2026_a-ex01",
-      "title": "1. Tuin met vijver",
-      "prompt": "// Gegeven:\n// Een rechthoekige tuin is 12 m lang en 8 m breed.\n// In de tuin ligt een vierkante vijver met een zijde van 3 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.\n// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Een rechthoekige tuin is 12 m lang en 8 m breed.\n// In de tuin ligt een vierkante vijver met een zijde van 3 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.\n// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.\n\n// Laat deze variabelen staan.\nvar lengte = 12;\nvar breedte = 8;\nvar zijde = 3;\n\n// Schrijf hieronder je code.\n"
+      "title": "1. Nieuwe leerling",
+      "prompt": "// Gegeven:\n// Een nieuwe leerling vult haar gegevens in. Ze heet Lina en haar postcode is 9000.\n//\n// Gevraagd:\n// Bij postcode 9000 print je: ... woont in de gemeente Gent, postcode 9000.\n// Bij postcode 9080 (Lochristi) en 9940 (Evergem) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een nieuwe leerling vult haar gegevens in. Ze heet Lina en haar postcode is 9000.\n//\n// Gevraagd:\n// Bij postcode 9000 print je: ... woont in de gemeente Gent, postcode 9000.\n// Bij postcode 9080 (Lochristi) en 9940 (Evergem) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.\nvar voornaam = \"Lina\";\nvar postcode = 9000;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_a-ex02",
@@ -26,9 +26,9 @@
     },
     {
       "id": "kerstexamen2026_a-ex04",
-      "title": "4. Kleedkamers",
-      "prompt": "// Gegeven:\n// Op het sportfeest kiest elke leerling een sport. Noah kiest zwemmen.\n//\n// Gevraagd:\n// Bij de sport \"zwemmen\" print je: Kleedkamer 1.\n// Bij \"voetbal\" print je: Kleedkamer 2.\n// Bij \"basketbal\" print je: Kleedkamer 3.\n// Bij elke andere sport print je: Onbekende sport.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// Op het sportfeest kiest elke leerling een sport. Noah kiest zwemmen.\n//\n// Gevraagd:\n// Bij de sport \"zwemmen\" print je: Kleedkamer 1.\n// Bij \"voetbal\" print je: Kleedkamer 2.\n// Bij \"basketbal\" print je: Kleedkamer 3.\n// Bij elke andere sport print je: Onbekende sport.\n\n// Laat deze variabelen staan.\nvar sport = \"zwemmen\";\n\n// Schrijf hieronder je code.\n"
+      "title": "4. Tuin met vijver",
+      "prompt": "// Gegeven:\n// Een rechthoekige tuin is 12 m lang en 8 m breed.\n// In de tuin ligt een vierkante vijver met een zijde van 3 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.\n// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.\n\n// Laat deze variabelen staan.",
+      "starter": "// Gegeven:\n// Een rechthoekige tuin is 12 m lang en 8 m breed.\n// In de tuin ligt een vierkante vijver met een zijde van 3 m.\n//\n// Gevraagd:\n// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.\n// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.\n\n// Laat deze variabelen staan.\nvar lengte = 12;\nvar breedte = 8;\nvar zijde = 3;\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_a-ex05",
