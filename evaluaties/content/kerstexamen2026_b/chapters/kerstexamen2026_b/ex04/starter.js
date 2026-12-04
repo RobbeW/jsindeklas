@@ -1,13 +1,13 @@
 // Gegeven:
-// Amira zoekt het lokaal voor haar volgende les: wiskunde.
+// In een klas van 24 leerlingen stemmen er 14 voor een voorstel.
 //
 // Gevraagd:
-// Voor "wiskunde" print je: Ga naar lokaal B12.
-// Voor "informatica" print je: Ga naar lokaal C04.
-// Voor "biologie" print je: Ga naar lokaal A07.
-// Voor elk ander vak print je: Vraag het aan het secretariaat.
+// Bereken welk percentage van de klas voor stemt.
+// Stemt meer dan 50% voor, dan print je: Voorstel aanvaard.
+// Anders print je: Voorstel verworpen.
 
 // Laat deze variabelen staan.
-var vak = "wiskunde";
+var leerlingen = 24;
+var voor = 14;
 
 // Schrijf hieronder je code.

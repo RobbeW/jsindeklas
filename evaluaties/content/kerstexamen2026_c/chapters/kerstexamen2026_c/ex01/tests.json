@@ -2,41 +2,46 @@
   {
     "label": "Gegeven situatie",
     "variables": {
-      "zijde": 4
+      "voornaam": "Jasper",
+      "postcode": 9800
     },
-    "stdout": "Plaats voor een fruitboom.",
-    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
+    "stdout": "Jasper woont in de gemeente Deinze, postcode 9800.",
+    "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
   },
   {
     "label": "Extra situatie 1",
     "variables": {
-      "zijde": 3
+      "voornaam": "Hanne",
+      "postcode": 9900
     },
-    "stdout": "Plaats voor een fruitboom.",
-    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
+    "stdout": "Hanne woont in de gemeente Eeklo, postcode 9900.",
+    "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
   },
   {
     "label": "Extra situatie 2",
     "variables": {
-      "zijde": 2.9
+      "voornaam": "Adam",
+      "postcode": 9700
     },
-    "stdout": "",
-    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
+    "stdout": "Adam woont in de gemeente Oudenaarde, postcode 9700.",
+    "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
   },
   {
     "label": "Extra situatie 3",
     "variables": {
-      "zijde": 2
+      "voornaam": "Elise",
+      "postcode": 9800
     },
-    "stdout": "",
-    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
+    "stdout": "Elise woont in de gemeente Deinze, postcode 9800.",
+    "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
   },
   {
     "label": "Extra situatie 4",
     "variables": {
-      "zijde": 5
+      "voornaam": "Rayan",
+      "postcode": 3000
     },
-    "stdout": "Plaats voor een fruitboom.",
-    "hint": "Bereken eerst de oppervlakte. Bij 'vanaf' hoort de grens zelf erbij."
+    "stdout": "Rayan woont in een andere gemeente.",
+    "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
   }
 ]

@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_c-ex02",
-  "title": "2. Speelplaats",
+  "title": "2. Vierkante moestuin",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "De speelplaats is 350 vierkante meter groot, er blijft 334 vierkante meter over.",
+  "evalOutput": "Plaats voor een fruitboom.",
   "testsPath": "tests.json"
 }

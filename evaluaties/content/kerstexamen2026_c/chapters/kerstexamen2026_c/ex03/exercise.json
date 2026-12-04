@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_c-ex03",
-  "title": "3. Treinperron",
+  "title": "3. Speelplaats",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "Perron 5.",
+  "evalOutput": "De speelplaats is 350 vierkante meter groot, er blijft 334 vierkante meter over.",
   "testsPath": "tests.json"
 }

@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_a-ex04",
-  "title": "4. Kleedkamers",
+  "title": "4. Tuin met vijver",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "Kleedkamer 1.",
+  "evalOutput": "De tuin is 96 vierkante meter groot, er blijft 87 vierkante meter gras over.",
   "testsPath": "tests.json"
 }

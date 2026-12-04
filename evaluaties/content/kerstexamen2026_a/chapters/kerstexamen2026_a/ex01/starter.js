@@ -1,14 +1,14 @@
 // Gegeven:
-// Een rechthoekige tuin is 12 m lang en 8 m breed.
-// In de tuin ligt een vierkante vijver met een zijde van 3 m.
+// Een nieuwe leerling vult haar gegevens in. Ze heet Lina en haar postcode is 9000.
 //
 // Gevraagd:
-// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.
-// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.
+// Bij postcode 9000 print je: ... woont in de gemeente Gent, postcode 9000.
+// Bij postcode 9080 (Lochristi) en 9940 (Evergem) print je dezelfde zin met die gemeente en postcode.
+// Bij elke andere postcode print je: ... woont in een andere gemeente.
+// Op de puntjes komt telkens de voornaam.
 
 // Laat deze variabelen staan.
-var lengte = 12;
-var breedte = 8;
-var zijde = 3;
+var voornaam = "Lina";
+var postcode = 9000;
 
 // Schrijf hieronder je code.

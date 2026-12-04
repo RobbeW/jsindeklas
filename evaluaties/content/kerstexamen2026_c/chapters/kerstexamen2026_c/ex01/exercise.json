@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_c-ex01",
-  "title": "1. Vierkante moestuin",
+  "title": "1. Sportclub",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "Plaats voor een fruitboom.",
+  "evalOutput": "Jasper woont in de gemeente Deinze, postcode 9800.",
   "testsPath": "tests.json"
 }

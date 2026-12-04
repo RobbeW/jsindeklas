@@ -1,13 +1,14 @@
 // Gegeven:
-// Op het sportfeest kiest elke leerling een sport. Noah kiest zwemmen.
+// Een rechthoekige tuin is 12 m lang en 8 m breed.
+// In de tuin ligt een vierkante vijver met een zijde van 3 m.
 //
 // Gevraagd:
-// Bij de sport "zwemmen" print je: Kleedkamer 1.
-// Bij "voetbal" print je: Kleedkamer 2.
-// Bij "basketbal" print je: Kleedkamer 3.
-// Bij elke andere sport print je: Onbekende sport.
+// Bereken de oppervlakte van de tuin en hoeveel m² gras er overblijft naast de vijver.
+// Print: De tuin is ... vierkante meter groot, er blijft ... vierkante meter gras over.
 
 // Laat deze variabelen staan.
-var sport = "zwemmen";
+var lengte = 12;
+var breedte = 8;
+var zijde = 3;
 
 // Schrijf hieronder je code.

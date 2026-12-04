@@ -1,13 +1,14 @@
 // Gegeven:
-// In een klas van 24 leerlingen stemmen er 14 voor een voorstel.
+// De jeugdbeweging maakt een ledenlijst. Amira woont in postcode 9200.
 //
 // Gevraagd:
-// Bereken welk percentage van de klas voor stemt.
-// Stemt meer dan 50% voor, dan print je: Voorstel aanvaard.
-// Anders print je: Voorstel verworpen.
+// Bij postcode 9200 print je: ... woont in de gemeente Dendermonde, postcode 9200.
+// Bij postcode 9300 (Aalst) en 9400 (Ninove) print je dezelfde zin met die gemeente en postcode.
+// Bij elke andere postcode print je: ... woont in een andere gemeente.
+// Op de puntjes komt telkens de voornaam.
 
 // Laat deze variabelen staan.
-var leerlingen = 24;
-var voor = 14;
+var voornaam = "Amira";
+var postcode = 9200;
 
 // Schrijf hieronder je code.

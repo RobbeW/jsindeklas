@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_b-ex03",
-  "title": "3. Vierkant terras",
+  "title": "3. Klaslokaal",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "Plaats voor een loungeset.",
+  "evalOutput": "Het lokaal is 63 vierkante meter groot, er blijft 59 vierkante meter vloer vrij.",
   "testsPath": "tests.json"
 }

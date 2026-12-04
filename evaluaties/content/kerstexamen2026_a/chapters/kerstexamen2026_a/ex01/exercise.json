@@ -1,8 +1,8 @@
 {
   "id": "kerstexamen2026_a-ex01",
-  "title": "1. Tuin met vijver",
+  "title": "1. Nieuwe leerling",
   "evaluationMode": "testcases",
   "starterPath": "starter.js",
-  "evalOutput": "De tuin is 96 vierkante meter groot, er blijft 87 vierkante meter gras over.",
+  "evalOutput": "Lina woont in de gemeente Gent, postcode 9000.",
   "testsPath": "tests.json"
 }
