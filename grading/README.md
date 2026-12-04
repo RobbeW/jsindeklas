@@ -21,7 +21,7 @@ De oorspronkelijke promptbestanden en bindingen blijven behouden.
 
 ## Kerstexamen 2026 (versies A, B en C)
 
-Het Kerstexamen 2026 bestaat uit drie parallelle versies van tien oefeningen, elk op **50 punten**. De workflow behandelt ze als één evaluatie `kerstexamen2026` met variant `a`, `b` of `c`. De revisie in de voetregel van de pdf (`kerstexamen-2026-a-v3`, `-b-v3`, `-c-v3`) bepaalt de versie, dus een klas met gemengde versies importeer je in één keer:
+Het Kerstexamen 2026 bestaat uit drie parallelle versies van tien oefeningen, elk op **50 punten**. De workflow behandelt ze als één evaluatie `kerstexamen2026` met variant `a`, `b` of `c`. De revisie in de voetregel van de pdf (`kerstexamen-2026-a-v4`, `-b-v4`, `-c-v4`) bepaalt de versie, dus een klas met gemengde versies importeer je in één keer:
 
 ```sh
 python -m grading --workspace grading/private/kerstexamen2026/werkmap import-lms "$ZIP" --class 2A --batch kerst-2A --assessment kerstexamen2026
@@ -29,7 +29,7 @@ python -m grading --workspace grading/private/kerstexamen2026/werkmap import-lms
 
 - Gebruik een afzonderlijke werkmap. Klasopdrachten weigeren een klas met inzendingen van meer dan één evaluatie.
 - Elke versie heeft een eigen conceptsleutel in `rubrics/` van die werkmap. Lees ze na en leg D02 vast in `<sleutel>.calibration.json` vóór je nakijkt. De workflow kiest per inzending de sleutel van de juiste versie.
-- De promptbindingen `intake/timed-prompts-kerstexamen-2026-*-v3.json` worden gegenereerd. `node scripts/validate-evaluaties.js` faalt als de examen-inhoud en de binding uiteenlopen.
+- De promptbindingen `intake/timed-prompts-kerstexamen-2026-*-v4.json` worden gegenereerd. `node scripts/validate-evaluaties.js` faalt als de examen-inhoud en de binding uiteenlopen.
 - Het maximum volgt uit de sleutel: 5 punten per oefening. Toets 3 blijft op 45.
 - De scenariocontrole kent `round(...)` van het platform. Een lange coderegel die de pdf midden in een tekst afbrak, wordt weer samengevoegd (alleen bij een open aanhalingsteken op een lange regel). Een afgebroken `//`-commentaar wordt alleen samengevoegd als de code zoals afgedrukt geen geldige JavaScript is. De nakijkpagina meldt dat.
 - Geef bij het dashboard een eigen titel mee, bijvoorbeeld `--title "Kerstexamen 2026"`.

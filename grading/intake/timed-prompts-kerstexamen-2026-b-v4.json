@@ -1,10 +1,10 @@
 {
-  "source_blob": "1414ae4be4c3ea3e4a673fab8e5f59f332688ca89cadae23105efe67a0ce100a",
+  "source_blob": "58930f344b1678d44c6629ba47bece14ca4f7a83323297e15acc66b5a5260d3b",
   "title": "JavaScript: Kerstexamen 2026 - Versie B",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "b",
-  "revision": "kerstexamen-2026-b-v3",
+  "revision": "kerstexamen-2026-b-v4",
   "questions": [
     {
       "id": "kerstexamen2026_b-ex01",
@@ -16,7 +16,7 @@
       "id": "kerstexamen2026_b-ex02",
       "title": "2. Ledenlijst",
       "prompt": "// Gegeven:\n// De jeugdbeweging maakt een ledenlijst. Amira woont in postcode 9200.\n//\n// Gevraagd:\n// Bij postcode 9200 print je: ... woont in de gemeente Dendermonde, postcode 9200.\n// Bij postcode 9300 (Aalst) en 9400 (Ninove) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// De jeugdbeweging maakt een ledenlijst. Amira woont in postcode 9200.\n//\n// Gevraagd:\n// Bij postcode 9200 print je: ... woont in de gemeente Dendermonde, postcode 9200.\n// Bij postcode 9300 (Aalst) en 9400 (Ninove) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.\nvar voornaam = \"Amira\";\nvar postcode = 9200;\n\n// Schrijf hieronder je code.\n"
+      "starter": "// Gegeven:\n// De jeugdbeweging maakt een ledenlijst. Amira woont in postcode 9200.\n//\n// Gevraagd:\n// Bij postcode 9200 print je: ... woont in de gemeente Dendermonde, postcode 9200.\n// Bij postcode 9300 (Aalst) en 9400 (Ninove) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.\nvar voornaam = \"Amira\";\nvar postcode = \"9200\";\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_b-ex03",

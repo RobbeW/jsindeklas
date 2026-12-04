@@ -20,9 +20,9 @@ TIMED_BINDINGS = {revision: {**TIMED_BINDING, 'revision': revision} for revision
 # versions share one assessment_id and differ in variant and revision, so one class
 # with mixed versions is a single intake batch.
 EXAM_PROMPT_FILES = (
-    'timed-prompts-kerstexamen-2026-a-v3.json',
-    'timed-prompts-kerstexamen-2026-b-v3.json',
-    'timed-prompts-kerstexamen-2026-c-v3.json',
+    'timed-prompts-kerstexamen-2026-a-v4.json',
+    'timed-prompts-kerstexamen-2026-b-v4.json',
+    'timed-prompts-kerstexamen-2026-c-v4.json',
 )
 for _name in EXAM_PROMPT_FILES:
     _config = json.loads(Path(__file__).with_name(_name).read_text(encoding='utf-8'))

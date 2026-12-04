@@ -17,17 +17,17 @@ from grading.workflow import intake, prepare, review_context
 from tests.grading.demo import create_demo
 from tests.grading.test_timed_workflow import write_timed_pdf
 
-REVISIONS = ('kerstexamen-2026-a-v3', 'kerstexamen-2026-b-v3', 'kerstexamen-2026-c-v3')
+REVISIONS = ('kerstexamen-2026-a-v4', 'kerstexamen-2026-b-v4', 'kerstexamen-2026-c-v4')
 STRICT = {'case': 'strict', 'punctuation': 'strict', 'whitespace': 'strict', 'numeric_tolerance': 0}
 LENIENT = {'case': 'lenient', 'punctuation': 'lenient', 'whitespace': 'lenient', 'numeric_tolerance': 1e-9}
 # Fictional probes for the sentence exercise of version A (question 1: voornaam + postcode).
 SENTENCE_PROBES = [
-    {'variables': {'voornaam': 'Noah', 'postcode': 9080}, 'stdout': 'Noah woont in de gemeente Lochristi, postcode 9080.'},
-    {'variables': {'voornaam': 'Yusuf', 'postcode': 9000}, 'stdout': 'Yusuf woont in de gemeente Gent, postcode 9000.'},
-    {'variables': {'voornaam': 'Fien', 'postcode': 8000}, 'stdout': 'Fien woont in een andere gemeente.'},
+    {'variables': {'voornaam': 'Noah', 'postcode': '9080'}, 'stdout': 'Noah woont in de gemeente Lochristi, postcode 9080.'},
+    {'variables': {'voornaam': 'Yusuf', 'postcode': '9000'}, 'stdout': 'Yusuf woont in de gemeente Gent, postcode 9000.'},
+    {'variables': {'voornaam': 'Fien', 'postcode': '8000'}, 'stdout': 'Fien woont in een andere gemeente.'},
 ]
-SENTENCE = ('if (postcode === 9000) {\n  console.log(voornaam, "woont in de gemeente Gent, postcode", postcode + ".");\n'
-            '} else if (postcode === 9080) {\n  console.log(voornaam + " woont in de gemeente Lochristi, postcode " + postcode +\n'
+SENTENCE = ('if (postcode === "9000") {\n  console.log(voornaam, "woont in de gemeente Gent, postcode", postcode + ".");\n'
+            '} else if (postcode === "9080") {\n  console.log(voornaam + " woont in de gemeente Lochristi, postcode " + postcode +\n'
             '".");\n} else {\n  console.log(voornaam + " woont in een andere gemeente.");\n}')
 
 
@@ -130,7 +130,7 @@ class ExamVersionTests(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which('node'), 'Node.js ontbreekt')
 class SentenceExerciseTests(unittest.TestCase):
-    """v3 type T4: a sentence built from voornaam (text) and postcode (number)."""
+    """v4 type T4: a sentence built from voornaam (text) and postcode (text)."""
 
     def test_comma_and_plus_styles_give_the_browser_text(self):
         # The platform joins console.log arguments with one space (args.map(String).join(" ")).
@@ -146,7 +146,7 @@ class SentenceExerciseTests(unittest.TestCase):
     def test_deleted_input_lines_are_restored(self):
         starter = TIMED_CONFIGS[REVISIONS[0]]['questions'][0]['starter']
         self.assertEqual(starter_inputs(starter, SENTENCE_PROBES[0]['variables']),
-                         [{'name': 'voornaam', 'line': 'var voornaam = "Lina";'}, {'name': 'postcode', 'line': 'var postcode = 9000;'}])
+                         [{'name': 'voornaam', 'line': 'var voornaam = "Lina";'}, {'name': 'postcode', 'line': 'var postcode = "9000";'}])
         self.assertEqual(sentence_check(SENTENCE)['passed'], 3)
         only_name = sentence_check('var voornaam = "Lina";\n' + SENTENCE)
         self.assertEqual(only_name['strict_passed'], 3, only_name['scenarios'])
@@ -155,13 +155,13 @@ class SentenceExerciseTests(unittest.TestCase):
         revision = REVISIONS[1]  # version B: the sentence exercise is question 2
         config = TIMED_CONFIGS[revision]
         qid = config['questions'][1]['id']
-        self.assertIn('var postcode = 9200;', config['questions'][1]['starter'])
+        self.assertIn('var postcode = "9200";', config['questions'][1]['starter'])
         printed = copy.deepcopy(config)
         printed['questions'][1]['starter'] = '\n'.join(
             line for line in config['questions'][1]['starter'].splitlines() if not line.startswith('var '))
         code = SENTENCE.replace('9000', '9200').replace('Gent', 'Dendermonde').replace('9080', '9300').replace('Lochristi', 'Aalst')
-        probes = [{'variables': {'voornaam': 'Milan', 'postcode': 9200}, 'stdout': 'Milan woont in de gemeente Dendermonde, postcode 9200.'},
-                  {'variables': {'voornaam': 'Ines', 'postcode': 2000}, 'stdout': 'Ines woont in een andere gemeente.'}]
+        probes = [{'variables': {'voornaam': 'Milan', 'postcode': '9200'}, 'stdout': 'Milan woont in de gemeente Dendermonde, postcode 9200.'},
+                  {'variables': {'voornaam': 'Ines', 'postcode': '2000'}, 'stdout': 'Ines woont in een andere gemeente.'}]
         with TemporaryDirectory() as temp:
             workspace = Path(temp) / 'b'
             source = create_demo(workspace)

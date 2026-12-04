@@ -1,16 +1,16 @@
 {
-  "source_blob": "e58b67a4f04edd10954fa593f6ebd762a7345821770877aa017e1a4fb4687537",
+  "source_blob": "c660cf972bcc56522da17f2521ab02a143570a22ac0bb75e968ae4f1462b5e2f",
   "title": "JavaScript: Kerstexamen 2026 - Versie C",
   "assessment_id": "kerstexamen2026",
   "assessment_title": "JavaScript: Kerstexamen 2026",
   "variant": "c",
-  "revision": "kerstexamen-2026-c-v3",
+  "revision": "kerstexamen-2026-c-v4",
   "questions": [
     {
       "id": "kerstexamen2026_c-ex01",
       "title": "1. Sportclub",
       "prompt": "// Gegeven:\n// De sportclub noteert waar haar leden wonen. Jasper heeft postcode 9800.\n//\n// Gevraagd:\n// Bij postcode 9800 print je: ... woont in de gemeente Deinze, postcode 9800.\n// Bij postcode 9900 (Eeklo) en 9700 (Oudenaarde) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.",
-      "starter": "// Gegeven:\n// De sportclub noteert waar haar leden wonen. Jasper heeft postcode 9800.\n//\n// Gevraagd:\n// Bij postcode 9800 print je: ... woont in de gemeente Deinze, postcode 9800.\n// Bij postcode 9900 (Eeklo) en 9700 (Oudenaarde) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.\nvar voornaam = \"Jasper\";\nvar postcode = 9800;\n\n// Schrijf hieronder je code.\n"
+      "starter": "// Gegeven:\n// De sportclub noteert waar haar leden wonen. Jasper heeft postcode 9800.\n//\n// Gevraagd:\n// Bij postcode 9800 print je: ... woont in de gemeente Deinze, postcode 9800.\n// Bij postcode 9900 (Eeklo) en 9700 (Oudenaarde) print je dezelfde zin met die gemeente en postcode.\n// Bij elke andere postcode print je: ... woont in een andere gemeente.\n// Op de puntjes komt telkens de voornaam.\n\n// Laat deze variabelen staan.\nvar voornaam = \"Jasper\";\nvar postcode = \"9800\";\n\n// Schrijf hieronder je code.\n"
     },
     {
       "id": "kerstexamen2026_c-ex02",
