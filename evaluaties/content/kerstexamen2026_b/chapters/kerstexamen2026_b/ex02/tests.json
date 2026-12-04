@@ -3,7 +3,7 @@
     "label": "Gegeven situatie",
     "variables": {
       "voornaam": "Amira",
-      "postcode": 9200
+      "postcode": "9200"
     },
     "stdout": "Amira woont in de gemeente Dendermonde, postcode 9200.",
     "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
@@ -12,7 +12,7 @@
     "label": "Extra situatie 1",
     "variables": {
       "voornaam": "Lucas",
-      "postcode": 9300
+      "postcode": "9300"
     },
     "stdout": "Lucas woont in de gemeente Aalst, postcode 9300.",
     "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
@@ -21,7 +21,7 @@
     "label": "Extra situatie 2",
     "variables": {
       "voornaam": "Sara",
-      "postcode": 9400
+      "postcode": "9400"
     },
     "stdout": "Sara woont in de gemeente Ninove, postcode 9400.",
     "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
@@ -30,7 +30,7 @@
     "label": "Extra situatie 3",
     "variables": {
       "voornaam": "Milan",
-      "postcode": 9200
+      "postcode": "9200"
     },
     "stdout": "Milan woont in de gemeente Dendermonde, postcode 9200.",
     "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."
@@ -39,7 +39,7 @@
     "label": "Extra situatie 4",
     "variables": {
       "voornaam": "Ines",
-      "postcode": 2000
+      "postcode": "2000"
     },
     "stdout": "Ines woont in een andere gemeente.",
     "hint": "Bouw de zin op uit tekst en variabelen met +. Let op de spaties en het punt."

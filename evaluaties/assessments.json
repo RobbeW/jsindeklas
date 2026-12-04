@@ -180,7 +180,7 @@
       "contentCache": "no-store",
       "kind": "exam",
       "durationMinutes": 100,
-      "contentRevision": "kerstexamen-2026-a-v3",
+      "contentRevision": "kerstexamen-2026-a-v4",
       "syntaxFeedbackLevel": "hint",
       "resetPolicy": {
         "allowStorageRecovery": true,
@@ -204,7 +204,7 @@
       "contentCache": "no-store",
       "kind": "exam",
       "durationMinutes": 100,
-      "contentRevision": "kerstexamen-2026-b-v3",
+      "contentRevision": "kerstexamen-2026-b-v4",
       "syntaxFeedbackLevel": "hint",
       "resetPolicy": {
         "allowStorageRecovery": true,
@@ -228,7 +228,7 @@
       "contentCache": "no-store",
       "kind": "exam",
       "durationMinutes": 100,
-      "contentRevision": "kerstexamen-2026-c-v3",
+      "contentRevision": "kerstexamen-2026-c-v4",
       "syntaxFeedbackLevel": "hint",
       "resetPolicy": {
         "allowStorageRecovery": true,

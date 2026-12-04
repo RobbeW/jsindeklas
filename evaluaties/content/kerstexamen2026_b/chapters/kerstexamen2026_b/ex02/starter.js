@@ -9,6 +9,6 @@
 
 // Laat deze variabelen staan.
 var voornaam = "Amira";
-var postcode = 9200;
+var postcode = "9200";
 
 // Schrijf hieronder je code.
