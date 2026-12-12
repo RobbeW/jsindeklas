@@ -38,6 +38,16 @@ class ReviewTests(unittest.TestCase):
         self.assertNotIn(self.ids[0], result['checked_ids'])
         changed = copy.deepcopy(self.baseline); changed['verification_safe'] = False
         with self.assertRaisesRegex(ValueError, 'conflict'): load_review(self.path, changed, self.rubric)
+    def test_fail_cannot_bypass_panel_by_changing_total(self):
+        self.change(0, 'attest', {})
+        failed = [dict(mark, points=0) for mark in self.marks]
+        self.change(1, 'marks', {'marks': failed, 'checked_ids': self.ids})
+        with self.assertRaisesRegex(ValueError, 'panelbeoordeling'):
+            self.change(2, 'approve', {})
+        self.change(2, 'marks', {'marks': self.marks, 'checked_ids': self.ids})
+        with self.assertRaisesRegex(ValueError, 'panelbeoordeling'):
+            self.change(3, 'approve', {})
+
     def test_failed_write_and_feedback(self):
         self.change(0, 'attest', {})
         before = self.path.read_bytes()

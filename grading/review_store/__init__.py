@@ -50,7 +50,21 @@ def _snapshot(state, baseline, rubric):
         raise ValueError('baseline or rubric conflict')
     result = _copy(state)
     result['score'] = score(rubric, baseline['evidence'], state['marks'], bool(state['source_attestation']))
+    threshold = rubric.get('pass_percent', 50)
+    if type(threshold) not in (int, float) or not 0 < threshold <= 100:
+        raise ValueError('Ongeldige slaaggrens in de sleutel.')
+    result['pass_percent'] = threshold
     return result
+
+
+def below_pass(snapshot):
+    totals = snapshot['score']['totals']
+    return not totals['pending'] and totals['earned'] * 100 < snapshot['pass_percent'] * totals['maximum']
+
+
+def needs_panel(snapshot):
+    return not snapshot['approval'] and (snapshot.get('panel_due', False) or
+        (below_pass(snapshot) and not (snapshot.get('panel') or {}).get('full')))
 
 
 def load_review(path, baseline, rubric):
@@ -124,7 +138,7 @@ def _validate_feedback(feedback, snapshot, baseline):
         seen.add(cid)
 
 
-def mutate(path, baseline, rubric, expected_revision, actor, reason, action, payload):
+def mutate(path, baseline, rubric, expected_revision, actor, reason, action, payload, *, receipt=None):
     """Atomically apply one reviewed decision if the caller has the current revision."""
     if type(expected_revision) is not int or expected_revision < 0 or not _text(actor) or not _text(reason):
         raise ValueError('revision, actor and reason are required')
@@ -153,6 +167,12 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
             old = {x['criterion_id']: x for x in state['marks']}
             new = {x['criterion_id']: x for x in payload['marks']}
             changed = {cid for cid in ids if old.get(cid) != new.get(cid)}
+            if receipt is not None:
+                state['panel'] = _copy(receipt)
+                state['panel_due'] = needs_panel(current) and not receipt['full']
+            elif changed:
+                state['panel_due'] = needs_panel(current)
+                state.pop('panel', None)
             state['marks'] = payload['marks']
             state['checked_ids'] = sorted((set(state['checked_ids']) - changed) | set(checked))
             criteria = {x['criterion_id']: x for x in updated['criteria']}
@@ -169,6 +189,8 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
             state['feedback'] = payload
         elif action == 'approve':
             if payload: raise ValueError('approval payload must be empty')
+            if needs_panel(current):
+                raise ValueError('Eerst volledige panelbeoordeling vereist.')
             ids = {x['criterion_id'] for x in current['score']['criteria']}
             attestation = state['source_attestation']
             if (set(state['checked_ids']) != ids or not attestation or attestation['source_sha256'] != state['binding']['source_sha256']
@@ -177,10 +199,14 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
             _validate_feedback(state['feedback'], current, baseline)
         else:
             raise ValueError('unknown action')
+        if needs_panel(current) and action not in ('marks', 'approve'):
+            state['panel_due'] = True
         state['revision'] += 1
         state['approval'] = ({'actor': actor, 'reason': reason, 'revision': state['revision'],
                               'source_sha256': state['binding']['source_sha256'], 'rubric_sha256': state['binding']['rubric_sha256'], 'timestamp': timestamp}
                              if action == 'approve' else None)
+        if receipt is not None:
+            payload['panel'] = receipt
         state['history'].append({'revision': state['revision'], 'actor': actor, 'reason': reason, 'action': action, 'payload': payload, 'timestamp': timestamp, 'invalidated_priorities': invalidated})
         result = _snapshot(state, baseline, rubric)
         write_json(path, state)
@@ -227,6 +253,7 @@ def repair_evidence(path, baseline, rubric, expected_revision, actor, reason):
         timestamp = datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z')
         state['revision'] += 1
         state['approval'] = None
+        state.pop('panel', None)
         state['history'].append({'revision': state['revision'], 'actor': actor, 'reason': reason,
                                  'action': 'repair-evidence', 'payload': {'removed': removed},
                                  'timestamp': timestamp, 'invalidated_priorities': []})

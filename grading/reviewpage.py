@@ -121,6 +121,10 @@ def build_review_page(workspace, class_id):
                         f"{advice_html}{''.join(table)}</details>")
         attested = bool(snapshot['source_attestation'])
         approved = review_store.current_approval(snapshot)
+        panel = snapshot.get('panel')
+        status = (' · volledige panelbeoordeling vereist' if review_store.needs_panel(snapshot)
+                  else ' · Co-Director beoordeeld' if panel and panel['round'] == 2
+                  else ' · Director beoordeeld' if panel else '')
         source = context['source'].resolve().as_uri()
         sections.append(
             f"<section class='pupil' id='{_e(sid)}' data-sid='{_e(sid)}' data-rev='{snapshot['revision']}' "
@@ -128,7 +132,7 @@ def build_review_page(workspace, class_id):
             f"<h2>{_e(name)} <span class='total'></span></h2>"
             f"<p class='meta'>{_e(row['learner']['class_name'])} · revisie {snapshot['revision']} · "
             f"<a href='{_e(source)}' target='_blank' rel='noopener'>originele pdf openen</a>"
-            f"{' · al goedgekeurd' if approved else ''}</p>{''.join(body)}"
+            f"{' · al goedgekeurd' if approved else ''}{status}</p>{''.join(body)}"
             f"<div class='checks'><label><input type='checkbox' class='src'{' checked' if attested else ''}> "
             f"Originele pdf en lege oefeningen gecontroleerd</label>"
             f"<label><input type='checkbox' class='ok'{' checked' if approved else ''}> Punten en totaal goedgekeurd</label></div></section>")
@@ -179,6 +183,9 @@ def apply_decisions(workspace, decisions_path, actor):
             snapshot = _mutate(workspace, sid, actor, f'{reason}: originele pdf en lege antwoordzones gecontroleerd', 'attest', {})
         if not decision.get('approve'):
             report.append((name, 'bewaard, nog niet goedgekeurd'))
+            continue
+        if review_store.needs_panel(snapshot):
+            report.append((name, 'Eerst volledige panelbeoordeling vereist.'))
             continue
         ids = {c['criterion_id'] for c in snapshot['score']['criteria']}
         if set(snapshot['checked_ids']) != ids:

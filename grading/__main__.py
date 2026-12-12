@@ -25,6 +25,7 @@ def main(argv=None):
     parser.add_argument("--workspace", type=Path, default=workflow.DEFAULT_WORKSPACE, help="privémap")
     parser.add_argument("--rubric", default=workflow.DEFAULT_RUBRIC, help="bestandsnaam in rubrics/ (standaard: automatisch volgens de toetsversie)")
     commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("init-kerst2026", help="maak drie conceptsleutels voor D02 zonder bestaande sleutels te wijzigen")
     commands.add_parser("intake", help="controleer de inzendingen uit intake/manifest.json")
     prepare = commands.add_parser("prepare", help="maak het nakijkdossier van een aanvaarde inzending")
     prepare.add_argument("submission")
@@ -72,11 +73,17 @@ def main(argv=None):
     lms.add_argument("--batch", required=True, help="nieuwe submap onder submissions/")
     lms.add_argument("--assessment", default="toets_3", help="toets_3 of kerstexamen2026 (alle versies A/B/C samen)")
     lms.add_argument("--attempt", default="eerste")
+    from grading import panel
+    panel.add_commands(commands)
     from grading.reviewer import add_commands
     add_commands(commands)
     args = parser.parse_args(argv)
     try:
         workspace = workflow.workspace_path(args.workspace)
+        if args.command == "init-kerst2026":
+            from grading.kerstexamen import initialise
+            initialise(workspace)
+            return 0
         if args.command == "intake":
             rows = workflow.intake(workspace)
             for row in rows:

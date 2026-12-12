@@ -20,7 +20,7 @@ from tests.grading.test_workflow import cli, demo_feedback
 
 
 def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=False, config=TIMED_CONFIG,
-                    answers=ANSWERS, use_starters=False, export_metadata=(), platform_sections=False):
+                    answers=ANSWERS, use_starters=False, export_metadata=(), platform_sections=False, name="Demo Leerling"):
     pdf = canvas.Canvas(str(path), pagesize=A4, invariant=True)
     y = 804
 
@@ -39,7 +39,7 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
         y = 804
 
     heading('JavaScript in de Klas - Gebundelde export', 18)
-    for text in ('Naam: Demo Leerling', 'Klas: TEST', config['title']):
+    for text in (f'Naam: {name}', 'Klas: TEST', config['title']):
         line(text)
     heading('Inhoud:')
     for question in config['questions']:
@@ -73,7 +73,7 @@ def write_timed_pdf(path, revision=TIMED_BINDING['revision'], changed_prompt=Fal
             heading('Console-uitvoer:')
             line('Code:' if number == 3 and not use_starters and not platform_sections else answer[1], 'Courier', 10)
         if platform_sections:
-            heading('Platformfeedback van eerdere code:' if number == 1 and not use_starters else 'Platformfeedback:')
+            heading('Platformfeedback van eerdere code:' if number == 1 else 'Platformfeedback:')
             line('Syntaxfout: aanwijzing' if number == 2 else '(geen platformfeedback)', 'Courier', 10)
         heading('Beoordeling & feedback leerkracht:')
     page()

@@ -83,6 +83,25 @@ class RosterTests(unittest.TestCase):
         self.assertIsNone(decrypt(data, "Anna", "Test", "2012-05-07"))
 
 
+class MixedExamAggregationTests(unittest.TestCase):
+    def test_variant_question_ids_remain_distinct_in_cards_and_overviews(self):
+        def card(q, label, earned):
+            return {"percent": 50.0, "pending": False,
+                    "questions": [{"q": fd._short_q(q), "label": fd._label(q, {q: f"1. {label}"}),
+                                   "earned": earned, "max": 5}], "aspects": []}
+
+        cards = [card("kerstexamen2026_a-ex01", "Nieuwe leerling", 2.5),
+                 card("kerstexamen2026_b-ex01", "Vierkant terras", 4),
+                 card("kerstexamen2026_c-ex01", "Sportclub", 1)]
+        overview = fd.overviews({"2A": cards}, {"2A": 3})
+        rows = overview["views"]["2A"]["questions"]
+        self.assertEqual([row["q"] for row in rows], ["A1", "B1", "C1"])
+        self.assertEqual([row["label"] for row in rows], [
+            "Versie A · Nieuwe leerling", "Versie B · Vierkant terras", "Versie C · Sportclub"])
+        comparison = fd._class_comparison(cards)
+        self.assertEqual(comparison["questions"], {"A1": 50.0, "B1": 80.0, "C1": 20.0})
+
+
 def cli(workspace, *args):
     out, err = StringIO(), StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):

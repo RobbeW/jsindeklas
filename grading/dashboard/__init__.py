@@ -266,12 +266,17 @@ def _num(value):
 
 
 def _short_q(question_id):
+    match = re.search(r'^kerstexamen2026_(a|b|c)-ex(\d+)$', question_id, re.I)
+    if match:
+        return f"{match.group(1).upper()}{int(match.group(2))}"
     return str(int(question_id.rsplit('ex', 1)[-1])) if re.search(r'ex\d+$', question_id) else question_id
 
 
 def _label(question_id, titles):
     title = titles.get(question_id, question_id)
-    return re.sub(r'^\s*\d+\s*[.:]\s*', '', title)
+    label = re.sub(r'^\s*\d+\s*[.:]\s*', '', title)
+    match = re.search(r'^kerstexamen2026_(a|b|c)-ex\d+$', question_id, re.I)
+    return f"Versie {match.group(1).upper()} · {label}" if match else label
 
 
 def card_data(snapshot: dict, approved: bool) -> dict:

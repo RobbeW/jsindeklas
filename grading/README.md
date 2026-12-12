@@ -1,6 +1,6 @@
 # Lokaal nakijken · JavaScript in de Klas
 
-Deze workflow ondersteunt drie gebundelde pdf-versies van **Toets Hoofdstuk 3: De Selectie**. Elke versie heeft een eigen correctiesleutel met een maximum van **45 punten**. De leerkracht beoordeelt de zichtbare antwoorden en bevestigt de punten. De workflow voert geen ingezonden JavaScript uit.
+Deze workflow ondersteunt drie gebundelde pdf-versies van **Toets Hoofdstuk 3: De Selectie**. Elke versie heeft een eigen correctiesleutel met een maximum van **45 punten**. De leerkracht beoordeelt de zichtbare antwoorden en bevestigt de punten. De intake leest alleen de pdf. De optionele scenariocontrole voert leerlingcode afzonderlijk uit.
 
 | PDF-versie | Revisie voor de correctiesleutel |
 | --- | --- |
@@ -24,8 +24,36 @@ De oorspronkelijke promptbestanden en bindingen blijven behouden.
 Het Kerstexamen 2026 bestaat uit drie parallelle versies van tien oefeningen, elk op **50 punten**. De workflow behandelt ze als één evaluatie `kerstexamen2026` met variant `a`, `b` of `c`. De revisie in de voetregel van de pdf (`kerstexamen-2026-a-v4`, `-b-v4`, `-c-v4`) bepaalt de versie, dus een klas met gemengde versies importeer je in één keer:
 
 ```sh
-python -m grading --workspace grading/private/kerstexamen2026/werkmap import-lms "$ZIP" --class 2A --batch kerst-2A --assessment kerstexamen2026
+W="$HOME/Documents/PrivateGrading/kerstexamen2026"
+grade_kerst() { .venv/bin/python -m grading --workspace "$W" "$@"; }
+node scripts/validate-evaluaties.js
+grade_kerst init-kerst2026
+# Stel ZIP in op het pad van de Smartschool-export. Vervang 2A door de klasmap.
+grade_kerst import-lms "$ZIP" --class 2A --batch kerst-2A --assessment kerstexamen2026
+grade_kerst intake
 ```
+
+De initialisatie maakt alleen ontbrekende bestanden aan. In `Vragen-en-sleutels-v4.md` staan de oorspronkelijke vragen en voorstellen. De drie YAML-sleutels bevatten elk 56 scenario’s uit de gepubliceerde tests. De foutencatalogus, uitvoertolerantie en puntenschaal zijn overgenomen uit het concept voor Toets 3. Beoordeel die keuzes mee bij de kalibratie.
+
+**Invoer controleren.** De zip verwacht `<klas>/<leerling>/<bestand>.pdf`, eventueel onder een opdrachtmap. Controleer het aantal, de namen en de klas op het voorblad tegenover de klaslijst. Los overgeslagen mappen, dubbele pdf’s en afwijkingen op vóór de beoordeling. Voor losse pdf’s sla je de zipstap over. Plaats de originelen alleen-lezen in `$W/submissions/` en gebruik [het manifestvoorbeeld](#inzendingen-en-dossiers) in `$W/intake/manifest.json` met `assessment_id` gelijk aan `kerstexamen2026`. Voer daarna `grade_kerst intake` uit. Alleen `accepted` gaat verder.
+
+**Kalibratie en verwerking.** Controleer per versie de bronvragen, de grensgevallen, gedeeltelijk juiste antwoorden en alternatieve oplossingen. Leg na aanvaarding door de leerkracht per sleutel de velden `gate` (D02), `status` (accepted) en `rubric_sha256` (de exacte SHA-256 van het beoordeelde YAML-bestand via `shasum -a 256`) vast in het bijbehorende kalibratiebestand. De initialisatie verleent geen goedkeuring.
+
+```sh
+grade_kerst scenarios --class 2A
+# Maak per inzending marks.json en eventueel feedback.json volgens het onderdeel Nakijken.
+grade_kerst draft-class --class 2A --drafts "$W/drafts/2A" --actor "$BEOORDELAAR" --blanks-open
+# Behandel de geselecteerde dossiers volgens het panelprotocol voor je de nakijkpagina maakt.
+grade_kerst panel --class 2A --pass-percent 50
+grade_kerst review-page --class 2A
+# Controleer de originele pdf’s en download de beslissingen uit de lokale nakijkpagina.
+grade_kerst apply-decisions "$BESLISSINGEN" --actor "$LEERKRACHT"
+grade_kerst overview
+grade_kerst class-report --class 2A
+grade_kerst export-class --class 2A
+```
+
+Een klasrapport houdt A1, B1 en C1 afzonderlijk bij omdat het verschillende vragen zijn. Controleer bij kleine groepen of de statistieken individuele resultaten zouden onthullen. Deel de klasbundel uitsluitend met bevoegde leerkrachten.
 
 - Gebruik een afzonderlijke werkmap. Klasopdrachten weigeren een klas met inzendingen van meer dan één evaluatie.
 - Elke versie heeft een eigen conceptsleutel in `rubrics/` van die werkmap. Lees ze na en leg D02 vast in `<sleutel>.calibration.json` vóór je nakijkt. De workflow kiest per inzending de sleutel van de juiste versie.
@@ -35,6 +63,10 @@ python -m grading --workspace grading/private/kerstexamen2026/werkmap import-lms
 - Geef bij het dashboard een eigen titel mee, bijvoorbeeld `--title "Kerstexamen 2026"`.
 
 De getimede pdf gebruikt de laatste code als antwoordbewijs, ook als die versie nooit werd uitgevoerd. Uitvoer en canvas van eerdere code zijn als zodanig gelabeld en blijven raadpleegbaar in het origineel. De browsergegevens onderaan dienen als context voor de intake en worden uit de leerlingkopie verwijderd. Controleer de indiening met het schoolplatform en het originele bestand.
+
+## Panelprotocol voor de Director
+
+Gebruik het [draaiboek voor drie onafhankelijke adviezen](../docs/grading-panel.md) na de conceptbeoordeling en vóór de nakijkpagina. De CLI organiseert lokale bestanden. De Director start de drie beoordelaars in de Harness. Bij een volledig concept onder de slaaggrens is een volledige panelronde verplicht vóór goedkeuring. De Director kiest de conceptpunten. Een tweede team met een Co-Director is optioneel via `panel-second "$SUBMISSION"`. Alleen de leerkracht keurt goed en geeft vrij.
 
 ## Herkomst van uitvoer en hulpniveau
 

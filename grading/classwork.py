@@ -94,6 +94,10 @@ def draft_class(workspace, class_id, draft_dir, actor=DRAFT_ACTOR, score_blanks=
         pending = snapshot['score']['totals']['pending']
         if pending:
             status += f' · {pending:g} punten open'
+        if review_store.needs_panel(snapshot):
+            from grading.panel import prepare
+            folder, _, manual = prepare(workspace, submission)
+            status += f' · panel verplicht: {folder or "broncontrole"}'
         workflow.preview(workspace, submission, None)
         report.append((row, status))
     return report
@@ -111,12 +115,18 @@ def finalise_class(workspace, class_id, actor, reason, attest_sources):
     for row in class_rows(workspace, class_id):
         submission = row['submission_id']
         _, snapshot = _state(workspace, submission)
+        if review_store.needs_panel(snapshot) and not snapshot['score']['totals']['pending']:
+            report.append((row, 'Eerst volledige panelbeoordeling vereist.'))
+            continue
         if not snapshot['source_attestation']:
             if not attest_sources:
                 report.append((row, 'bronverklaring ontbreekt (gebruik --attest)'))
                 continue
             snapshot = _mutate(workspace, submission, actor,
                                f'{reason}: originele pdf en lege antwoordzones gecontroleerd', 'attest', {})
+        if review_store.needs_panel(snapshot):
+            report.append((row, 'Eerst volledige panelbeoordeling vereist.'))
+            continue
         ids = {c['criterion_id'] for c in snapshot['score']['criteria']}
         if set(snapshot['checked_ids']) != ids:
             scored = [c['criterion_id'] for c in snapshot['score']['criteria'] if c['effective_points'] is not None]
@@ -220,7 +230,11 @@ def class_report(workspace, class_id):
              '## Per oefening', '', '| Oefening | Gemiddeld /5 | Blanco | Werkt (scenario’s, soepel) |', '|---|---|---|---|']
     for qid in sorted(per_question):
         passed, checked = scenario.get(qid, [0, 0])
-        lines.append(f'| {QUESTION_TITLES.get(qid, qid)} | {num(sum(per_question[qid]) / len(per_question[qid]))} | '
+        label = QUESTION_TITLES.get(qid, qid)
+        if qid.startswith('kerstexamen2026_'):
+            variant = qid.split('-')[0].split('_')[-1].upper()
+            label = f'Versie {variant} · {label} (n={len(per_question[qid])})'
+        lines.append(f'| {label} | {num(sum(per_question[qid]) / len(per_question[qid]))} | '
                      f'{blanks[qid]} | {f"{passed} van {checked}" if checked else "—"} |')
     lines += ['', '## Per criterium (percentage van het maximum)', '']
     for suffix, label in CRITERION_LABELS.items():
