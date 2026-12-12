@@ -232,6 +232,7 @@ def class_report(workspace, class_id):
     from grading.scenarios import load_for_submission
 
     totals, per_question, per_criterion = [], defaultdict(list), defaultdict(list)
+    question_maxima = set()
     maxima = set()
     titles, errors, blanks = Counter(), Counter(), Counter()
     scenario = defaultdict(lambda: [0, 0])
@@ -250,6 +251,7 @@ def class_report(workspace, class_id):
         for criterion in score['criteria']:
             by_q[criterion['question_id']] += criterion['effective_points']
             per_criterion[criterion['criterion_id'].split('.', 1)[1]].append(criterion['effective_points'] / criterion['effective_max'])
+        question_maxima.add(score['totals']['maximum'] / len(by_q))
         for qid, points in by_q.items():
             per_question[qid].append(points)
         for evidence in context['baseline']['evidence']:
@@ -270,6 +272,8 @@ def class_report(workspace, class_id):
     ordered = sorted(totals)
     median = (ordered[len(ordered) // 2] + ordered[(len(ordered) - 1) // 2]) / 2
     from grading.intake.timed import assessment_title
+    if len(question_maxima) != 1:
+        raise ValueError('Verschillende punten per oefening in deze klas.')
     maximum = max(maxima)
     title = assessment_title(rows[0]['binding']['assessment_id'])
     lines = [f'# Klasrapport {class_id} · {title}', '',
@@ -279,7 +283,7 @@ def class_report(workspace, class_id):
              f'- Gemiddelde: **{num(sum(totals) / len(totals))}/{maximum:g}** · mediaan {num(median)} · '
              f'laagste {num(ordered[0])} · hoogste {num(ordered[-1])}',
              f'- Minstens de helft ({num(maximum / 2)}): **{sum(t >= maximum / 2 for t in totals)} van {len(totals)}**', '',
-             '## Per oefening', '', '| Oefening | Gemiddeld /5 | Blanco | Werkt (scenario’s, soepel) |', '|---|---|---|---|']
+             '## Per oefening', '', f'| Oefening | Gemiddeld /{question_maxima.pop():g} | Blanco | Werkt (scenario’s, soepel) |', '|---|---|---|---|']
     for qid in sorted(per_question):
         passed, checked = scenario.get(qid, [0, 0])
         label = QUESTION_TITLES.get(qid, qid)

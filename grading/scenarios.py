@@ -155,7 +155,8 @@ def run_jobs(jobs):
         raise ValueError('Node.js ontbreekt; installeer Node 22 of nieuwer voor de scenariocontrole.')
     command = [node, '--permission', *[f'--allow-fs-read={path}' for path in READABLE], str(RUNNER)]
     completed = subprocess.run(command, input=json.dumps({'jobs': jobs}), capture_output=True, text=True,
-                               timeout=PROCESS_TIMEOUT, env={'PATH': os.environ.get('PATH', '')},
+                               timeout=PROCESS_TIMEOUT, encoding='utf-8',
+                               env={k: os.environ[k] for k in ('PATH', 'SystemRoot') if k in os.environ},
                                cwd=str(RUNNER.parent), check=False)
     if completed.returncode != 0:
         raise ValueError('Scenariocontrole mislukt: ' + completed.stderr.strip()[-300:])

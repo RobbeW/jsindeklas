@@ -38,7 +38,8 @@ def load_rubric(path, registration):
         raise ValueError('rubric binding mismatch')
     if rubric['caps'] not in ([], {}):
         raise ValueError('caps are out of scope')
-    if (rubric['question_max'] != 5 or rubric['score_step'] != 0.5
+    short_exam = binding['assessment_id'] == 'kerstexamen2026' and rubric['question_max'] == 3
+    if ((not short_exam and rubric['question_max'] != 5) or rubric['score_step'] != 0.5
             or rubric['total_max'] != rubric['question_max'] * len(config['questions'])):
         raise ValueError('invalid score budget')
     criteria = rubric['criteria']
@@ -56,6 +57,9 @@ def load_rubric(path, registration):
         'programmeerconcept': (2, (0, 1, 2)),
         'wiskundeconcept': (1, (0, .5, 1)),
     }
+    if short_exam:
+        required_levels.update(leesbaar=(.5, (0, .5)), programmeerconcept=(1, (0, .5, 1)),
+                               wiskundeconcept=(.5, (0, .5)))
     if {k: (v.get('max'), tuple(v['levels'])) for k, v in criteria.items()} != required_levels:
         raise ValueError('invalid criterion maxima or levels')
     questions = rubric['questions']

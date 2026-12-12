@@ -152,7 +152,8 @@ button:disabled { opacity: .65; cursor: wait; }
   .hero-copy { max-width: none; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fields { grid-template-columns: 1fr; }
-  .bar-row { grid-template-columns: 6.2rem minmax(0, 1fr) 2.8rem; }
+  .bar-row { grid-template-columns: minmax(0, 1fr) 2.8rem; row-gap: .2rem; }
+  .bar-row > :first-child { grid-column: 1 / -1; }
   .compare-row { grid-template-columns: 1fr; gap: .25rem; }
   .werkpunt { padding-left: 2.9rem; }
   .werkpunt::before { left: .7rem; }

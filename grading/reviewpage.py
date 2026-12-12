@@ -100,11 +100,12 @@ def build_review_page(workspace, class_id):
             else:
                 advice_html = f"<p class='meta'>Scenario-advies: {_e(advice.get('status', 'niet uitgevoerd'))}</p>"
             table = ['<table><tr><th>Criterium</th><th>Punten</th><th>Reden</th></tr>']
-            q_points = 0
+            q_points = q_max = 0
             for criterion in [c for c in snapshot['score']['criteria'] if c['question_id'] == qid]:
                 cid = criterion['criterion_id']
                 current = criterion['raw_points']
                 q_points += current or 0
+                q_max += criterion['effective_max']
                 options = ''.join(f"<option value='{lvl:g}'{' selected' if current == lvl else ''}>{_points(lvl)}</option>"
                                   for lvl in criterion['levels'])
                 if current is None:
@@ -116,7 +117,7 @@ def build_review_page(workspace, class_id):
             table.append('</table>')
             state = code.get('state', '—')
             body.append(f"<details{' open' if state == 'present' else ''}><summary>{_e(QUESTION_TITLES.get(qid, qid))} · "
-                        f"{_points(q_points)}/5{' · blanco' if state == 'proven_blank' else ''}</summary>"
+                        f"{_points(q_points)}/{_points(q_max)}{' · blanco' if state == 'proven_blank' else ''}</summary>"
                         f"<pre>{_e(code.get('quote') or '(geen code)')}</pre>"
                         f"<p class='meta'>Console-uitvoer: {_e(console.get('quote') or '(niet beschikbaar)')}</p>"
                         f"{advice_html}{''.join(table)}</details>")

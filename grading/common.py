@@ -41,10 +41,14 @@ def write_json(path, value):
 @contextmanager
 def file_lock(path):
     """Serialize local mutations using a separate, stable lock file."""
-    import fcntl
-
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with os.fdopen(os.open(path, os.O_CREAT | os.O_WRONLY, 0o600), "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if os.name == 'nt':
+            import msvcrt
+            # Lock the first byte even on an empty lock file. Closing releases it.
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX)
         yield

@@ -25,7 +25,8 @@ def _identity(snapshot):
     binding = snapshot['binding']
     if not isinstance(binding.get('submission_id'), str) or not binding['submission_id'] or not isinstance(binding.get('identity_fingerprint'), str) or not binding['identity_fingerprint']:
         raise ValueError('submission and identity binding required')
-    return {'format': 'jsik-release-v1', 'binding': binding, 'report_layout': REPORT_LAYOUT,
+    layout = REPORT_LAYOUT + ('-kerst' if binding.get('assessment_id') == 'kerstexamen2026' else '')
+    return {'format': 'jsik-release-v1', 'binding': binding, 'report_layout': layout,
             'revision': snapshot['revision'], 'snapshot_sha256': _fingerprint(snapshot)}
 
 

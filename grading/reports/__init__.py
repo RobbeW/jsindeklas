@@ -71,7 +71,7 @@ def _styles():
     return styles
 
 
-def _header(c, doc, is_card=False):
+def _header(c, doc, is_card=False, exam_label=None):
     margin = (15 if is_card else 18)*mm
     c.setFillColor(PURPLE)
     band = (4.5 if is_card else 8)*mm
@@ -86,7 +86,7 @@ def _header(c, doc, is_card=False):
     c.setFont('ReportVera', 8)
     if is_card:
         c.setFillColor(MUTED)
-        c.drawString(margin+16*mm, A4[1]-26.5*mm, 'TOETS HOOFDSTUK 3 · DE SELECTIE')
+        c.drawString(margin+16*mm, A4[1]-26.5*mm, exam_label or 'TOETS HOOFDSTUK 3 · DE SELECTIE')
         c.setStrokeColor(RULE)
         c.line(margin, 15*mm, A4[0]-margin, 15*mm)
         c.setFont('ReportVera', 7)
@@ -94,13 +94,13 @@ def _header(c, doc, is_card=False):
     c.drawRightString(A4[0]-margin, (10.5 if is_card else 12)*mm, str(doc.page))
 
 
-def _document(path, story, is_card=False):
+def _document(path, story, is_card=False, exam_label=None):
     margin = (15 if is_card else 18)*mm
     template = SimpleDocTemplate(str(path) if isinstance(path, Path) else path, pagesize=A4,
                                  leftMargin=margin, rightMargin=margin, topMargin=34*mm if is_card else 31*mm,
                                  bottomMargin=19*mm, title='Feedback op je toets' if is_card else 'JavaScript in de Klas')
     def page_header(canvas, doc):
-        _header(canvas, doc, is_card=is_card)
+        _header(canvas, doc, is_card=is_card, exam_label=exam_label)
     template.build(story, onFirstPage=page_header, onLaterPages=page_header)
 
 
@@ -281,7 +281,11 @@ def _feedback_card(path, learner, feedback, criteria, total):
         else:
             equation += f" / {_num(maximum)}."
         story.extend([Spacer(1, 14), _p(equation, styles['BrandHeading'])])
-    _document(path, story, is_card=True)
+    label = None
+    if criteria and criteria[0]['question_id'].startswith('kerstexamen2026_'):
+        variant = criteria[0]['question_id'].split('-')[0].split('_')[-1].upper()
+        label = f'KERSTEXAMEN 2026 · VERSIE {variant}'
+    _document(path, story, is_card=True, exam_label=label)
 
 
 def _region(region, pages):

@@ -99,17 +99,22 @@ class KerstBatchTests(unittest.TestCase):
                 questions = read_json(path)['questions']
                 self.assertEqual(len(questions), 10)
                 self.assertTrue(all(q['scenario_summary']['total'] for q in questions.values()))
-                for actor in ('reviewer1', 'reviewer2', 'reviewer3', 'director'):
+                self.assertTrue(all('draft' not in q for q in questions.values()))  # graders are blind to the draft
+                draft = read_json(path.parent / 'director-context.json')['draft']
+                for actor in ('laag', 'midden', 'hoog', 'director'):
                     decision = read_json(path.parent / 'template.json')
                     decision['actor'] = actor
                     for key, answer in decision['questions'].items():
-                        answer.update(points=questions[key]['draft'], reason='Fictieve controle.')
+                        answer.update(points=draft[key], reason='Fictieve controle.')
                     write_json(path.parent / f'{actor}.json', decision)
                 run('panel-apply', path.parent.name)
+                # 10/50 stays at risk, so round 2 is due; the teacher waives it in this fictive run.
+                run('panel-waive', '--submission', read_json(path.parent / 'private.json')['submission'],
+                    '--confirmed-by', 'Demo', '--reason', 'Fictieve proef zonder ronde 2.')
             self.assertTrue(Path(run('review-page', *group)).is_file())
             released = run('finalise-class', *group, '--actor', 'Demo', '--reason', 'Proef', '--attest')
             self.assertEqual(released.count('vrijgegeven · 10/50'), 3, released)
-            report = Path(run('class-report', *group)).read_text()
+            report = Path(run('class-report', *group)).read_text(encoding='utf-8')
             for variant in 'ABC':
                 self.assertEqual(report.count(f'| Versie {variant} · '), 10)
             self.assertTrue(Path(run('export-class', *group)).is_file())
