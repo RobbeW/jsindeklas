@@ -226,8 +226,9 @@ def release(workspace, submission_id, expected_revision, rubric_name=DEFAULT_RUB
 
 
 def overview(workspace, rubric_name=DEFAULT_RUBRIC):
+    from grading.panel import round2_open
     from grading.release import release_status, write_overview
-    from grading.review_store import current_approval, load_review
+    from grading.review_store import current_approval, load_review, waived_approval
 
     with file_lock(private_path(workspace, "intake/.lock")):
         inventory = read_json(private_path(workspace, "intake/inventory.json"))
@@ -254,9 +255,13 @@ def overview(workspace, rubric_name=DEFAULT_RUBRIC):
                 else:
                     totals = snapshot["score"]["totals"]
                     row.update(
-                        status="goedgekeurd" if current_approval(snapshot) else "na-te-kijken",
+                        status=("goedgekeurd (zonder menselijke controle)" if waived_approval(snapshot) else "goedgekeurd")
+                        if current_approval(snapshot) else "na-te-kijken",
                         range=totals["range"], maximum=totals["maximum"],
                     )
+                    due = round2_open(workspace, snapshot)
+                    if due:
+                        row["status"] += " · ronde 2 verplicht: " + "; ".join(due)
             row["release_status"] = release_status(reports, submission, snapshot) if submission else "unreleased"
             rows.append(row)
         return write_overview(reports, rows)

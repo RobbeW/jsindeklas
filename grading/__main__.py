@@ -45,6 +45,13 @@ def main(argv=None):
     final.add_argument("--actor", required=True)
     final.add_argument("--reason", required=True)
     final.add_argument("--attest", action="store_true", help="leg ook de bronverklaring vast: originele pdf's en blanco antwoorden gecontroleerd")
+    waive = commands.add_parser("approve-unreviewed", help="alleen op uitdrukkelijke instructie van de leerkracht: keur goed zonder menselijke controle")
+    target = waive.add_mutually_exclusive_group(required=True)
+    target.add_argument("--submission")
+    target.add_argument("--class", dest="class_id")
+    waive.add_argument("--confirmed-by", required=True, help="naam van de leerkracht die de controle overslaat")
+    waive.add_argument("--reason", required=True, help="reden, minstens 10 tekens")
+    waive.add_argument("--release", action="store_true", help="geef de goedgekeurde inzendingen ook meteen vrij")
     export = commands.add_parser("export-class", help="voeg de vrijgegeven feedbackkaarten van een klas samen tot één pdf")
     export.add_argument("--class", dest="class_id", required=True)
     export.add_argument("--out", type=Path)
@@ -107,6 +114,12 @@ def main(argv=None):
             else:
                 rows = classwork.finalise_class(workspace, args.class_id, args.actor, args.reason, args.attest)
             for row, status in rows:
+                print(f"{row['learner']['name']}\t{status}")
+            return 0
+        if args.command == "approve-unreviewed":
+            from grading import classwork
+            for row, status in classwork.approve_unreviewed(workspace, args.confirmed_by, args.reason, args.class_id,
+                                                            args.submission, args.release):
                 print(f"{row['learner']['name']}\t{status}")
             return 0
         if args.command == "scenarios":

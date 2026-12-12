@@ -11,8 +11,9 @@ import json
 from datetime import datetime, timezone
 
 from grading import review_store, workflow
-from grading.classwork import _mutate, _state, class_rows
+from grading.classwork import _mutate, _state, class_rows, blockers as classwork_blockers
 from grading.common import read_json
+from grading.panel import round2_open
 from grading.reports import CRITERION_LABELS, QUESTION_TITLES
 from grading.scenarios import load_for_submission
 
@@ -121,10 +122,14 @@ def build_review_page(workspace, class_id):
                         f"{advice_html}{''.join(table)}</details>")
         attested = bool(snapshot['source_attestation'])
         approved = review_store.current_approval(snapshot)
+        waived = review_store.waived_approval(snapshot)
         panel = snapshot.get('panel')
         status = (' · volledige panelbeoordeling vereist' if review_store.needs_panel(snapshot)
                   else ' · Co-Director beoordeeld' if panel and panel['round'] == 2
                   else ' · Director beoordeeld' if panel else '')
+        due = round2_open(workspace, snapshot)
+        if due:
+            status += ' · ronde 2 verplicht: ' + '; '.join(due)
         source = context['source'].resolve().as_uri()
         sections.append(
             f"<section class='pupil' id='{_e(sid)}' data-sid='{_e(sid)}' data-rev='{snapshot['revision']}' "
@@ -132,10 +137,10 @@ def build_review_page(workspace, class_id):
             f"<h2>{_e(name)} <span class='total'></span></h2>"
             f"<p class='meta'>{_e(row['learner']['class_name'])} · revisie {snapshot['revision']} · "
             f"<a href='{_e(source)}' target='_blank' rel='noopener'>originele pdf openen</a>"
-            f"{' · al goedgekeurd' if approved else ''}{status}</p>{''.join(body)}"
+            f"{' · Vrijgegeven zonder menselijke controle' if waived else ' · al goedgekeurd' if approved else ''}{status}</p>{''.join(body)}"
             f"<div class='checks'><label><input type='checkbox' class='src'{' checked' if attested else ''}> "
             f"Originele pdf en lege oefeningen gecontroleerd</label>"
-            f"<label><input type='checkbox' class='ok'{' checked' if approved else ''}> Punten en totaal goedgekeurd</label></div></section>")
+            f"<label><input type='checkbox' class='ok'{' checked' if approved and not waived else ''}> Punten en totaal goedgekeurd</label></div></section>")
     meta = {'format': FORMAT, 'class_id': class_id, 'created': datetime.now(timezone.utc).isoformat()}
     page = (f"<!doctype html><html lang='nl'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
             f"<meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:\">"
@@ -184,8 +189,9 @@ def apply_decisions(workspace, decisions_path, actor):
         if not decision.get('approve'):
             report.append((name, 'bewaard, nog niet goedgekeurd'))
             continue
-        if review_store.needs_panel(snapshot):
-            report.append((name, 'Eerst volledige panelbeoordeling vereist.'))
+        found = classwork_blockers(workspace, snapshot)
+        if found:
+            report.append((name, found[0]))
             continue
         ids = {c['criterion_id'] for c in snapshot['score']['criteria']}
         if set(snapshot['checked_ids']) != ids:

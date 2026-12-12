@@ -34,11 +34,21 @@ def _state(workspace, submission):
     return context, snapshot
 
 
+def blockers(workspace, snapshot):
+    """Open approval gates of one submission, including a due round 2 from the class sample (contracts C4, C5)."""
+    from grading import panel
+    return review_store.approval_blockers(snapshot, panel.round2_reasons(workspace, snapshot))
+
+
 def _mutate(workspace, submission, actor, reason, action, payload):
     with file_lock(workflow.private_path(workspace, 'intake/.lock')):
         context, snapshot = _state(workspace, submission)
+        due = None
+        if action in ('approve', 'approve-unreviewed'):
+            from grading import panel
+            due = panel.round2_reasons(workspace, snapshot)
         return review_store.mutate(context['state_path'], context['baseline'], context['rubric'],
-                                   snapshot['revision'], actor, reason, action, payload)
+                                   snapshot['revision'], actor, reason, action, payload, round2_due=due)
 
 
 def _ensure_baseline(workspace, submission):
@@ -98,6 +108,10 @@ def draft_class(workspace, class_id, draft_dir, actor=DRAFT_ACTOR, score_blanks=
             from grading.panel import prepare
             folder, _, manual = prepare(workspace, submission)
             status += f' · panel verplicht: {folder or "broncontrole"}'
+        from grading import panel
+        due = panel.round2_open(workspace, snapshot)
+        if due:
+            status += ' · ronde 2 verplicht: ' + '; '.join(due)
         workflow.preview(workspace, submission, None)
         report.append((row, status))
     return report
@@ -115,8 +129,9 @@ def finalise_class(workspace, class_id, actor, reason, attest_sources):
     for row in class_rows(workspace, class_id):
         submission = row['submission_id']
         _, snapshot = _state(workspace, submission)
-        if review_store.needs_panel(snapshot) and not snapshot['score']['totals']['pending']:
-            report.append((row, 'Eerst volledige panelbeoordeling vereist.'))
+        found = blockers(workspace, snapshot)
+        if found and not snapshot['score']['totals']['pending']:
+            report.append((row, found[0]))
             continue
         if not snapshot['source_attestation']:
             if not attest_sources:
@@ -124,8 +139,9 @@ def finalise_class(workspace, class_id, actor, reason, attest_sources):
                 continue
             snapshot = _mutate(workspace, submission, actor,
                                f'{reason}: originele pdf en lege antwoordzones gecontroleerd', 'attest', {})
-        if review_store.needs_panel(snapshot):
-            report.append((row, 'Eerst volledige panelbeoordeling vereist.'))
+        found = blockers(workspace, snapshot)
+        if found:
+            report.append((row, found[0]))
             continue
         ids = {c['criterion_id'] for c in snapshot['score']['criteria']}
         if set(snapshot['checked_ids']) != ids:
@@ -141,6 +157,40 @@ def finalise_class(workspace, class_id, actor, reason, attest_sources):
             workflow.release(workspace, submission, snapshot['revision'], None)
         totals = snapshot['score']['totals']
         report.append((row, f"vrijgegeven · {totals['earned']:g}/{totals['maximum']:g}"))
+    return report
+
+
+def approve_unreviewed(workspace, confirmed_by, reason, class_id=None, submission=None, release=False):
+    """Opt-in skip of the human review (contract C8); only on the user's explicit instruction.
+
+    Approves without checked criteria or source attestation, but every other gate stays closed:
+    panel/at-risk, round 2, pending points, invalid feedback and unsafe verification.
+    """
+    from grading.release import release_status
+    if bool(class_id) == bool(submission):
+        raise ValueError('Geef een inzending of --class op.')
+    if not isinstance(reason, str) or len(reason.strip()) < 10 or not (confirmed_by or '').strip():
+        raise ValueError('Geef --confirmed-by en een --reason van minstens 10 tekens.')
+    rows = class_rows(workspace, class_id) if class_id else [{'submission_id': submission, 'learner': {'name': submission}}]
+    reports = workflow.private_path(workspace, 'reports')
+    report = []
+    for row in rows:
+        sid = row['submission_id']
+        try:
+            _, snapshot = _state(workspace, sid)
+            if not review_store.current_approval(snapshot):
+                snapshot = _mutate(workspace, sid, confirmed_by.strip(), reason.strip(), 'approve-unreviewed',
+                                   {'human_review': 'waived', 'confirmed_by': confirmed_by.strip(), 'reason': reason.strip()})
+            if release and release_status(reports, sid, snapshot) != 'current':
+                workflow.release(workspace, sid, snapshot['revision'], None)
+        except ValueError as exc:
+            if submission:
+                raise
+            report.append((row, f'geweigerd: {exc}'))
+            continue
+        totals = snapshot['score']['totals']
+        label = 'Vrijgegeven zonder menselijke controle' if review_store.waived_approval(snapshot) else 'goedgekeurd'
+        report.append((row, f"{label} · {totals['earned']:g}/{totals['maximum']:g}"))
     return report
 
 
@@ -186,9 +236,10 @@ def class_report(workspace, class_id):
     titles, errors, blanks = Counter(), Counter(), Counter()
     scenario = defaultdict(lambda: [0, 0])
     rows = class_rows(workspace, class_id)
-    open_count = 0
+    open_count = waived = 0
     for row in rows:
         context, snapshot = _state(workspace, row['submission_id'])
+        waived += review_store.waived_approval(snapshot)
         score = snapshot['score']
         if score['totals']['pending']:
             open_count += 1
@@ -224,6 +275,7 @@ def class_report(workspace, class_id):
     lines = [f'# Klasrapport {class_id} · {title}', '',
              f'Alleen voor de leerkracht. {len(totals)} volledig beoordeeld'
              + (f', {open_count} nog open' if open_count else '') + '.', '',
+             *([f'- **Vrijgegeven zonder menselijke controle: {waived} van {len(rows)}** (op uitdrukkelijke instructie van de leerkracht)'] if waived else []),
              f'- Gemiddelde: **{num(sum(totals) / len(totals))}/{maximum:g}** · mediaan {num(median)} · '
              f'laagste {num(ordered[0])} · hoogste {num(ordered[-1])}',
              f'- Minstens de helft ({num(maximum / 2)}): **{sum(t >= maximum / 2 for t in totals)} van {len(totals)}**', '',

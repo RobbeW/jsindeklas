@@ -1,0 +1,336 @@
+{
+ "description": "Shared stratified-sample vectors generated from delphi eval_grading/app/review.py score_bands (2026-12-12). Both pipelines must reproduce them exactly. Ranking key: sha256(json.dumps([seed, student_id], ensure_ascii=False, sort_keys=True, separators=(',',':')).encode()).hexdigest(), ascending.",
+ "cuts": [
+  -2,
+  -1,
+  0,
+  1,
+  2
+ ],
+ "bands": [
+  "onder -2 SD",
+  "-2 tot -1 SD",
+  "-1 SD tot gemiddelde",
+  "gemiddelde tot +1 SD",
+  "+1 tot +2 SD",
+  "vanaf +2 SD"
+ ],
+ "cases": [
+  {
+   "name": "class-of-22",
+   "seed": "v1",
+   "sample_size": null,
+   "totals": {
+    "s00": 12,
+    "s01": 18,
+    "s02": 21,
+    "s03": 22,
+    "s04": 23,
+    "s05": 24,
+    "s06": 25,
+    "s07": 25,
+    "s08": 26,
+    "s09": 27,
+    "s10": 28,
+    "s11": 29,
+    "s12": 30,
+    "s13": 31,
+    "s14": 31,
+    "s15": 32,
+    "s16": 33,
+    "s17": 35,
+    "s18": 37,
+    "s19": 40,
+    "s20": 44,
+    "s21": 48
+   },
+   "effective_sample_size": 7,
+   "expected": {
+    "chosen": [
+     "s00",
+     "s01",
+     "s06",
+     "s07",
+     "s13",
+     "s19",
+     "s21"
+    ],
+    "mean": 29.136363636363637,
+    "population_sd": 8.175881684706185,
+    "membership": {
+     "s00": 0,
+     "s01": 1,
+     "s02": 2,
+     "s03": 2,
+     "s04": 2,
+     "s05": 2,
+     "s06": 2,
+     "s07": 2,
+     "s08": 2,
+     "s09": 2,
+     "s10": 2,
+     "s11": 2,
+     "s12": 3,
+     "s13": 3,
+     "s14": 3,
+     "s15": 3,
+     "s16": 3,
+     "s17": 3,
+     "s18": 3,
+     "s19": 4,
+     "s20": 4,
+     "s21": 5
+    },
+    "bands": [
+     {
+      "label": "onder -2 SD",
+      "population": 1,
+      "sample": 1
+     },
+     {
+      "label": "-2 tot -1 SD",
+      "population": 1,
+      "sample": 1
+     },
+     {
+      "label": "-1 SD tot gemiddelde",
+      "population": 10,
+      "sample": 2
+     },
+     {
+      "label": "gemiddelde tot +1 SD",
+      "population": 7,
+      "sample": 1
+     },
+     {
+      "label": "+1 tot +2 SD",
+      "population": 2,
+      "sample": 1
+     },
+     {
+      "label": "vanaf +2 SD",
+      "population": 1,
+      "sample": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "uniform-scores",
+   "seed": "v1",
+   "sample_size": 3,
+   "totals": {
+    "u0": 25,
+    "u1": 25,
+    "u2": 25,
+    "u3": 25,
+    "u4": 25,
+    "u5": 25,
+    "u6": 25,
+    "u7": 25,
+    "u8": 25
+   },
+   "effective_sample_size": 3,
+   "expected": {
+    "chosen": [
+     "u2",
+     "u3",
+     "u7"
+    ],
+    "mean": 25,
+    "population_sd": 0.0,
+    "membership": {
+     "u0": 3,
+     "u1": 3,
+     "u2": 3,
+     "u3": 3,
+     "u4": 3,
+     "u5": 3,
+     "u6": 3,
+     "u7": 3,
+     "u8": 3
+    },
+    "bands": [
+     {
+      "label": "onder -2 SD",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "-2 tot -1 SD",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "-1 SD tot gemiddelde",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "gemiddelde tot +1 SD",
+      "population": 9,
+      "sample": 3
+     },
+     {
+      "label": "+1 tot +2 SD",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "vanaf +2 SD",
+      "population": 0,
+      "sample": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "outliers-small-sample",
+   "seed": "v2",
+   "sample_size": 4,
+   "totals": {
+    "a": 2,
+    "b": 20,
+    "c": 21,
+    "d": 22,
+    "e": 23,
+    "f": 24,
+    "g": 25,
+    "h": 49,
+    "i": 22.5,
+    "j": 21.5
+   },
+   "effective_sample_size": 4,
+   "expected": {
+    "chosen": [
+     "a",
+     "d",
+     "g",
+     "h"
+    ],
+    "mean": 23.0,
+    "population_sd": 10.670051546267244,
+    "membership": {
+     "a": 1,
+     "b": 2,
+     "c": 2,
+     "d": 2,
+     "e": 3,
+     "f": 3,
+     "g": 3,
+     "h": 5,
+     "i": 2,
+     "j": 2
+    },
+    "bands": [
+     {
+      "label": "onder -2 SD",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "-2 tot -1 SD",
+      "population": 1,
+      "sample": 1
+     },
+     {
+      "label": "-1 SD tot gemiddelde",
+      "population": 5,
+      "sample": 1
+     },
+     {
+      "label": "gemiddelde tot +1 SD",
+      "population": 3,
+      "sample": 1
+     },
+     {
+      "label": "+1 tot +2 SD",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "vanaf +2 SD",
+      "population": 1,
+      "sample": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "half-points",
+   "seed": "v1",
+   "sample_size": null,
+   "totals": {
+    "h0": 10.5,
+    "h1": 11,
+    "h2": 14.5,
+    "h3": 17,
+    "h4": 19.5,
+    "h5": 20,
+    "h6": 24.5,
+    "h7": 26,
+    "h8": 30.5,
+    "h9": 33,
+    "h10": 38.5,
+    "h11": 41
+   },
+   "effective_sample_size": 4,
+   "expected": {
+    "chosen": [
+     "h1",
+     "h10",
+     "h4",
+     "h9"
+    ],
+    "mean": 23.833333333333332,
+    "population_sd": 9.802919066391512,
+    "membership": {
+     "h0": 1,
+     "h1": 1,
+     "h2": 2,
+     "h3": 2,
+     "h4": 2,
+     "h5": 2,
+     "h6": 3,
+     "h7": 3,
+     "h8": 3,
+     "h9": 3,
+     "h10": 4,
+     "h11": 4
+    },
+    "bands": [
+     {
+      "label": "onder -2 SD",
+      "population": 0,
+      "sample": 0
+     },
+     {
+      "label": "-2 tot -1 SD",
+      "population": 2,
+      "sample": 1
+     },
+     {
+      "label": "-1 SD tot gemiddelde",
+      "population": 4,
+      "sample": 1
+     },
+     {
+      "label": "gemiddelde tot +1 SD",
+      "population": 4,
+      "sample": 1
+     },
+     {
+      "label": "+1 tot +2 SD",
+      "population": 2,
+      "sample": 1
+     },
+     {
+      "label": "vanaf +2 SD",
+      "population": 0,
+      "sample": 0
+     }
+    ]
+   }
+  }
+ ]
+}

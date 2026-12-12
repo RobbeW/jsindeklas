@@ -13,6 +13,7 @@ from grading.scoring import score
 
 FORMAT = 'jsik-review-v1'
 # Class convention: pupils declare variables with var only; feedback never suggests let/const.
+DEFAULT_MARGIN = 1  # points around the pass mark that count as "at risk" (contract C4)
 _LET_CONST = re.compile(r'\b(?:let|const)\s+[A-Za-z_$]')
 
 
@@ -54,6 +55,10 @@ def _snapshot(state, baseline, rubric):
     if type(threshold) not in (int, float) or not 0 < threshold <= 100:
         raise ValueError('Ongeldige slaaggrens in de sleutel.')
     result['pass_percent'] = threshold
+    margin = rubric.get('review_margin', DEFAULT_MARGIN)
+    if type(margin) not in (int, float) or not 0 <= margin < float('inf'):
+        raise ValueError('Ongeldige reviewmarge in de sleutel.')
+    result['review_margin'] = margin
     return result
 
 
@@ -62,9 +67,88 @@ def below_pass(snapshot):
     return not totals['pending'] and totals['earned'] * 100 < snapshot['pass_percent'] * totals['maximum']
 
 
+def at_risk(snapshot):
+    """Complete total below the pass mark or within the review margin of it (contract C4)."""
+    totals = snapshot['score']['totals']
+    if totals['pending']:
+        return False
+    pass_points = snapshot.get('pass_percent', 50) * totals['maximum'] / 100
+    margin = snapshot.get('review_margin', DEFAULT_MARGIN)
+    return totals['earned'] < pass_points or abs(totals['earned'] - pass_points) <= margin + 1e-9
+
+
 def needs_panel(snapshot):
     return not snapshot['approval'] and (snapshot.get('panel_due', False) or
-        (below_pass(snapshot) and not (snapshot.get('panel') or {}).get('full')))
+        (at_risk(snapshot) and not (snapshot.get('panel') or {}).get('full')))
+
+
+def round1_classes(snapshot):
+    """Round-1 classes of the current receipt ({question: unanimous|disputed|major}); {} without a receipt."""
+    receipt = snapshot.get('panel') or {}
+    if receipt.get('round') == 1:
+        return receipt.get('classes') or {}
+    if receipt.get('round') == 2:
+        return receipt.get('first_classes') or {}
+    return {}
+
+
+def round2_applied(snapshot):
+    return bool(snapshot.get('round2'))
+
+
+def round2_waived(snapshot):
+    return bool(snapshot.get('round2_waivers'))
+
+
+def round2_findings(snapshot, sample=None):
+    """What makes round 2 due (contract C5, state part): at_risk, major questions, sampled, focus questions.
+
+    `sample` is {'chosen': bool, 'focus': [question ids]} from the class sample file (C6), or None.
+    """
+    sample = sample or {}
+    receipt = snapshot.get('panel') or {}
+    classes = round1_classes(snapshot)
+    return {'at_risk': receipt.get('round') in (1, 2) and at_risk(snapshot),
+            'major': sorted(q for q, label in classes.items() if label == 'major'),
+            'sampled': bool(sample.get('chosen')),
+            'focus': sorted(sample.get('focus') or [])}
+
+
+def round2_reasons(snapshot, sample=None):
+    """Dutch reasons why round 2 is due for this student (contract C5); empty when it is not due."""
+    found = round2_findings(snapshot, sample)
+    reasons = []
+    if found['at_risk']:
+        reasons.append('risicoleerling (totaal onder of vlak bij de slaaggrens)')
+    if found['major']:
+        reasons.append('ronde 1 had een groot meningsverschil bij ' + ', '.join(found['major']))
+    if found['sampled']:
+        reasons.append('getrokken in de gelaagde steekproef')
+    if found['focus']:
+        reasons.append('blinde steekproef van eenduidige gevallen bij ' + ', '.join(found['focus']))
+    return reasons
+
+
+def round2_open(snapshot, due=None):
+    """The due reasons that still block: nothing once round 2 is applied or the teacher waived it."""
+    reasons = round2_reasons(snapshot)
+    reasons += [reason for reason in (due or ()) if reason not in reasons]  # workspace reasons (sample) on top of the state
+    return [] if round2_applied(snapshot) or round2_waived(snapshot) else reasons
+
+
+def round2_blockers(snapshot, due=None):
+    """Reasons a due round 2 still blocks approval (contract C5). `due` comes from panel.round2_reasons."""
+    reasons = round2_open(snapshot, due)
+    if not reasons:
+        return []
+    return ['Ronde 2 (blinde herlezing en Co-Director) verplicht: ' + '; '.join(reasons)
+            + '. Voer panel-second uit of laat de leerkracht vrijstellen met panel-waive.']
+
+
+def approval_blockers(snapshot, round2_due=None):
+    """Every open gate (panel, round 2) that stops an approval, as Dutch messages."""
+    blockers = ['Eerst volledige panelbeoordeling vereist.'] if needs_panel(snapshot) else []
+    return blockers + round2_blockers(snapshot, round2_due)
 
 
 def load_review(path, baseline, rubric):
@@ -75,10 +159,21 @@ def load_review(path, baseline, rubric):
     return _snapshot(state, baseline, rubric)
 
 
+def is_waived(approval):
+    return bool(approval) and approval.get('human_review') == 'waived'
+
+
 def current_approval(snapshot):
     approval = snapshot["approval"]
     binding = snapshot["binding"]
     attestation = snapshot["source_attestation"]
+    if is_waived(approval):
+        return bool(
+            approval["revision"] == snapshot["revision"]
+            and approval["source_sha256"] == binding["source_sha256"]
+            and approval["rubric_sha256"] == binding["rubric_sha256"]
+            and not snapshot["score"]["totals"]["pending"]
+        )
     return bool(
         approval and attestation
         and approval["revision"] == snapshot["revision"]
@@ -87,6 +182,11 @@ def current_approval(snapshot):
         and not snapshot["score"]["totals"]["pending"]
         and set(snapshot["checked_ids"]) == {item["criterion_id"] for item in snapshot["score"]["criteria"]}
     )
+
+
+def waived_approval(snapshot):
+    """True when the current approval was granted without human review (contract C8)."""
+    return is_waived(snapshot['approval']) and current_approval(snapshot)
 
 
 def _has_deduction(criterion):
@@ -138,7 +238,7 @@ def _validate_feedback(feedback, snapshot, baseline):
         seen.add(cid)
 
 
-def mutate(path, baseline, rubric, expected_revision, actor, reason, action, payload, *, receipt=None):
+def mutate(path, baseline, rubric, expected_revision, actor, reason, action, payload, *, receipt=None, round2_due=None):
     """Atomically apply one reviewed decision if the caller has the current revision."""
     if type(expected_revision) is not int or expected_revision < 0 or not _text(actor) or not _text(reason):
         raise ValueError('revision, actor and reason are required')
@@ -169,6 +269,10 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
             changed = {cid for cid in ids if old.get(cid) != new.get(cid)}
             if receipt is not None:
                 state['panel'] = _copy(receipt)
+                if receipt.get('round') == 2:  # append-only: survives later mark changes (contract C7)
+                    state.setdefault('round2', []).append(
+                        {'revision': expected_revision + 1, 'timestamp': timestamp,
+                         **{k: _copy(receipt[k]) for k in ('case', 'digest', 'first_case', 'first_classes', 'classes') if k in receipt}})
                 state['panel_due'] = needs_panel(current) and not receipt['full']
             elif changed:
                 state['panel_due'] = needs_panel(current)
@@ -184,13 +288,32 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
                 else:
                     kept.append(priority)
             state['feedback']['priorities'] = kept
+        elif action == 'round2-waive':
+            if set(payload) != {'confirmed_by', 'reason', 'reasons'} or not isinstance(payload['reasons'], list):
+                raise ValueError('invalid round 2 waiver payload')
+            if not _text(payload['confirmed_by']) or not _text(payload['reason']) or len(payload['reason'].strip()) < 10:
+                raise ValueError('Naam en reden (minstens 10 tekens) vereist.')
+            state.setdefault('round2_waivers', []).append(
+                {**payload, 'revision': expected_revision + 1, 'timestamp': timestamp})
         elif action == 'feedback':
             _validate_feedback(payload, current, baseline)
             state['feedback'] = payload
+        elif action == 'approve-unreviewed':
+            if set(payload) != {'human_review', 'confirmed_by', 'reason'} or payload['human_review'] != 'waived':
+                raise ValueError('invalid waiver payload')
+            if not _text(payload['confirmed_by']) or not _text(payload['reason']) or len(payload['reason'].strip()) < 10:
+                raise ValueError('Naam en reden (minstens 10 tekens) vereist.')
+            blockers = approval_blockers(current, round2_due)
+            if blockers:
+                raise ValueError(blockers[0])
+            if current['score']['totals']['pending'] != 0 or not baseline['verification_safe']:
+                raise ValueError('review is not ready for approval')
+            _validate_feedback(state['feedback'], current, baseline)
         elif action == 'approve':
             if payload: raise ValueError('approval payload must be empty')
-            if needs_panel(current):
-                raise ValueError('Eerst volledige panelbeoordeling vereist.')
+            blockers = approval_blockers(current, round2_due)
+            if blockers:
+                raise ValueError(blockers[0])
             ids = {x['criterion_id'] for x in current['score']['criteria']}
             attestation = state['source_attestation']
             if (set(state['checked_ids']) != ids or not attestation or attestation['source_sha256'] != state['binding']['source_sha256']
@@ -199,12 +322,13 @@ def mutate(path, baseline, rubric, expected_revision, actor, reason, action, pay
             _validate_feedback(state['feedback'], current, baseline)
         else:
             raise ValueError('unknown action')
-        if needs_panel(current) and action not in ('marks', 'approve'):
+        if needs_panel(current) and action not in ('marks', 'approve', 'approve-unreviewed'):
             state['panel_due'] = True
         state['revision'] += 1
         state['approval'] = ({'actor': actor, 'reason': reason, 'revision': state['revision'],
-                              'source_sha256': state['binding']['source_sha256'], 'rubric_sha256': state['binding']['rubric_sha256'], 'timestamp': timestamp}
-                             if action == 'approve' else None)
+                              'source_sha256': state['binding']['source_sha256'], 'rubric_sha256': state['binding']['rubric_sha256'], 'timestamp': timestamp,
+                              **({'human_review': 'waived'} if action == 'approve-unreviewed' else {})}
+                             if action in ('approve', 'approve-unreviewed') else None)
         if receipt is not None:
             payload['panel'] = receipt
         state['history'].append({'revision': state['revision'], 'actor': actor, 'reason': reason, 'action': action, 'payload': payload, 'timestamp': timestamp, 'invalidated_priorities': invalidated})

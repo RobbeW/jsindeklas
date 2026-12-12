@@ -66,7 +66,18 @@ De getimede pdf gebruikt de laatste code als antwoordbewijs, ook als die versie 
 
 ## Panelprotocol voor de Director
 
-Gebruik het [draaiboek voor drie onafhankelijke adviezen](../docs/grading-panel.md) na de conceptbeoordeling en vóór de nakijkpagina. De CLI organiseert lokale bestanden. De Director start de drie beoordelaars in de Harness. Bij een volledig concept onder de slaaggrens is een volledige panelronde verplicht vóór goedkeuring. De Director kiest de conceptpunten. Een tweede team met een Co-Director is optioneel via `panel-second "$SUBMISSION"`. Alleen de leerkracht keurt goed en geeft vrij.
+Gebruik het [draaiboek voor drie onafhankelijke adviezen](../docs/grading-panel.md) na de conceptbeoordeling en vóór de nakijkpagina. De CLI organiseert lokale bestanden en roept geen model aan. De Director start de beoordelaars **één voor één** (`laag` → `midden` → `hoog` → Director; Claude Code via de skill `nakijkpanel`). Het pakket voor de beoordelaars is blind (zonder conceptpunten) en gepseudonimiseerd (`[naam]`). De conceptpunten staan in `director-context.json`, enkel voor de Director. Antwoorden heten `laag.json`, `midden.json`, `hoog.json` en `director.json` en mogen `model` en `effort` bevatten. Bij `disputed` of `major` vragen verplicht `panel-apply` een `dissent` van de Director (≥ 10 tekens) en toont het de aantallen per klasse.
+
+Een leerling is at risk als het volledige totaal onder de slaaggrens ligt of hoogstens `review_margin` punten ervan verwijderd is (standaard 1, instelbaar in de sleutel). Dan is een volledige panelronde verplicht vóór goedkeuring, in `approve`, `finalise-class` en `apply-decisions`. Ronde 2 (nieuw blind team en Co-Director, `panel-second "$SUBMISSION"`) is verplicht na ronde 1 bij at risk, een `major` vraag, de steekproef (`panel-sample --class KLAS`) of de blinde focus, tenzij de leerkracht ze vrijstelt (`panel-waive --submission ID --confirmed-by NAAM --reason TEKST`). Maximaal één ronde 2 per leerling. Zie [het draaiboek](../docs/grading-panel.md#4-ronde-2-blinde-herlezing-en-co-director). Alleen de leerkracht keurt goed en geeft vrij.
+
+Alleen op uitdrukkelijke instructie van de gebruiker kan de menselijke controle worden overgeslagen. De CLI heeft hiervoor een aparte opdracht:
+
+```sh
+grade_kerst approve-unreviewed --submission "$SUBMISSION" --confirmed-by "$NAAM" --reason "Reden van minstens 10 tekens"
+grade_kerst approve-unreviewed --class 2A --confirmed-by "$NAAM" --reason "..." --release
+```
+
+Die keurt goed zonder nagekeken criteria of bronverklaring, maar weigert bij een open panelvereiste, openstaande punten, ongeldige feedback of een onveilige verificatie. De historiek noteert `human_review: "waived"`. De nakijkpagina en het klasrapport tonen “Vrijgegeven zonder menselijke controle”. Elke latere wijziging maakt de goedkeuring ongeldig.
 
 ## Herkomst van uitvoer en hulpniveau
 

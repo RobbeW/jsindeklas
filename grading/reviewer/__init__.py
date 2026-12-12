@@ -84,5 +84,10 @@ def _mutate(workspace, args):
                 if any(not part for part in checked) or len(set(checked)) != len(checked):
                     raise ValueError('Ongeldige of dubbele nagekeken ID.')
             payload = {'marks': marks, 'checked_ids': checked}
-        state = review_store.mutate(path, baseline, rubric, args.revision, args.actor, args.reason, args.action, payload)
+        due = None
+        if args.action in ('approve', 'approve-unreviewed'):
+            from grading import panel
+            due = panel.round2_reasons(workspace, review_store.load_review(path, baseline, rubric))
+        state = review_store.mutate(path, baseline, rubric, args.revision, args.actor, args.reason, args.action, payload,
+                                    round2_due=due)
     print(f"Opgeslagen · revisie {state['revision']}")
