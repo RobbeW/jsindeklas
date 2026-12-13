@@ -1228,10 +1228,39 @@
 <meta name="twitter:description" content="JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.">
 <meta name="twitter:image" content="https://robbew.github.io/jsindeklas/media/Screenshot%202026-05-14%20103030.png">
 <meta name="twitter:image:alt" content="JavaScript in the Classroom — learning project">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://robbew.github.io/jsindeklas/en.html#webpage","url":"https://robbew.github.io/jsindeklas/en.html","name":"JavaScript in the Classroom","description":"JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.","inLanguage":"en","about":{"@id":"https://robbew.github.io/jsindeklas/#resource"},"mainEntity":{"@id":"https://robbew.github.io/jsindeklas/#resource"}},{"@type":"Person","@id":"https://robbew.github.io/aiindeklas/#robbe-wulgaert","name":"Robbe Wulgaert","url":"https://robbew.github.io/aiindeklas/"},{"@type":["WebApplication","LearningResource"],"@id":"https://robbew.github.io/jsindeklas/#resource","name":"JavaScript in the Classroom","description":"JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.","url":"https://robbew.github.io/jsindeklas/","creator":{"@id":"https://robbew.github.io/aiindeklas/#robbe-wulgaert"},"license":"https://robbew.github.io/jsindeklas/LICENSE.md","inLanguage":"en","teaches":["Selection and loops","Drawing patterns with turtle graphics"],"abstract":"Workspace: Exercise, editor and output on one screen; Output: Console, turtle and canvas; Export: PDF with code and output"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://robbew.github.io/jsindeklas/en.html#webpage","url":"https://robbew.github.io/jsindeklas/en.html","name":"JavaScript in the Classroom","description":"JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.","inLanguage":"en","about":{"@id":"https://robbew.github.io/jsindeklas/#resource"},"mainEntity":{"@id":"https://robbew.github.io/jsindeklas/#resource"}},{"@type":"Person","@id":"https://robbew.github.io/aiindeklas/#robbe-wulgaert","name":"Robbe Wulgaert","url":"https://robbew.github.io/aiindeklas/"},{"@type":["WebApplication","LearningResource"],"@id":"https://robbew.github.io/jsindeklas/#resource","name":"JavaScript in the Classroom","description":"JavaScript in the Classroom is a browser environment where students write, run and test code alongside each exercise.","url":"https://robbew.github.io/jsindeklas/","creator":{"@id":"https://robbew.github.io/aiindeklas/#robbe-wulgaert"},"license":"https://robbew.github.io/jsindeklas/LICENSE.md","inLanguage":"en","teaches":["Selection and loops","Drawing patterns with turtle graphics"],"abstract":"Workspace: Exercise, editor and output on one screen; Output: Console, turtle and canvas; Export: PDF with code and output","isPartOf":[{"@type":"CollectionPage","name":"Computational thinking","url":"https://robbew.github.io/aiindeklas/computational-thinking"}]}]}</script>
 <!-- /generated:seo-head -->
 <style id="seo-facts-styles">.seo-facts dl { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; } .seo-facts dl > div { min-width: 10rem; } .seo-facts dt { font-weight: 700; } .seo-facts dd { margin: 0; } .language-toggle a { text-decoration: none; }</style>
   <link rel="stylesheet" href="launch.css?v=3">
+<style id="rw-family">
+/* Shared by the game and the static platform landing pages. */
+.rw-tracks {
+  --rw-purple: var(--brand-purple, var(--brand, var(--delphi-purple, #5200ff)));
+  --rw-ink: var(--ink, var(--delphi-ink, #160033));
+  --rw-line: var(--border, var(--line, #e2ddea));
+  --rw-paper: var(--card, #fff);
+}
+.rw-tracks .rw-branches { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; position: relative; }
+.rw-tracks .rw-branches::before { content: ""; position: absolute; bottom: 100%; left: 50%; height: 24px; border-left: 2px solid var(--rw-line); }
+.rw-tracks .rw-branch { min-width: 0; display: grid; align-content: start; gap: .75rem; background: color-mix(in srgb,var(--rw-purple) 4%,var(--rw-paper)); padding: .9rem; border: 1px solid var(--rw-line); border-radius: 16px; }
+.rw-tracks .rw-title { color: var(--rw-ink); font-size: 1.08rem; line-height: 1.25; font-weight: 800; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--rw-purple); margin: .25rem 0 .45rem; }
+.rw-tracks .rw-branch > :is(.tree-node,.lp-tree-node) { min-width: 0; overflow-wrap: anywhere; position: relative; padding: 1rem; border-radius: 14px; line-height: 1.42; text-decoration: none; }
+.rw-tracks .rw-branch > .current[aria-current] { background: color-mix(in srgb,var(--rw-purple) 8%,var(--rw-paper)); border-color: var(--rw-purple); box-shadow: none; }
+.rw-tracks .rw-branch > .current::after { content: ""; position: absolute; inset: .85rem auto .85rem 0; width: 3px; background: var(--rw-purple); }
+.rw-tracks .rw-branch > .planned, .rw-tracks .rw-branch > .planned:hover { box-shadow: none; transform: none; border: 1px dashed var(--rw-line); }
+.rw-tracks a:focus-visible { outline: 3px solid var(--rw-ink); outline-offset: 3px; }
+@media (max-width: 62rem) {
+  .rw-tracks .rw-branches { grid-template-columns: minmax(0,1fr); }
+  .rw-tracks .rw-branches::before { display: none; }
+  .rw-tracks .rw-branch { padding: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rw-tracks a:is(:hover,:focus-visible) { transform: none; transition: none; }
+}
+.rw-tracks .rw-branch > .rw-topics:hover { transform: none; }
+.rw-tracks .rw-topics a { display: block; min-height: 2.75rem; padding-block: .65rem; line-height: 1.4; color: var(--rw-ink); text-decoration: underline; text-underline-offset: .2em; }
+.rw-tracks .rw-topics a:hover { text-decoration-color: var(--rw-purple); }
+</style>
 </head>
 
 <body>
@@ -1488,78 +1517,33 @@
 <!-- /generated:seo-facts -->
       <!-- generated:heading -->
       <p class="section-kicker">Place in the learning path</p>
-      <h2 class="section-title">From platforms to projects.</h2>
-      <p class="section-lead">The platforms build computational thinking. The projects use that thinking in a cross-curricular assignment in which students build, measure, test and conclude.</p>
+      <h2 class="section-title">Three learning pathways</h2>
+      <p class="section-lead">Explore computational thinking, build a STEaM project or compare how AI learns from examples and rewards.</p>
       <!-- /generated:heading -->
 
       <!-- generated:tree -->
-      <div class="family-tree" aria-label="Learning path of platforms and projects">
-        <div class="tree-root">
-          <a class="tree-node root" href="https://www.aiindeklas.be" target="_blank" rel="noopener">
-            <strong>Learning computational thinking</strong>
-            <span>from blocks to code, from code to research</span>
-          </a>
-        </div>
-        <div class="tree-branches">
-          <div class="tree-branch">
-            <div class="branch-title">Platforms</div>
-            <div class="tree-stack">
-              <a class="tree-node" href="https://robbew.github.io/Blockly/" target="_blank" rel="noopener">
-                <strong>Blockly</strong>
-                <span>visual step-by-step thinking.</span>
-              </a>
-              <a class="tree-node current" href="https://robbew.github.io/jsindeklas/" target="_blank" rel="noopener" aria-current="page">
-                <strong>JavaScript</strong>
-                <span>logic in real code.</span>
-              </a>
-              <a class="tree-node" href="https://robbew.github.io/htmlindeklas/" target="_blank" rel="noopener">
-                <strong>HTML</strong>
-                <span>structuring webpages.</span>
-              </a>
-              <div class="delphi-dodona-pair" aria-label="Dodona and Delphi">
-                <a class="tree-node dodona" href="https://dodona.be/nl/courses/2641/" target="_blank" rel="noopener">
-                  <strong>Dodona</strong>
-                  <span>Python in the Classroom with tracking.</span>
-                </a>
-                <a class="tree-node" href="https://robbew.github.io/delphi/" target="_blank" rel="noopener">
-                  <strong>Delphi</strong>
-                  <span>Practice Python in the browser.</span>
-                </a>
-              </div>
-            </div>
-          </div>
-          <div class="tree-branch">
-            <div class="branch-title">STEaM projects</div>
-            <div class="tree-stack">
-              <a class="tree-node" href="https://robbew.github.io/smartplants/" target="_blank" rel="noopener">
-                <strong>Smart Plants</strong>
-                <span>Arduino, soil moisture, calibration and data.</span>
-              </a>
-              <a class="tree-node" href="https://robbew.github.io/robothand/" target="_blank" rel="noopener">
-                <strong>Robotic hand</strong>
-                <span>Arduino, sensors, servos and movement.</span>
-              </a>
-              <a class="tree-node" href="https://robbew.github.io/projectwind/" target="_blank" rel="noopener">
-                <strong>Wind</strong>
-                <span>Micro:bit, energy, voltage and current.</span>
-              </a>
-              <a class="tree-node" href="https://robbew.github.io/slimme_vuilnisbak/" target="_blank" rel="noopener">
-                <strong>Smart bin</strong>
-                <span>AI, image recognition, data and microcontrollers.</span>
-              </a>
-              <a class="tree-node" href="https://robbew.github.io/aiindeklas/zelflerende-games/" target="_blank" rel="noopener">
-                <strong>Self-learning games</strong>
-                <span>Getting started with machine learning</span>
-              </a>
-              <a class="tree-node" href="https://robbew.github.io/projectfijnstof/" target="_blank" rel="noopener">
-                <strong>Particulate matter</strong>
-                <span>Arduino, air quality, data and poster session.</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-      <!-- /generated:tree -->
+<nav class="family-tree rw-tracks" aria-label="Three learning pathways">
+<div class="tree-root"><a class="tree-node root" href="https://robbew.github.io/aiindeklas/projects"><strong>Robbe Wulgaert</strong><span>Three learning pathways</span></a></div>
+<div class="rw-branches"><div class="rw-branch"><a class="rw-title" href="https://robbew.github.io/aiindeklas/computational-thinking">Computational thinking</a>
+<a class="tree-node" href="https://robbew.github.io/Blockly/en.html"><strong>Blockly</strong><span>Solve mazes with sequences, decisions and loops.</span></a>
+<div class="tree-node planned"><strong>Arduino in de Klas</strong><span>In development · Learn to program electronic circuits.</span></div>
+<a class="tree-node current" href="https://robbew.github.io/jsindeklas/en.html" aria-current="page"><strong>JavaScript</strong><span>Turn block logic into code and test the output.</span></a>
+<a class="tree-node" href="https://robbew.github.io/delphi/en.html"><strong>Project Delphi</strong><span>Practise Python step by step in your browser.</span></a>
+<a class="tree-node" href="https://dodona.be/nl/courses/2641/"><strong>Dodona (NL)</strong><span>Work through Python exercises with progress tracking.</span></a>
+<a class="tree-node" href="https://robbew.github.io/htmlindeklas/en.html"><strong>HTML</strong><span>Optional path · Structure a web page with HTML.</span></a></div>
+<div class="rw-branch"><a class="rw-title" href="https://robbew.github.io/aiindeklas/steam-projects">STEaM projects</a>
+<a class="tree-node" href="https://robbew.github.io/smartplants/en.html"><strong>Smart Plants</strong><span>Calibrate a soil moisture sensor with Arduino.</span></a>
+<a class="tree-node" href="https://robbew.github.io/robothand/en.html"><strong>Robotic Hand</strong><span>Make servo motors follow your finger movements.</span></a>
+<a class="tree-node" href="https://robbew.github.io/projectwind/en.html"><strong>Wind Project</strong><span>Build a turbine and measure voltage and current with a micro:bit.</span></a>
+<a class="tree-node" href="https://robbew.github.io/slimme_vuilnisbak/en.html"><strong>Smart Bin</strong><span>Use supervised learning to classify labelled photos and control an Arduino.</span></a>
+<a class="tree-node" href="https://robbew.github.io/projectfijnstof/en.html"><strong>Particulate Matter Project</strong><span>Measure air quality and present your research on a poster.</span></a></div>
+<div class="rw-branch"><a class="rw-title" href="https://robbew.github.io/aiindeklas/ai-literacy">AI literacy</a>
+<a class="tree-node" href="https://robbew.github.io/aiindeklas/zelflerende-games/en.html"><strong>Self-learning Games</strong><span>Explore reinforcement learning by playing a game and testing how rewards influence behaviour.</span></a>
+<a class="tree-node" href="https://robbew.github.io/slimme_vuilnisbak/en.html"><strong>Smart Bin</strong><span>Use supervised learning to classify labelled photos and control an Arduino.</span></a>
+<a class="tree-node" href="https://robbew.github.io/aiindeklas/ai-literacy#generative"><strong>Generative AI</strong><span>ChatGPT</span></a>
+<div class="tree-node rw-topics"><strong>Language technology · Coming soon</strong><a href="https://robbew.github.io/aiindeklas/ai-literacy/sentiment-analysis">Sentiment analysis</a><a href="https://robbew.github.io/aiindeklas/ai-literacy/voice-cloning">Voice cloning</a></div>
+<div class="tree-node rw-topics"><strong>Classics · Coming soon</strong><a href="https://robbew.github.io/aiindeklas/ai-literacy/aeneas">Aeneas</a><a href="https://robbew.github.io/aiindeklas/ai-literacy/tacitus">Tacitus</a><a href="https://robbew.github.io/aiindeklas/ai-literacy/roman-emperors">Roman emperors</a></div></div></div></nav>
+<!-- /generated:tree -->
     </section>
 
     <section class="section" id="oefeningen">
@@ -1625,7 +1609,7 @@ content/chapters/chXX/exNN/tests.json
           <a class="btn btn-secondary" href="https://robbew.github.io/jsindeklas/tools/exercise-author.html">
             Exercise builder
           </a>
-          <a class="btn btn-secondary" href="https://robbew.github.io/delphi/">
+          <a class="btn btn-secondary" href="https://robbew.github.io/delphi/en.html">
             Delphi for Python
           </a>
         </div>
@@ -1668,7 +1652,7 @@ content/chapters/chXX/exNN/tests.json
         <a href="https://www.robbewulgaert.be">robbewulgaert.be</a>
         <a href="https://www.aiindeklas.be">AI in de Klas</a>
         <a href="https://dodona.be/nl/courses/2641/">Dodona</a>
-        <a href="https://robbew.github.io/delphi/">Delphi</a>
+        <a href="https://robbew.github.io/delphi/en.html">Delphi</a>
         <a href="https://robbew.github.io/jsindeklas/platform.html">Learning platform</a>
         <a href="https://robbew.github.io/jsindeklas/tools/exercise-author.html">Exercise builder</a>
       </div>
