@@ -225,9 +225,6 @@ class PanelTests(unittest.TestCase):
         self.assertEqual(cli(self.w, 'panel', '--class', 'demo-class')[0], 0)
         marks = demo_marks()
         answer(folder, None, 'laag', 'reviewer-laag')
-        reply = read_json(folder / 'laag.json')
-        reply.update(model='sonnet', effort='low')
-        write_json(folder / 'laag.json', reply)
         answer(folder, None, 'midden', 'reviewer-midden')
         answer(folder, None, 'director', 'director', {('toets_3-ex01', 'wiskundeconcept'): 1})
         with self.assertRaises(FileNotFoundError):
@@ -239,6 +236,12 @@ class PanelTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'buiten'):
             panel.apply(self.w, case)
         answer(folder, None, 'hoog', 'reviewer-hoog')
+        ladder = [('laag', 'low'), ('midden', 'medium'), ('hoog', 'high')]
+        for role, effort in ladder:
+            path = folder / f'{role}.json'
+            reply = read_json(path)
+            reply.update(model='claude-haiku-5-5', effort=effort)
+            write_json(path, reply)
         with self.assertRaisesRegex(ValueError, 'dissent'):
             panel.apply(self.w, case)       # Director left the graders' range
         director = read_json(folder / 'director.json')
@@ -259,7 +262,8 @@ class PanelTests(unittest.TestCase):
         audit, = folder.glob('audit-*.json')
         stored = read_json(audit)
         self.assertEqual([r['role'] for r in stored['replies']], ['laag', 'midden', 'hoog', 'director'])
-        self.assertEqual((stored['replies'][0]['model'], stored['replies'][0]['effort']), ('sonnet', 'low'))
+        self.assertEqual([(r['role'], r['model'], r['effort']) for r in stored['replies'][:3]],
+                         [(role, 'claude-haiku-5-5', effort) for role, effort in ladder])
         self.assertEqual(stored['counts'], {'unanimous': len(result['panel']['classes']) - 1, 'disputed': 0, 'major': 1})
         with self.assertRaisesRegex(ValueError, 'Verouderd'):
             panel.apply(self.w, case)

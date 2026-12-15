@@ -7,11 +7,13 @@ description: Voer het nakijkpanel van AI in de Klas uit voor een leerling of kla
 
 Volg het draaiboek [docs/grading-panel.md](../../../docs/grading-panel.md). De CLI (`python -m grading`, `grade_kerst`) roept geen model aan. Jij start de agents en wisselt bestanden uit.
 
+Controleer vóór beide rondes de drie rollen in `.harness/models.json` onder `claude.workers` en hun agentbestanden. Gebruik voor laag, midden en hoog respectievelijk `claude-haiku-5-5` met `low`, `medium` en `high`. Controleer de beschikbaarheid in de actieve sessie. Als het model of niveau ontbreekt, stop dan en vraag de gebruiker om een alternatief. Noteer het werkelijk gebruikte model en niveau in elk antwoord.
+
 1. **Dossier maken:** `python -m grading panel --class <KLAS>` (of `--submission ID`, eventueel `--question ID`). Het toont per inzending de map `panel/<case>/`. Een at-risk of getrokken leerling krijgt een volledig dossier. `draft-class` maakt dat automatisch aan. Het pakket is blind en gepseudonimiseerd. De conceptpunten staan alleen in `director-context.json`.
 2. **Beoordelaars, één voor één op de voorgrond:** per dossier `nakijk-beoordelaar-laag`, wacht op `laag.json`, dan `nakijk-beoordelaar-midden`, wacht op `midden.json`, dan `nakijk-beoordelaar-hoog`. Bericht: `Werkmap: <werkmap>. Dossier: panel/<case>.`
    - Nooit op de achtergrond of tegelijk, tenzij de gebruiker dat in het huidige gesprek uitdrukkelijk zegt.
    - Geef een beoordelaar nooit `director-context.json`, conceptpunten of het antwoord van een andere beoordelaar.
-   - Bestaan de agenttypes niet in deze sessie, gebruik dan `general-purpose` met werkmodel `sonnet` en inspanning low, medium en high, en laat het de instructies uit het bijbehorende bestand in `.claude/agents/` volgen.
+   - Bestaan de agenttypes niet in deze sessie, gebruik dan `general-purpose` met exact `claude-haiku-5-5` en respectievelijk low, medium en high, en laat het de instructies uit het bijbehorende bestand in `.claude/agents/` volgen.
    - Codex: werkmodel uit `.harness/models.json` met inspanning low, medium en high, ook één voor één.
 3. **Director:** pas als de drie bestanden bestaan, alleen: `nakijk-director` (Directormodel `opus`, hoge inspanning, Codex: Directormodel) met hetzelfde bericht. Het schrijft `director.json`. Bij een `disputed` of `major` vraag is een `dissent` van minstens 10 tekens verplicht.
 4. **Verwerken:** `python -m grading panel-apply <case>`. Het weigert een gewijzigd dossier, ongeldige scores, dubbele actoren of ontbrekende dissent. Het toont de aantallen `unanimous`, `disputed` en `major` en bewaart een eigen `audit-<hash>.json`. Herstel fouten door de Director opnieuw te vragen. Pas nooit zelf antwoorden aan.
