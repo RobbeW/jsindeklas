@@ -20,5 +20,7 @@ __pycache__/
 /.claude/agents/explorer.md
 /.claude/agents/builder.md
 /.claude/agents/reviewer.md
+/.claude/skills/grading-feedback/
+/.claude/skills/bordboek/
 /.venv/
 # END AI IN DE KLAS LOCAL HARNESS
